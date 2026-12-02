@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
 import { site } from "@/config/site";
 import { hasAgentVersion, markdownPath } from "@/lib/agent-paths";
+import OG from "@/lib/og-manifest.json";
+
+/** Branded 1200x630 share image for each page (scripts/generate-og-images.mjs); falls back to the given image. */
+const OG_IMAGES: Record<string, string> = OG;
 
 export function pageMeta({
   title,
   description,
   path,
-  image = "/og/prime1-realty-og.jpg",
+  image: givenImage,
   noindex,
   type = "website",
 }: {
@@ -17,6 +21,7 @@ export function pageMeta({
   noindex?: boolean;
   type?: "website" | "article";
 }): Metadata {
+  const image = OG_IMAGES[path] ?? givenImage ?? OG_IMAGES["/"];
   return {
     title: { absolute: title },
     description,

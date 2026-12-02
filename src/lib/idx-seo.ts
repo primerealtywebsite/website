@@ -76,7 +76,13 @@ export function applyIdxSeo(html: string, seo: IdxPageSeo): string {
     .replace(/<meta name="twitter:title" content="[^"]*"\s*\/?>/i, `<meta name="twitter:title" content="${t}">`)
     .replace(/<meta name="twitter:description" content="[^"]*"\s*\/?>/i, `<meta name="twitter:description" content="${d}">`)
     .replace(/<meta property="og:url" content="[^"]*"/i, `<meta property="og:url" content="${esc(seo.canonical)}"`)
-    .replace(/<meta name="robots" content="[^"]*"\s*\/?>/gi, "");
+    .replace(/<meta name="robots" content="[^"]*"\s*\/?>/gi, "")
+    // Branded 1200x630 share image instead of the old template's.
+    .replace(/<meta property="og:image" content="[^"]*"\s*\/?>/i, `<meta property="og:image" content="${site.url}/og/home-search.jpg">`)
+    .replace(/<meta property="og:image:(width|height|alt)" content="[^"]*"\s*\/?>/gi, "")
+    .replace(/<meta name="twitter:image" content="[^"]*"\s*\/?>/i, `<meta name="twitter:image" content="${site.url}/og/home-search.jpg">`);
+  if (!/<meta property="og:image"/i.test(out)) out = out.replace(/<\/head>/i, `<meta property="og:image" content="${site.url}/og/home-search.jpg"></head>`);
+  out = out.replace(/<meta property="og:image" content="([^"]*)">/i, `<meta property="og:image" content="$1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">`);
   if (!/<meta name="description"/i.test(out)) out = out.replace(/<\/title>/i, `</title><meta name="description" content="${d}">`);
   out = /<link rel="canonical"/i.test(out)
     ? out.replace(/<link rel="canonical" href="[^"]*"/i, `<link rel="canonical" href="${esc(seo.canonical)}"`)
