@@ -35,8 +35,8 @@ export default function Team() {
         <div className="grid gap-6 md:grid-cols-2">
           {list.map((p) => (
             <Link key={p.slug} href={`/team/${p.slug}`} className="card group grid overflow-hidden sm:grid-cols-[200px_1fr]">
-              <div className="relative aspect-square bg-sand sm:aspect-auto sm:min-h-[240px]">
-                {p.image ? <Image src={p.image} alt={`${p.name}, ${p.role}`} fill sizes="200px" className="object-cover object-top" /> : <Initials name={p.name} />}
+              <div className="relative aspect-square bg-sand sm:self-start">
+                {p.image ? <Image src={p.image} alt={`${p.name}, ${p.role}`} fill sizes="(min-width:640px) 200px, 100vw" className="object-cover" /> : <Initials name={p.name} />}
               </div>
               <div className="p-6">
                 <h2 className="text-2xl group-hover:underline">{p.name}</h2>

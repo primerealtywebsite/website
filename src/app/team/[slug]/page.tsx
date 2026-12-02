@@ -44,9 +44,9 @@ export default async function Person({ params }: PageProps<"/team/[slug]">) {
         <div className="container-x">
           <Breadcrumbs items={[{ label: "Team", href: "/team" }, { label: p.name, href: `/team/${p.slug}` }]} />
           <div className="mt-8 grid gap-10 md:grid-cols-[320px_1fr]">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[var(--radius-card)] bg-sand">
+            <div className="relative aspect-square overflow-hidden rounded-[var(--radius-card)] bg-sand md:self-start">
               {p.image ? (
-                <Image src={p.image} alt={`${p.name}, ${p.role}, Prime 1`} fill priority sizes="320px" className="object-cover object-top" />
+                <Image src={p.image} alt={`${p.name}, ${p.role}, Prime 1`} fill priority sizes="(min-width:768px) 320px, 100vw" className="object-cover" />
               ) : (
                 <div className="grid h-full place-items-center bg-gradient-to-br from-ink-3 to-ink font-display text-8xl text-white">{p.name.split(" ").map((n) => n[0]).join("")}</div>
               )}

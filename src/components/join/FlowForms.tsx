@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { IconArrow, IconCheck } from "@/components/icons";
 
@@ -161,6 +162,7 @@ export function SignForm({ t, name, acks, docs }: { t: string; name: string; ack
   const [consent, setConsent] = useState(false);
   const [reviewed, setReviewed] = useState(false);
   const [err, setErr] = useState("");
+  const router = useRouter();
   const [state, setState] = useState<"idle" | "sending">("idle");
   return (
     <form
@@ -174,7 +176,7 @@ export function SignForm({ t, name, acks, docs }: { t: string; name: string; ack
           setState("idle");
           return setErr(j.error || "Could not record your signature.");
         }
-        window.location.href = `/join/onboarding?t=${encodeURIComponent(j.t)}`;
+        router.push(`/join/onboarding?t=${encodeURIComponent(j.t)}`);
       }}
       className="space-y-5"
     >
@@ -222,13 +224,14 @@ export function SignForm({ t, name, acks, docs }: { t: string; name: string; ack
 /** Onboarding fee step: Stripe Checkout, or the sandbox (no real charge) outside production. */
 export function PayStep({ t, mode, amount }: { t: string; mode: "stripe" | "sandbox" | "unavailable"; amount: string }) {
   const [err, setErr] = useState("");
+  const router = useRouter();
   const [state, setState] = useState<"idle" | "sending">("idle");
   const go = async (simulate?: "success" | "fail") => {
     setErr("");
     setState("sending");
     const { ok, j } = await post("/api/onboarding/pay", { t, simulate });
     if (ok && j.url) return void (window.location.href = j.url);
-    if (ok && j.t) return void (window.location.href = `/join/onboarding?t=${encodeURIComponent(j.t)}`);
+    if (ok && j.t) return void router.push(`/join/onboarding?t=${encodeURIComponent(j.t)}`);
     setState("idle");
     if (j.failed && j.url) return void (window.location.href = j.url);
     setErr(j.error || "Payment could not start.");

@@ -150,8 +150,8 @@ export function BrokerCard({ heading = "Leadership and accountability" }: { head
   const j = people.jennifer;
   return (
     <div className="card grid overflow-hidden md:grid-cols-[240px_1fr]">
-      <div className="relative min-h-[260px] bg-gradient-to-b from-sand to-[#d9d1c5]">
-        <Image src={a.image} alt={`${a.name}, Owner and Broker of Record, Prime 1 Realty`} fill quality={85} sizes="(min-width:768px) 240px, 100vw" className="object-cover object-[50%_20%]" />
+      <div className="relative aspect-square bg-[#dcdcdc] md:self-start">
+        <Image src={a.image} alt={`${a.name}, Owner and Broker of Record, Prime 1 Realty`} fill quality={85} sizes="(min-width:768px) 240px, 100vw" className="object-cover" />
       </div>
       <div className="p-6 md:p-8">
         <p className="eyebrow">Leadership</p>
