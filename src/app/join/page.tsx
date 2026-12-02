@@ -189,7 +189,7 @@ export default function Join() {
             ["Transaction support", ["A designated transaction coordinator on every covered file", "Contract-to-close submission workflow", "SkySlope transaction management with DigiSign"]],
             ["Technology", ["Virtual Office: documents, checklist, resources and tool access in one place", "MoxiWorks CRM, websites and marketing tools", "Company email and Agent Portal", "ADP for commission payments"]],
             ["Marketing", ["Prime 1 brand standards and approved templates", "Listing marketing support", "Buildout for commercial listings, marketing and inquiries"]],
-            ["Broker access", ["Direct access to Antony Oseitutu, Broker of Record, 24/7 for brokerage matters once affiliated", "Personal onboarding by the broker", "Residential, commercial and association management under one firm"]],
+            ["Support", ["Broker of Record oversight of brokerage matters", "Administrative onboarding and transaction support", "Residential, commercial and association management under one firm"]],
           ].map(([t, items]) => (
             <div key={t as string} className="card p-6">
               <h3 className="text-xl">{t as string}</h3>

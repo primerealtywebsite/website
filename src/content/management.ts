@@ -5,25 +5,41 @@
  * OPEN ITEM (Antony): confirm the written criteria for qualifying rental portfolios. The wording
  * below is deliberately general until he supplies them.
  */
-/** Minimum eligibility for association management (Antony, 26 Nov 2026): BOTH requirements must be met. */
-export const ELIGIBILITY = "10 or more homes or units and an annual operating budget of at least $100,000. Both requirements must be met.";
+/**
+ * Account acceptance (Antony, 2 Dec 2026): Prime 1's internal minimum account requirements must reflect his
+ * approved business policies and must NOT be published or enforced on the site until he approves them in writing.
+ * The previous "10+ units AND $100K budget" gate was removed from all public copy and from the proposal form.
+ * Florida's statutory licensing thresholds (below) are a separate matter and are not Prime 1 criteria.
+ */
+export const ELIGIBILITY = "Prime 1 Property Management reviews each association and property against its account acceptance criteria before preparing a proposal.";
 
-export const ASSOCIATION_TYPES = ["Homeowners association (HOA)", "Condominium association", "Commercial property owners' association", "Office park"] as const;
+/**
+ * Chapter 468, Part VIII, Florida Statutes, stated accurately: the licensing requirement applies to persons and firms
+ * who PERFORM community association management for compensation (s. 468.431–468.432) where the association has more
+ * than 10 units or an annual budget over $100,000. It does not require a board to hire a manager.
+ */
+export const STATUTE_NOTE =
+  "Under Chapter 468, Part VIII, Florida Statutes, individuals who provide community association management services for compensation must hold a community association manager (CAM) license, and management firms must hold a CAM firm license, when the association has more than 10 units or an annual budget over $100,000. Florida law does not require an association board to hire a manager; an association may self-manage.";
 
+export const ASSOCIATION_TYPES = ["Homeowners association (HOA)", "Condominium association", "Commercial property owners' association", "Commercial condominium association", "Commercial property (retail, office, medical, industrial/flex, mixed-use)"] as const;
+
+/** Distinct management services (Antony, 2 Dec 2026: clearly differentiate each). */
 export const SERVICE_CRITERIA = [
-  { t: "Homeowners associations", b: "Florida HOAs with 10 or more homes and an annual operating budget of at least $100,000." },
-  { t: "Condominium associations", b: "Florida condominium associations with 10 or more units and an annual operating budget of at least $100,000, including buildings with milestone inspection and reserve requirements." },
-  { t: "Commercial property owners' associations & office parks", b: "Commercial owners' associations and office parks throughout Florida with 10 or more units and an annual operating budget of at least $100,000, scoped to the services the association needs." },
-  { t: "Qualifying rental portfolios", b: "Residential rental portfolios that meet Prime 1's service criteria for location, property condition and portfolio size. We review each portfolio before proposing." },
+  { t: "Homeowners association management", b: "Governed by Chapter 720: board meetings and notices, assessments and collections, covenant enforcement, architectural review and association records." },
+  { t: "Condominium association management", b: "Governed by Chapter 718: budgets and reserves, owner meetings, official records and coordination of milestone inspections and structural integrity reserve studies by qualified professionals." },
+  { t: "Commercial property owners' & commercial condominium associations", b: "Retail centers, office parks, medical office and industrial/flex associations: shared-cost budgeting, common area operations, vendor oversight and owner reporting." },
+  { t: "Commercial property management", b: "For owners of income-producing commercial property: tenant relations, lease administration, rent and Common Area Maintenance (CAM) charge collection and reconciliations, operating budgets and owner reporting." },
+  { t: "Qualifying rental portfolio management", b: "Residential rental homes owned by investors and managed by Prime 1 Realty under its brokerage license. Portfolios are reviewed individually before a proposal." },
 ];
 
 export const DELIVERABLES = [
   ["Inspections", "Scheduled common-area and site inspections with written findings, photos and follow-up on open items."],
   ["Board reporting", "A regular manager's report for every board meeting: open work orders, violations, vendor status, collections and upcoming deadlines."],
-  ["Budget & financial reporting support", "Annual budget preparation support, monthly financial statements and delinquency reporting for board review."],
+  ["Budgeting & financial reporting", "Annual budget preparation, monthly financial statements and delinquency reporting for board review."],
   ["Vendor oversight", "Bids, contracts, insurance certificates and performance follow-up for association vendors."],
-  ["Online portal access", "Owners and residents pay, submit maintenance requests and get community documents online. Boards get reports and records in one place."],
-  ["Compliance calendar", "Florida statutory deadlines: notices, meetings, records, milestone inspections and reserve study coordination."],
+  ["Covenant enforcement & architectural review", "Consistent violation notices and administration of architectural review applications under the governing documents."],
+  ["Meetings, notices & records", "Meeting notices, agendas and minutes support, and maintenance of association records under Florida statutes."],
+  ["Independent professionals", "Engineers, architects, reserve study providers, attorneys and CPAs are engaged by the association. We coordinate their schedules and follow up; we do not perform structural inspections or reserve studies."],
 ] as const;
 
 export const BOARD_DECIDES = [

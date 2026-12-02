@@ -52,8 +52,8 @@ export const AREAS: Area[] = [
     name: "Brandon",
     county: "Hillsborough County",
     metaTitle: "Brandon FL Homes for Sale & Real Estate Agent | Prime 1",
-    description: "Buying or selling in Brandon, FL? Local guidance on Brandon neighborhoods, HOA communities and commuting to Tampa from a licensed Tampa Bay brokerage.",
-    h1: "Brandon, FL real estate with a local Tampa Bay team",
+    description: "Buying or selling in Brandon, FL? Local guidance on Brandon neighborhoods, HOA communities and commuting to Tampa from a licensed Florida real estate brokerage.",
+    h1: "Brandon, FL real estate guide",
     lede: "Brandon sits east of Tampa with quick access to I-75, I-4 and the Selmon Expressway. We help Brandon buyers, sellers and HOA communities.",
     image: "/images/areas/brandon-palm-lined-neighborhood-street.jpg",
     imageAlt: "Palm-lined residential street in a suburban Florida neighborhood",
@@ -79,7 +79,7 @@ export const AREAS: Area[] = [
     name: "Riverview",
     county: "Hillsborough County",
     metaTitle: "Riverview FL Homes for Sale & HOA Management | Prime 1",
-    description: "Riverview, FL real estate: newer master-planned communities, HOA and CDD fees, and what to know before buying or selling. Local Tampa Bay brokerage.",
+    description: "Riverview, FL real estate: newer master-planned communities, HOA and CDD fees, and what to know before buying or selling. Prime 1 Realty, a licensed Florida brokerage.",
     h1: "Riverview, FL homes, communities and HOA management",
     lede: "Riverview has grown quickly with newer master-planned communities south of Brandon. We help buyers compare communities and help boards run them well.",
     image: "/images/areas/tampa-bay-aerial-homes-with-pools.jpg",
@@ -125,7 +125,7 @@ export const AREAS: Area[] = [
     ],
     faqs: [
       { q: "What should I check before buying a Clearwater condo?", a: "Association finances and reserves, recent or upcoming special assessments, structural inspection status, insurance coverage and rental rules." },
-      { q: "Do you manage condo associations in Pinellas County?", a: "Yes. Prime 1 Property Management is a licensed Florida CAM firm and manages associations across Tampa Bay." },
+      { q: "Do you manage condo associations in Pinellas County?", a: "Prime 1 Property Management is a licensed Florida CAM firm serving associations throughout Florida, including Pinellas County. Request a proposal to start a review." },
     ],
   },
   {

@@ -1,7 +1,7 @@
 import { CheckList, Heading, Section } from "@/components/sections/Blocks";
 import { TrackedLink } from "@/components/analytics/Tracked";
 import { IconPhone } from "@/components/icons";
-import { BOARD_DECIDES, DELIVERABLES, ELIGIBILITY, MANAGER_HANDLES, PROPOSAL_STEPS, SERVICE_CRITERIA } from "@/content/management";
+import { BOARD_DECIDES, DELIVERABLES, ELIGIBILITY, MANAGER_HANDLES, PROPOSAL_STEPS, SERVICE_CRITERIA, STATUTE_NOTE } from "@/content/management";
 import { site } from "@/config/site";
 
 /** Board-facing sections for /property_management: criteria, deliverables, responsibilities, process, residents. */
@@ -9,8 +9,8 @@ export function AssociationSections() {
   return (
     <>
       <Section tone="white" id="criteria">
-        <Heading eyebrow="Service criteria" title="Accounts Prime 1 accepts" intro={`Minimum eligibility for community association management: ${ELIGIBILITY}`} />
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Heading eyebrow="Management services" title="Association and property management services" intro={ELIGIBILITY} />
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {SERVICE_CRITERIA.map((c) => (
             <div key={c.t} className="card p-6">
               <h3 className="text-xl">{c.t}</h3>
@@ -18,10 +18,11 @@ export function AssociationSections() {
             </div>
           ))}
         </div>
+        <p className="mt-6 max-w-4xl rounded-xl bg-paper p-4 text-sm leading-relaxed text-muted"><b className="text-ink">Florida licensing:</b> {STATUTE_NOTE}</p>
       </Section>
 
       <Section tone="paper" id="deliverables">
-        <Heading eyebrow="What boards receive" title="Inspections, reporting and a portal that works" />
+        <Heading eyebrow="What boards receive" title="Professional administration and reporting" />
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {DELIVERABLES.map(([t, b]) => (
             <div key={t} className="card p-6">
@@ -66,7 +67,7 @@ export function AssociationSections() {
         <div className="mt-8 grid gap-4 md:grid-cols-3">
           {[
             ["How to choose a management company", "Licensing, scope, site coverage, reporting, financial controls and the transition plan, with the questions to ask.", "/blog/how-to-choose-a-community-association-management-company-in-florida"],
-            ["Florida Designated CAM license explained", "What a CAM license is, what a Designated CAM is responsible for, and how to verify both.", "/blog/florida-designated-cam-license-explained"],
+            ["Designated CAM and CAM licensing explained", "The difference between an individual CAM license, a CAM firm license and a firm's designated manager.", "/blog/florida-designated-cam-license-explained"],
             ["Verify a license on DBPR", "Look up any Florida community association manager or management firm on the state license search.", "https://www.myfloridalicense.com/wl11.asp"],
           ].map(([t, b, h]) => (
             <a key={t} href={h} {...(h.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})} className="card group p-6 transition hover:-translate-y-0.5">

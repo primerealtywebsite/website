@@ -60,7 +60,7 @@ async function proxy(req: Request, { params }: { params: Promise<{ path?: string
   // Home search page: real title/description/canonical + SearchResultsPage schema instead of the generic "Prime 1 Realty".
   if (req.method === "GET" && res.status === 200 && path.join("/") === "home-search" && !inUrl.search && String(res.headers["content-type"] ?? "").includes("text/html")) {
     const t = "Florida Homes for Sale | Search MLS Listings | Prime 1 Realty";
-    const d = "Search Florida homes for sale and rent on Stellar MLS, updated daily by Prime 1 Realty, a licensed Florida real estate brokerage headquartered in Tampa.";
+    const d = "Search homes for sale and rent listed on Stellar MLS. Prime 1 Realty is a licensed Florida real estate brokerage serving clients throughout Florida.";
     const ld = { "@context": "https://schema.org", "@type": "SearchResultsPage", name: t, description: d, url: `${site.url}/home-search`, provider: { "@id": `${site.url}/#organization` } };
     payload = res.body
       .toString("utf8")
@@ -77,6 +77,9 @@ async function proxy(req: Request, { params }: { params: Promise<{ path?: string
   if (req.method === "GET" && res.status === 200 && String(res.headers["content-type"] ?? "").includes("text/html")) {
     const html = typeof payload === "string" ? payload : res.body.toString("utf8");
     payload = html
+      // Commented-out blocks of the old template still carry a former phone/WhatsApp number and demo video:
+      // strip HTML comments (not conditional comments) so no legacy contact details remain in the page source.
+      .replace(/<!--(?!\[if)[\s\S]*?-->/g, "")
       .replace(/href="https:\/\/app\.prime1realty\.net\/?"/g, 'href="/virtual-office"')
       .replace(/href="https:\/\/join\.prime1realty\.net\/?"/g, 'href="/join"')
       .replace(/href="(?:https:\/\/(?:www\.)?prime1realty\.net)?\/careers"/g, 'href="/join"')
@@ -91,7 +94,7 @@ async function proxy(req: Request, { params }: { params: Promise<{ path?: string
       // carried the old realMLS (Northeast Florida MLS) disclaimer with a blank brokerage name. Use Stellar's.
       .replace(
         /<p><strong>The data relating to real estate for sale on this website comes in part from the Internet Data Exchange program of Northeast Florida Multiple Listing Service[\s\S]*?<\/p>\s*<p><b>Real estate listings held by brokerage firms other than[\s\S]*?<\/p>/g,
-        `<p><strong>The data relating to real estate for sale on this website comes in part from the Internet Data Exchange Program of Stellar MLS.</strong> Information provided is for consumer's personal, non-commercial use and may not be used for any other purpose other than to identify prospective properties consumers may be interested in purchasing. Listings held by brokerage firms other than Prime 1 Realty include the name of the listing brokerage. Listing information is deemed reliable but not guaranteed. All information should be independently verified.</p><p>©${new Date().getFullYear()} Stellar MLS. All rights reserved.</p>`,
+        `<p><strong>The data relating to real estate for sale on this website comes in part from the Internet Data Exchange Program of Stellar MLS.</strong> Information provided is for consumer's personal, non-commercial use and may not be used for any other purpose other than to identify prospective properties consumers may be interested in purchasing. Listings held by brokerage firms other than Prime 1 Realty include the name of the listing brokerage. Listing information is deemed reliable but not guaranteed. All information should be independently verified. Search results are limited to properties listed in Stellar MLS and may not include every property available in Florida; Prime 1 Realty's brokerage services are available throughout the state.</p><p>©${new Date().getFullYear()} Stellar MLS. All rights reserved.</p>`,
       )
       // maps.js (defer) ran before the async Maps API had loaded ("google is not defined"): defer both, in order.
       .replace(/<script async src="(https:\/\/maps\.googleapis\.com\/maps\/api\/js\?[^"]*)"\s*>/g, '<script defer src="$1">');

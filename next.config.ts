@@ -37,6 +37,9 @@ const nextConfig: NextConfig = {
       { source: "/:path*", has: [{ type: "host", value: "join.prime1realty.net" }], destination: `${SITE}/join`, permanent: false },
       // One Join Prime 1 path for every channel (homepage, careers, join. subdomain, LinkedIn, campaigns).
       { source: "/careers", destination: "/join", permanent: true },
+      // Dated 2025 market articles retired 2 Dec 2026 (Antony: fewer, accurate articles).
+      { source: "/blog/luxury-real-estate-in-florida-remains-resilient-2025-market-insights", destination: "/blog/what-luxury-really-means-in-todays-real-estate-market", permanent: true },
+      { source: "/blog/florida-tops-the-retirement-charts-what-that-means-for-luxury-real-estate", destination: "/blog/what-luxury-really-means-in-todays-real-estate-market", permanent: true },
       // Prime 1 Property Management W-2 employment (LCAM) is separate from agent affiliation.
       { source: "/careers/lcam-jobs", destination: "/employment", permanent: true },
       { source: "/lcam-jobs", destination: "/employment", permanent: true },

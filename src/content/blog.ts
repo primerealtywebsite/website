@@ -29,12 +29,12 @@ export const POSTS: Post[] = [
     imageAlt: "Row of townhomes in a managed community",
     category: "Community associations",
     readMins: 7,
-    tldr: "Start with licensing: in Florida both the management firm and the individual manager must be licensed, and the firm names a Designated CAM. Then compare written scope, site coverage, reporting, financial controls, portal tools, emergency response and the transition plan. Get every promise in the management agreement.",
+    tldr: "Start with licensing: when a Florida association with more than 10 units or a budget over $100,000 hires a manager for compensation, the individual manager must hold a CAM license and the firm a CAM firm license. Then compare written scope, site coverage, reporting, financial controls, portal tools, emergency response and the transition plan. Get every promise in the management agreement.",
     body: [
       {
         h2: "1. Verify licensing first",
         p: [
-          "Under Chapter 468, Part VIII of the Florida Statutes, a community association management firm must be licensed, and the individuals who manage associations for compensation must hold a Community Association Manager (CAM) license once the association has more than 10 units or an annual budget over $100,000. The firm designates a licensed CAM who is responsible for its management work.",
+          "Under Chapter 468, Part VIII of the Florida Statutes, individuals who provide community association management for compensation must hold a Community Association Manager (CAM) license, and management firms must hold a CAM firm license, when the association has more than 10 units or an annual budget over $100,000. The law does not require a board to hire a manager; it governs who may be paid to perform the work.",
           "Look up the firm and the proposed manager on the Florida DBPR license search at myfloridalicense.com before you compare anything else.",
         ],
       },
@@ -102,22 +102,22 @@ export const POSTS: Post[] = [
   },
   {
     slug: "florida-designated-cam-license-explained",
-    title: "What Is a Florida Designated CAM License, and Why Your Association Should Require One",
-    metaTitle: "Florida Designated CAM License Explained | Prime 1",
-    description: "What a Florida CAM license is, how a Designated CAM differs from a licensed manager, and the questions every HOA or condo board should ask a management company.",
+    title: "CAM License vs. Designated CAM: What Florida Association Boards Should Know",
+    metaTitle: "CAM License vs. Designated CAM in Florida | Prime 1",
+    description: "The difference between an individual Florida CAM license, a CAM firm license and a firm's designated community association manager, and how boards can verify each.",
     published: "2026-05-12",
-    modified: "2026-11-18",
+    modified: "2026-12-02",
     image: "/images/blog/florida-condo-association-marina.jpg",
     imageAlt: "Condominium towers with palm trees in Tampa",
     category: "Community associations",
     readMins: 6,
-    tldr: "Florida requires community association managers to be licensed under Chapter 468, Part VIII of the Florida Statutes, and management firms must designate a licensed CAM who is responsible for the firm's management work. Boards should verify both the firm and the individual manager at myfloridalicense.com before signing a contract.",
+    tldr: "A CAM license is an individual professional license. A CAM firm license is held by the management company. A \"designated CAM\" is not a separate license: it is the licensed manager a firm designates as responsible for its community association management activities. Boards can verify the firm and the individual manager at myfloridalicense.com.",
     body: [
       {
         h2: "The short answer",
         p: [
-          "A Community Association Manager (CAM) license is issued by the Florida Department of Business and Professional Regulation (DBPR). It allows a person to manage the business of a homeowners or condominium association for compensation once the association reaches the size or budget thresholds set in state law.",
-          "A management firm that manages associations must also be licensed, and it designates a licensed CAM who is responsible for the firm's community association management. That person is commonly called the firm's Designated CAM.",
+          "A Community Association Manager (CAM) license is an individual professional license issued by the Florida Department of Business and Professional Regulation (DBPR). It is required for a person who provides community association management for compensation when the association has more than 10 units or an annual budget over $100,000 (Chapter 468, Part VIII, Florida Statutes).",
+          "A company that provides those services holds a separate CAM firm license and designates a licensed individual CAM as responsible for its community association management activities. That person is commonly referred to as the firm's designated CAM. The designation is a role within the firm, not a separate or higher license.",
         ],
       },
       {
@@ -131,16 +131,16 @@ export const POSTS: Post[] = [
         ],
       },
       {
-        h2: "Designated CAM vs. licensed CAM",
+        h2: "Designated CAM vs. individual CAM license",
         p: [
-          "Every manager who performs licensed work must hold an individual CAM license. The Designated CAM is the licensed manager a management firm names as responsible for its association management activities. For a board, this means there is a named, licensed person accountable for how the firm operates, not only for the manager assigned to your community.",
+          "Every manager who performs licensed work must hold an individual CAM license. The designated CAM is one of those licensed individuals, named by the firm as responsible for its community association management activities. For a board, this means a licensed person is accountable for how the firm operates, in addition to the manager assigned to the community.",
         ],
       },
       {
         h2: "Why this matters more now",
         p: [
           "Florida has tightened the rules for associations in recent years. Condominium reforms passed after 2021 added milestone structural inspections and structural integrity reserve study requirements for many buildings. Later HOA reforms added education requirements for directors and stricter record-keeping and transparency rules. Boards rely on their manager to keep track of these obligations and deadlines.",
-          "Working with an unlicensed manager, or a firm without proper licensing, exposes the association to compliance gaps and potential liability for the board.",
+          "Boards that hire a manager should confirm that both the firm and the assigned manager hold the licenses the law requires for the work.",
         ],
       },
       {
@@ -157,99 +157,11 @@ export const POSTS: Post[] = [
         h2: "How to verify a license in about a minute",
         p: [
           "Go to myfloridalicense.com, choose to search for a licensee, and search by the individual's name or the firm's name. Confirm the license type is community association management, and that the status is current and active.",
-          "Prime 1 Property Management is a licensed Florida community association management firm, and Antony Oseitutu serves as its Designated CAM.",
+          "Prime 1 Property Management is a licensed Florida community association management firm, and Antony Oseitutu serves as its designated community association manager.",
         ],
       },
     ],
     cta: { label: "Request a management proposal", href: "/property_management" },
-  },
-  {
-    slug: "luxury-real-estate-in-florida-remains-resilient-2025-market-insights",
-    title: "Luxury Real Estate in Florida Remains Resilient: 2025 Market Insights",
-    metaTitle: "Florida Luxury Real Estate 2025 Market Insights | Prime 1",
-    description: "Why Florida's luxury market held up in 2025: limited inventory, cash buyers and relocation. What it means for luxury buyers and sellers in Tampa Bay.",
-    published: "2025-12-16",
-    modified: "2026-11-18",
-    image: "/images/blog/modern-florida-luxury-home-pool.jpg",
-    imageAlt: "Modern white luxury home with palm trees and a large pool",
-    category: "Market insights",
-    readMins: 4,
-    tldr: "Florida's upper-tier market has been supported by limited inventory of well-located homes, a high share of cash buyers and continued relocation from higher-tax states. For sellers, pricing discipline still matters; for buyers, the best homes still move quickly.",
-    body: [
-      {
-        h2: "Limited inventory supports pricing",
-        p: [
-          "Move-in-ready luxury homes in desirable waterfront and close-in neighborhoods remain a small share of total listings. When supply of the best homes is thin, well-presented properties continue to attract strong interest even as the broader market normalizes.",
-        ],
-      },
-      {
-        h2: "Who is buying",
-        p: [
-          "High-end buyers in Florida are frequently cash buyers or use large down payments, which makes them less sensitive to mortgage rate swings. Relocation from higher-cost, higher-tax states, together with Florida's lack of a state income tax, continues to bring new buyers to markets such as Tampa Bay.",
-        ],
-      },
-      {
-        h2: "What this means for sellers",
-        list: [
-          "Price to the most recent comparable sales, not last year's peak",
-          "Presentation matters: photography, staging and pre-listing repairs",
-          "Expect informed buyers who compare insurance, flood zone and HOA details closely",
-        ],
-      },
-      {
-        h2: "What this means for buyers",
-        list: [
-          "Have proof of funds or a pre-approval ready before touring",
-          "Check flood zone, elevation and insurance quotes early",
-          "Be prepared to act quickly on homes that are priced right",
-        ],
-      },
-      {
-        h2: "The takeaway",
-        p: [
-          "Florida's luxury segment rewards preparation on both sides of the deal. Sellers who price with current data and buyers who arrive ready tend to get the best outcomes. Prime 1 Realty works with buyers and sellers across Tampa and Hillsborough County and the wider Tampa Bay area.",
-        ],
-      },
-    ],
-    cta: { label: "Get a property analysis", href: "/sell-your-home" },
-  },
-  {
-    slug: "florida-tops-the-retirement-charts-what-that-means-for-luxury-real-estate",
-    title: "Florida Tops the Retirement Charts: What That Means for Luxury Real Estate",
-    metaTitle: "Florida Retirement Demand & Luxury Real Estate | Prime 1",
-    description: "Florida keeps ranking as a top state for retirees. Here's how retiree demand shapes luxury and right-sized home buying in Tampa Bay, Sarasota and Naples.",
-    published: "2025-11-07",
-    modified: "2026-11-18",
-    image: "/images/blog/gulf-coast-beach-homes-aerial.jpg",
-    imageAlt: "Aerial view of Gulf Coast beach homes near the shoreline",
-    category: "Market insights",
-    readMins: 4,
-    tldr: "Retirees keep choosing Florida for its tax environment, climate and healthcare access. Many are right-sizing into lower-maintenance luxury homes and condos, which keeps demand steady for well-located, single-level and amenity-rich properties.",
-    body: [
-      {
-        h2: "Why retirees choose Florida",
-        list: ["No state income tax", "Year-round outdoor lifestyle", "Established healthcare systems in major metro areas", "A wide range of communities, from urban condos to golf and waterfront neighborhoods"],
-      },
-      {
-        h2: "The luxury buyer profile is shifting",
-        p: [
-          "Many retirees are right-sizing rather than downsizing. They want fewer rooms but higher quality: single-level living, low-maintenance exteriors, impact windows, generators and access to amenities. Condos with strong association management and healthy reserves are especially attractive.",
-        ],
-      },
-      {
-        h2: "Demand meets limited supply",
-        p: [
-          "Homes that fit this profile in Tampa Bay, Sarasota and Naples are limited, which supports pricing for well-located properties. Buyers should review association finances, insurance costs and building inspection status before making an offer on a condo.",
-        ],
-      },
-      {
-        h2: "The Prime 1 perspective",
-        p: [
-          "Because Prime 1 offers both brokerage and community association management, we look at condo and HOA purchases from both sides: the home itself and the health of the association behind it.",
-        ],
-      },
-    ],
-    cta: { label: "Start a home search", href: "/residential" },
   },
   {
     slug: "what-luxury-really-means-in-todays-real-estate-market",
@@ -298,7 +210,7 @@ export const POSTS: Post[] = [
     readMins: 4,
     tldr: "Before renting a waterfront condo, read the association's rules for tenants, ask about parking, guests and pets, plan for hurricane season, get renters insurance and confirm which utilities and fees you pay.",
     body: [
-      { h2: "Why renters love waterfront condos", p: ["Water views, amenities such as pools and docks, and a lower-maintenance lifestyle make waterfront condos popular with renters in Tampa Bay."] },
+      { h2: "Why renters love waterfront condos", p: ["Water views, amenities such as pools and docks, and a lower-maintenance lifestyle make waterfront condos popular with renters in Florida."] },
       {
         h2: "What to check before you sign",
         list: [
@@ -337,7 +249,7 @@ export const POSTS: Post[] = [
     slug: "why-owning-a-home-is-still-a-smart-investment-in-2025",
     title: "Why Owning a Home Is Still a Smart Investment",
     metaTitle: "Is Owning a Home Still a Smart Investment? | Prime 1",
-    description: "Owning a home builds equity, stabilizes housing costs and can offer tax benefits. How to decide whether buying makes sense for you in Tampa Bay.",
+    description: "Owning a home builds equity, stabilizes housing costs and can offer tax benefits. How to decide whether buying makes sense for you in Florida.",
     published: "2026-11-18",
     modified: "2026-11-18",
     image: "/images/buy/craftsman-home-curb-appeal.jpg",

@@ -11,7 +11,7 @@ import { sendEmail } from "@/lib/resend";
  * Antony (Designated CAM) and Jennifer M. Rivera (LCAM). The office inbox is copied so Gabrielle Ortiz can
  * provide administrative support (logging, acknowledgment, outstanding information). Every activity that
  * requires a Florida CAM license stays with Antony and Jennifer.
- * Minimum eligibility: 10+ homes or units AND a $100,000+ annual operating budget (both required).
+ * No minimums are enforced (Antony, 2 Dec 2026). Units and budget go to the management team for preliminary assessment; final approval stays with the Designated CAM.
  */
 const Fields = z.object({
   associationName: z.string().trim().min(2).max(160),
@@ -67,8 +67,6 @@ export async function POST(req: Request) {
   try {
     utm = JSON.parse(d.utm);
   } catch {}
-  const unitCount = parseInt(d.units.replace(/[^\d]/g, ""), 10) || 0;
-  const meets = unitCount >= 10 && !/^under/i.test(d.budget);
   const when = new Date().toLocaleString("en-US", { timeZone: "America/New_York", dateStyle: "medium", timeStyle: "short" }) + " ET";
   const rows: [string, string][] = [
     ["Association", d.associationName],
@@ -76,7 +74,6 @@ export async function POST(req: Request) {
     ["Association type", d.propertyType],
     ["Homes / units", d.units],
     ["Annual operating budget", d.budget],
-    ["Meets minimums (10+ units AND $100K+ budget)", meets ? "Yes" : "NO: below minimum"],
     ["Board representative", d.contactName],
     ["Board position", d.boardRole],
     ["Email", d.email],
@@ -94,16 +91,16 @@ export async function POST(req: Request) {
   const table = `<table style="border-collapse:collapse">${rows.filter(([, v]) => v).map(([k, v]) => `<tr><td style="padding:5px 14px 5px 0;color:#555;vertical-align:top">${esc(k)}</td><td style="padding:5px 0"><b>${esc(v)}</b></td></tr>`).join("")}</table>`;
   const html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#111;max-width:640px">
 <h2 style="margin:0 0 4px">Association management proposal request</h2>
-<p style="margin:0 0 12px;color:#555">${when}. Licensed CAM review: <b>${esc(people.antony.name)}</b> (Designated CAM) and <b>${esc(people.jennifer.name)}</b> (LCAM). Office copy: administrative support only (log the inquiry, confirm the acknowledgment, track outstanding information).</p>
+<p style="margin:0 0 12px;color:#555">${when}. Responsible: <b>${esc(people.jennifer.name)}</b> (LCAM), preliminary assessment; final approval by ${esc(people.antony.name)} (Designated CAM). Office copy (admin@): log the inquiry and track outstanding information.</p>
 ${table}<p style="color:#777;font-size:12px;margin-top:18px">Reply to this email to reach ${esc(d.contactName)}.</p></div>`;
 
   const office = await sendEmail(
     {
       from: process.env.LEAD_EMAIL_FROM || "Prime 1 Website <leads@updates.prime1realty.net>",
-      to: [site.recruiting.notify, people.jennifer.email],
+      to: [people.jennifer.email],
       cc: officeInbox(),
       reply_to: d.email,
-      subject: `${meets ? "" : "[Below minimum] "}Association proposal request: ${d.associationName} (${d.units} units, ${d.budget})`,
+      subject: `Management proposal request: ${d.associationName} (${d.units} units, ${d.budget})`,
       html,
       text: toText(html),
       attachments: attachment ? [attachment] : undefined,
@@ -116,11 +113,11 @@ ${table}<p style="color:#777;font-size:12px;margin-top:18px">Reply to this email
     {
       from: process.env.LEAD_EMAIL_FROM_PM || "Prime 1 Property Management <leads@updates.prime1realty.net>",
       to: [d.email],
-      reply_to: site.email,
+      reply_to: people.jennifer.email,
       subject: `Prime 1 Property Management: proposal request received for ${d.associationName}`,
       html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.55;color:#111;max-width:640px"><p>Dear ${esc(d.contactName)},</p>
 <p>Thank you for requesting an association management proposal from <b>Prime 1 Property Management</b>, a licensed Florida community association management firm. We received your request for <b>${esc(d.associationName)}</b>${attachment ? " and your RFP" : ""}.</p>
-<p>Our Designated CAM reviews every proposal request. Next, we review the scope and the site coverage your property needs and may ask for governing documents, the current budget and open items. We then present a written proposal to the board.</p>
+<p>Our management team will review your request, may ask for governing documents, the current budget and open items, and will follow up, usually within one business day.</p>
 <p>If anything is outstanding, we will let you know in writing. For a community association emergency, call ${site.phone.display} (live answering 24/7). Office hours are ${esc(site.hours.label)}; closed on federal holidays.</p>
 <p>Prime 1 Property Management<br>${esc(site.address.street)}, ${esc(site.address.city)}, ${site.address.region} ${site.address.postal}</p></div>`,
     },

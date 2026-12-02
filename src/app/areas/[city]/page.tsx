@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FunnelHero } from "@/components/sections/ServicePage";
 import { ViewContent } from "@/components/analytics/ViewContent";
-import { Answer, BrokerCard, CheckList, CtaBand, FaqList, Heading, Section } from "@/components/sections/Blocks";
+import { Answer, CheckList, CtaBand, FaqList, Heading, Section } from "@/components/sections/Blocks";
 import { JsonLd } from "@/components/sections/JsonLd";
 import { AREAS, getArea } from "@/content/areas";
 import { serviceSchema } from "@/lib/schema";
@@ -64,9 +64,6 @@ export default async function AreaPage({ params }: PageProps<"/areas/[city]">) {
             </div>
           </div>
         </div>
-      </Section>
-      <Section tone="white">
-        <BrokerCard />
       </Section>
       <Section tone="paper">
         <FaqList faqs={a.faqs} title={`${a.name} real estate questions`} />

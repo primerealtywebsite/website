@@ -51,7 +51,7 @@ export const FAQS = [
   },
   {
     q: "How does affiliation work?",
-    a: "Review the offer, FAQ, agreement review copy and steps on this page, then apply. Every application stays pending until the broker decides. After approval you e-sign the agreement, pay the onboarding fee, and transfer your license. Once your license shows Prime 1, your Virtual Office opens and the broker onboards you personally.",
+    a: "Review the offer, FAQ, agreement review copy and steps on this page, then apply. Every application stays pending until the broker decides. After approval you e-sign the agreement, pay the onboarding fee, and transfer your license. Once your license shows Prime 1, your Virtual Office opens and our administrative team completes your onboarding. Affiliation is not an employment application, and approval and license transfer decisions rest exclusively with the Broker of Record.",
   },
   {
     q: "Can I talk with the broker before deciding?",

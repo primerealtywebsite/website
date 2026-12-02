@@ -7,8 +7,8 @@ import { people, site } from "@/config/site";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
-  title: "Our Team | Prime 1 Realty & Property Management, Tampa",
-  description: "Meet the Prime 1 team: Broker of Record and Designated CAM Antony Oseitutu, LCAM Jennifer M. Rivera and operations & transaction support Gabrielle Ortiz.",
+  title: "Leadership & Team | Prime 1 Realty & Prime 1 Property Management",
+  description: "Prime 1 leadership: Owner, Broker of Record and Designated CAM Antony Oseitutu, Licensed Community Association Manager Jennifer M. Rivera, and administrative and brokerage support Gabrielle Ortiz.",
   path: "/team",
 });
 
@@ -27,8 +27,8 @@ export default function Team() {
       <section className="bg-paper pb-4 pt-10 md:pt-14">
         <div className="container-x">
           <Breadcrumbs items={[{ label: "Team", href: "/team" }]} />
-          <h1 className="mt-5 text-[2.3rem] leading-tight md:text-5xl">Who you will work with</h1>
-          <p className="mt-4 max-w-2xl text-lg text-muted">The people behind Prime 1 Realty and Prime 1 Property Management, backed by a Broker of Record you can reach directly.</p>
+          <h1 className="mt-5 text-[2.3rem] leading-tight md:text-5xl">Leadership and team</h1>
+          <p className="mt-4 max-w-2xl text-lg text-muted">Licensed leadership for brokerage and community association management, supported by dedicated administrative staff.</p>
         </div>
       </section>
       <Section tone="paper" className="!pt-8">
@@ -50,13 +50,13 @@ export default function Team() {
       <Section tone="white" id="residentialagents">
         <div className="grid gap-6 md:grid-cols-2" id="commercialagents">
           <div className="rounded-[var(--radius-card)] border border-line p-6">
-            <Heading as="h3" title="We're growing our agent team" intro="Prime 1 is affiliating experienced residential and commercial agents. Residential business you generate is 85/15 until a $15,000 cap, then 100%. Work anywhere in Florida." />
+            <Heading as="h3" title="Real estate professionals" intro="Prime 1 affiliates experienced, producing residential and commercial real estate professionals throughout Florida as independent contractors." />
             <div className="mt-6 flex flex-wrap gap-3">
-              <TrackedLink href="/join" className="btn btn-ink">Join Prime 1</TrackedLink>
+              <TrackedLink href="/join" className="btn btn-ink">Affiliation details</TrackedLink>
             </div>
           </div>
           <div className="rounded-[var(--radius-card)] border border-line p-6">
-            <Heading as="h3" title="Need help today?" intro="Talk to the Broker of Record about buying, selling, leasing or management." />
+            <Heading as="h3" title="Contact Prime 1" intro="Residential, commercial and management inquiries are routed to the responsible division." />
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="/get-started" className="btn btn-red">Get started</Link>
               <TrackedLink href={site.phone.href} event="Contact" params={{ method: "phone", cta_location: "team" }} className="btn btn-ghost">Call {site.phone.display}</TrackedLink>
@@ -64,7 +64,7 @@ export default function Team() {
           </div>
         </div>
       </Section>
-      <CtaBand title="Work with a team that answers to you" body="One accountable firm for buying, selling, renting and management." primary={{ label: "Get started", href: "/get-started" }} location="team_cta_band" />
+      <CtaBand title="Contact the appropriate division" body="Residential brokerage, commercial real estate and property management." primary={{ label: "Get started", href: "/get-started" }} location="team_cta_band" />
     </>
   );
 }

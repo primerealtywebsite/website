@@ -171,7 +171,7 @@ export function ContactDialog() {
                 <label className="flex items-start gap-2.5 text-[0.78rem] leading-snug text-muted">
                   <input type="checkbox" checked={form.consent} onChange={(e) => setForm({ ...form, consent: e.target.checked })} className="mt-0.5 size-4 accent-red" />
                   <span>
-                    You may call me about my request, including with automated technology. Consent is not a condition of purchase. <a href="/privacy-policy" className="underline">Privacy</a>.
+                    Prime 1 may call or email me about this request. Our office line is calls only; we do not send text messages. <a href="/privacy-policy" className="underline">Privacy</a>.
                   </span>
                 </label>
               </div>

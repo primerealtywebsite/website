@@ -9,7 +9,7 @@ import { serviceSchema } from "@/lib/schema";
 import { site } from "@/config/site";
 import { Breadcrumbs } from "./Breadcrumbs";
 import { JsonLd } from "./JsonLd";
-import { Answer, BrokerCard, CheckList, CtaBand, FaqList, Heading, Photo, RelatedLinks, Section, Steps } from "./Blocks";
+import { Answer, CheckList, CtaBand, FaqList, Heading, Photo, RelatedLinks, Section, Steps } from "./Blocks";
 import { Reveal } from "./Reveal";
 import { MobileFormReveal } from "./MobileFormReveal";
 
@@ -265,10 +265,6 @@ export function ServicePage({ data, children, top, form, emergency }: { data: Se
             {d.cta.label} <IconArrow size={18} />
           </a>
         </div>
-      </Section>
-
-      <Section tone="paper">
-        <BrokerCard />
       </Section>
 
       <Section tone="white">

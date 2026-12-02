@@ -1,13 +1,13 @@
 import { Funnel } from "@/components/funnel/Funnel";
 import { TrackedLink } from "@/components/analytics/Tracked";
 import { Breadcrumbs } from "@/components/sections/Breadcrumbs";
-import { BookButton, BrokerCard, Section } from "@/components/sections/Blocks";
+import { BookButton, Section } from "@/components/sections/Blocks";
 import { IconClock, IconMail, IconPhone, IconPin } from "@/components/icons";
 import { site } from "@/config/site";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
-  title: "Contact Prime 1 Realty | Tampa Headquarters (813) 295-8215",
+  title: "Contact Prime 1 Realty & Prime 1 Property Management",
   description: "Call (813) 295-8215, email or visit Prime 1 Realty's Tampa headquarters. Office Mon–Fri 9 AM–5 PM ET. 24/7 live answering for community association emergencies.",
   path: "/lets-connect",
 });
@@ -25,7 +25,7 @@ export default function Contact() {
           <div>
             <Breadcrumbs items={[{ label: "Contact", href: "/lets-connect" }]} tone="dark" />
             <h1 className="mt-5 text-[2.3rem] leading-tight md:text-5xl">Let&apos;s connect</h1>
-            <p className="mt-4 max-w-lg text-lg text-white/75">Call, email, visit our Tampa headquarters or send a message below. We serve clients throughout Florida and typically respond within one business day.</p>
+            <p className="mt-4 max-w-lg text-lg text-white/75">Call, email, visit our Tampa headquarters or send a message below. We serve clients throughout Florida and reply to online inquiries, usually within one business day.</p>
             <ul className="mt-8 grid gap-3">
               {items.map((it) => (
                 <li key={it.label}>
@@ -86,9 +86,6 @@ export default function Contact() {
             />
           </div>
         </div>
-      </Section>
-      <Section tone="paper">
-        <BrokerCard />
       </Section>
     </>
   );

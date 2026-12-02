@@ -141,28 +141,32 @@ export function CtaBand({ title, body, primary, location }: { title: string; bod
   );
 }
 
-/** "Talk to the broker directly" proof block. Uses only facts stated by the firm. */
-export function BrokerCard({ heading = "You work directly with the broker" }: { heading?: string }) {
+/**
+ * Corporate leadership block (Antony, 2 Dec 2026): communicates professional accountability without implying the
+ * broker personally handles every inquiry. No "talk to the broker / not a call center" language anywhere.
+ */
+export function BrokerCard({ heading = "Leadership and accountability" }: { heading?: string }) {
   const a = people.antony;
+  const j = people.jennifer;
   return (
     <div className="card grid overflow-hidden md:grid-cols-[240px_1fr]">
       <div className="relative min-h-[260px] bg-gradient-to-b from-sand to-[#d9d1c5]">
-        <Image src={a.image} alt={`${a.name}, Broker of Record at Prime 1 Realty`} fill quality={85} sizes="(min-width:768px) 240px, 100vw" className="object-cover object-[50%_20%]" />
+        <Image src={a.image} alt={`${a.name}, Owner and Broker of Record, Prime 1 Realty`} fill quality={85} sizes="(min-width:768px) 240px, 100vw" className="object-cover object-[50%_20%]" />
       </div>
       <div className="p-6 md:p-8">
-        <p className="eyebrow">Accountable leadership</p>
+        <p className="eyebrow">Leadership</p>
         <h3 className="mt-3 text-2xl md:text-3xl">{heading}</h3>
         <p className="mt-3 leading-relaxed text-muted">
-          {a.name} is Broker of Record for Prime 1 Realty and Designated Community Association Manager for Prime 1 Property Management. Your request goes to a licensed professional, not a call center.
+          {a.name}, Owner, Broker of Record and Designated Community Association Manager, provides executive leadership, brokerage representation and regulatory oversight. {j.name}, Licensed Community Association Manager, is responsible for community association management operations.
         </p>
         <ul className="mt-4 flex flex-wrap gap-2 text-sm">
-          {["Licensed FL brokerage", "Licensed FL CAM firm", "REALTOR®", "EPA Lead-Safe Certified Firm"].map((b) => (
+          {["Licensed Florida real estate brokerage", "Licensed Florida CAM firm", "24/7 live answering for association emergencies"].map((b) => (
             <li key={b} className="rounded-full bg-paper px-3 py-1 font-semibold ring-1 ring-line">{b}</li>
           ))}
         </ul>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link href={`/team/${a.slug}`} className="btn btn-ink">Meet Antony</Link>
-          <CallButton location="broker_card" />
+          <Link href="/team" className="btn btn-ink">Our team</Link>
+          <CallButton location="leadership_card" />
         </div>
       </div>
     </div>

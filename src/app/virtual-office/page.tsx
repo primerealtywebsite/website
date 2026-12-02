@@ -63,7 +63,7 @@ async function Office({ searchParams }: Pick<PageProps<"/virtual-office">, "sear
     <FlowShell eyebrow={`Virtual Office · ${a.id}`} title={`Welcome to Prime 1, ${a.first}`} intro="Your executed documents, onboarding checklist, approved resources and brokerage tools, in one place.">
       <div className="card p-5 md:p-6">
         <h2 className="font-sans text-lg font-bold">Your broker</h2>
-        <p className="mt-1">{site.recruiting.name}, Broker of Record, onboards you personally and is available to you 24/7 for brokerage matters: <a href={`mailto:${site.recruiting.email}`} className="font-semibold underline">{site.recruiting.email}</a> · <a href={site.phone.href} className="font-semibold underline">{site.phone.display}</a>.</p>
+        <p className="mt-1">{site.recruiting.name}, Broker of Record, oversees brokerage matters. Contact for brokerage questions: <a href={`mailto:${site.recruiting.email}`} className="font-semibold underline">{site.recruiting.email}</a> · <a href={site.phone.href} className="font-semibold underline">{site.phone.display}</a>.</p>
         <p className="mt-2 text-sm text-muted">Administrative questions (records, accounts, paperwork): <a href={`mailto:${site.email}`} className="underline">{site.email}</a>, {site.hours.label}.</p>
       </div>
 

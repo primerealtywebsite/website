@@ -223,7 +223,7 @@ function teamDocs(): AgentDoc[] {
   const index: AgentDoc = {
     path: "/team",
     title: "Our Team | Prime 1 Realty & Property Management, Tampa",
-    description: "Meet the Prime 1 team: Broker of Record and Designated CAM Antony Oseitutu, licensed Community Association Manager Jennifer M. Rivera and operations & transaction support Gabrielle Ortiz.",
+    description: "Prime 1 leadership: Owner, Broker of Record and Designated CAM Antony Oseitutu, Licensed Community Association Manager Jennifer M. Rivera, and administrative and brokerage support Gabrielle Ortiz.",
     h1: "Who you will work with",
     answer: ["Licensed professionals who answer to you, backed by a Broker of Record you can reach directly."],
     sections: [{ h2: "People", list: keys.map((k) => `${people[k].name}, ${people[k].role}: ${u(`/team/${people[k].slug}`)}`) }],

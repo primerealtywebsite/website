@@ -46,7 +46,7 @@ export const FLOWS: Record<LeadType, Flow> = {
     id: "sell",
     leadType: "sell",
     contactTitle: "Where should we send your property analysis?",
-    contactNote: "No obligation to list. A broker reviews it personally.",
+    contactNote: "No obligation to list. Prepared by a licensed Prime 1 professional.",
     submitLabel: "Get my property analysis",
     steps: [
       { id: "address", kind: "text", question: "What's the property address?", help: "Anywhere in Florida. We use it to pull recent comparable sales nearby.", placeholder: "Street address, city", autoComplete: "street-address" },
@@ -98,7 +98,7 @@ export const FLOWS: Record<LeadType, Flow> = {
     id: "management",
     leadType: "management",
     contactTitle: "Where should we send your management proposal?",
-    contactNote: "A licensed manager reviews your property and replies within one business day.",
+    contactNote: "Our management team reviews your property details and replies, usually within one business day.",
     submitLabel: "Request my proposal",
     steps: [
       { id: "propertyType", kind: "choice", question: "What do you need managed?", options: [{ label: "HOA / homeowners association" }, { label: "Condo association" }, { label: "Commercial owners' association / office park" }, { label: "Rental portfolio" }] },
@@ -136,7 +136,7 @@ export const FLOWS: Record<LeadType, Flow> = {
     id: "contact",
     leadType: "contact",
     contactTitle: "How can we reach you?",
-    contactNote: "We typically respond within one business day.",
+    contactNote: "We reply, usually within one business day.",
     submitLabel: "Send message",
     steps: [
       { id: "topic", kind: "choice", question: "What is this about?", options: [{ label: "Selling" }, { label: "Buying or renting" }, { label: "Management" }, { label: "Something else" }] },

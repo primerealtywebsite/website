@@ -8,7 +8,7 @@ import { pageMeta } from "@/lib/seo";
 import type { StandardEvent } from "@/lib/meta";
 
 export const metadata = pageMeta({
-  title: "Resident Services: Pay Rent & Maintenance | Prime 1 Tampa",
+  title: "Resident Services for Prime 1-Managed Properties | Prime 1",
   description: "Prime 1 residents: pay rent online, submit maintenance requests online, apply for a rental, review resident criteria and find move-in and move-out resources.",
   path: "/resident_services",
 });

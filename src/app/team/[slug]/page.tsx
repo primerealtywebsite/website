@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: PageProps<"/team/[slug]">) {
   const p = people[key];
   return pageMeta({
     title: `${p.name}, ${p.short} | Prime 1`,
-    description: `${p.name} is ${p.role} at Prime 1 in Tampa, FL. ${p.bio[0]}`.slice(0, 155),
+    description: `${p.name}, ${p.role}, Prime 1 (Florida). ${p.bio[0]}`.slice(0, 155),
     path: `/team/${p.slug}`,
     image: p.image ?? undefined,
   });
@@ -42,7 +42,7 @@ export default async function Person({ params }: PageProps<"/team/[slug]">) {
           <div className="mt-8 grid gap-10 md:grid-cols-[320px_1fr]">
             <div className="relative aspect-[4/5] overflow-hidden rounded-[var(--radius-card)] bg-sand">
               {p.image ? (
-                <Image src={p.image} alt={`${p.name}, ${p.role} in Tampa`} fill priority sizes="320px" className="object-cover object-top" />
+                <Image src={p.image} alt={`${p.name}, ${p.role}, Prime 1`} fill priority sizes="320px" className="object-cover object-top" />
               ) : (
                 <div className="grid h-full place-items-center bg-gradient-to-br from-ink-3 to-ink font-display text-8xl text-white">{p.name.split(" ").map((n) => n[0]).join("")}</div>
               )}
@@ -67,7 +67,7 @@ export default async function Person({ params }: PageProps<"/team/[slug]">) {
           </div>
         </div>
       </section>
-      <CtaBand title={`Work with ${p.name.split(" ")[0]} and the Prime 1 team`} body="Tell us what you need and we'll follow up within one business day." primary={{ label: "Get started", href: "/get-started" }} location={`profile_${p.slug}_cta`} />
+      <CtaBand title="Contact Prime 1" body={`Tell us what you need. The responsible team follows up, ${site.phone.response}.`} primary={{ label: "Get started", href: "/get-started" }} location={`profile_${p.slug}_cta`} />
     </>
   );
 }

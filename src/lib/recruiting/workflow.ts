@@ -52,7 +52,7 @@ export const NEXT: Record<Status, { action: string; owner: string }> = {
   "Signed - awaiting payment": { action: `Applicant to pay the ${usd(OFFER.fees.onboarding)} onboarding fee; onboarding paperwork support begins`, owner: `Applicant / ${OFFICE_NAME}` },
   "Payment failed": { action: "Follow up so the applicant can retry payment", owner: OFFICE_NAME },
   "Paid - license transfer in progress": { action: "Process the DBPR license transfer, then confirm affiliation from the record email", owner: BROKER.name },
-  "Affiliated - Virtual Office active": { action: "Personal onboarding by the broker; ADP, email and tools setup", owner: `${BROKER.name} / ${OFFICE_NAME}` },
+  "Affiliated - Virtual Office active": { action: "Administrative onboarding; ADP, email and tools setup", owner: `${BROKER.name} / ${OFFICE_NAME}` },
 };
 
 export type Application = {
@@ -179,7 +179,7 @@ const AFFILIATION_STEPS = [
   "After approval: e-sign the Independent Contractor Agreement and Handbook acknowledgment.",
   `Pay the ${usd(OFFER.fees.onboarding)} onboarding fee (only after approval and signing).`,
   "License transfer to Prime 1, with written MLS, listing, pending-transaction and technology instructions.",
-  "Virtual Office access and personal onboarding with the broker.",
+  "Virtual Office access and administrative onboarding.",
 ];
 
 // ---------- applicant emails ----------
@@ -228,7 +228,7 @@ ${note ? `<blockquote style="margin:0 0 14px;padding:10px 14px;border-left:4px s
         "Review and e-sign the Independent Contractor Agreement and the Handbook acknowledgment.",
         `Pay the ${usd(OFFER.fees.onboarding)} one-time onboarding fee.`,
         "Start your license transfer to Prime 1 and follow the written MLS, listing, pending-transaction and technology instructions.",
-        "Once the license shows Prime 1, your Virtual Office opens and the broker onboards you personally.",
+        "Once the license shows Prime 1, your Virtual Office opens and our administrative team completes your onboarding.",
       ].map(esc),
       true,
     )}<p>${btn(onboardingUrl, "Start onboarding")}</p>
@@ -275,7 +275,7 @@ export function mailPaid(a: Applicant, onboardingUrl: string, ref: string, mode:
     html: wrap(`<p>Hi ${esc(a.first)},</p><p>We received your ${usd(OFFER.fees.onboarding)} onboarding fee${mode === "sandbox" ? " <b>(SANDBOX TEST, no real charge)</b>" : ""}. Reference: <b>${esc(ref)}</b>.</p>
 <p><b>Next step: your license transfer.</b> Your onboarding page has the written instructions for the transfer, your MLS and association access, active listings, pending transactions and technology setup.</p>
 <p>${btn(onboardingUrl, "Open transfer instructions")}</p>
-<p>When the broker confirms your license shows Prime 1 Realty, your Virtual Office opens and the broker onboards you personally.</p>${signoff}`),
+<p>When your license shows Prime 1 Realty, your Virtual Office opens and our administrative team completes your onboarding.</p>${signoff}`),
   };
 }
 
@@ -297,7 +297,7 @@ export function mailAffiliated(a: Applicant, voUrl: string) {
     html: wrap(`<p>Hi ${esc(a.first)},</p><p>Your license is now affiliated with <b>Prime 1 Realty</b>. Welcome.</p>
 <p>Your <b>Virtual Office</b> is the one place for your executed documents, onboarding checklist, approved resources and instructions for the brokerage tools (Agent Portal, MoxiWorks, SkySlope, company email, ADP payment setup${a.track !== "residential" ? ", Buildout for commercial" : ""}).</p>
 <p>${btn(voUrl, "Open my Virtual Office")}</p>
-<p>${esc(BROKER.name)} will contact you to onboard you personally. As an affiliated agent you have direct access to the broker 24/7 for brokerage matters: ${esc(BROKER.email)} or ${site.phone.display}.</p>
+<p>Our administrative team will contact you to complete onboarding. Brokerage matters are handled under the oversight of ${esc(BROKER.name)}, Broker of Record; the office is reachable at ${esc(site.email)} or ${site.phone.display}.</p>
 <p style="font-size:13px;color:#555">Bookmark the Virtual Office. On a new device, use Agent Login on prime1realty.net.</p>${signoff}`),
   };
 }
@@ -436,7 +436,7 @@ export function mailAffiliatedOffice(a: Applicant, voUrl: string) {
     office: true,
     subject: `Affiliated: ${a.first} ${a.last} (${a.id}): Virtual Office active`,
     html: wrap(`<h2 style="margin:0 0 6px">Agent affiliated</h2>${statusBar(a.id, "Affiliated - Virtual Office active")}
-<p>Set up: company email, Agent Portal, MoxiWorks, SkySlope / DigiSign, ADP payment setup${a.track !== "residential" ? ", Buildout user (commercial)" : ""}, MLS / association per the agent's market. The broker onboards the agent personally.</p>
+<p>Set up: company email, Agent Portal, MoxiWorks, SkySlope / DigiSign, ADP payment setup${a.track !== "residential" ? ", Buildout user (commercial)" : ""}, MLS / association per the agent's market. Administrative onboarding by the office.</p>
 <p>If the agent loses their Virtual Office link, forward this one (it is personal to the agent): <a href="${esc(voUrl)}">${esc(voUrl.slice(0, 60))}…</a></p>`),
   };
 }

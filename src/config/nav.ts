@@ -27,19 +27,18 @@ export const NAV: NavGroup[] = [
     href: "/rent",
     items: [
       { label: "Find a rental", href: "/rent", desc: "Homes and condos for rent" },
-      { label: "Resident services", href: "/resident_services", desc: "Pay rent, maintenance, FAQs" },
-      { label: "Rental application", href: site.portals.rentalApplication, desc: "Apply online", custom: "RentalApplicationClick", params: { type: "rental_application" } },
+      { label: "Resident services", href: "/resident_services", desc: "Residents of Prime 1-managed homes" },
+      { label: "Rental application", href: site.portals.rentalApplication, desc: "Prime 1-managed homes only", custom: "RentalApplicationClick", params: { type: "rental_application" } },
     ],
   },
   {
     label: "Management",
     href: "/property_management",
     items: [
-      { label: "Association management", href: "/property_management", desc: "HOA, condo, commercial associations" },
-      { label: "Request a management proposal", href: "/property_management#start", desc: "For association boards" },
-      { label: "Rental portfolio management", href: "/property_management#rental-management", desc: "Qualifying rental portfolios" },
-      { label: "Commercial property management", href: "/commercial_property_management", desc: "Operations & reporting" },
-      { label: "Owner's representation", href: "/owners-representation", desc: "Protect your project" },
+      { label: "Association management", href: "/property_management", desc: "HOA, condominium & commercial associations" },
+      { label: "Commercial property management", href: "/commercial_property_management", desc: "Retail, office, medical, industrial & mixed-use" },
+      { label: "Rental portfolio management", href: "/property_management#rental-management", desc: "Qualifying residential portfolios" },
+      { label: "Request a management proposal", href: "/property_management#start", desc: "Boards and property owners" },
     ],
   },
   {
@@ -50,6 +49,7 @@ export const NAV: NavGroup[] = [
       { label: "Commercial properties", href: "/commercial_properties", desc: "Sale, lease & investment" },
       { label: "Sales & acquisitions", href: "/sales_acquisitions", desc: "Buy or sell investment property" },
       { label: "Leasing & tenant rep", href: "/tenant_buyer_representation", desc: "Find space for your business" },
+      { label: "Owner's representation", href: "/owners-representation", desc: "Advisory for property owners" },
     ],
   },
   {
@@ -58,7 +58,7 @@ export const NAV: NavGroup[] = [
     items: [
       { label: "About Prime 1", href: "/about-us" },
       { label: "Our team", href: "/team" },
-      { label: "Join Prime 1 (agents)", href: "/join", desc: "The offer and how to apply" },
+      { label: "Agent affiliation", href: "/join", desc: "Independent contractor affiliation" },
       { label: "LCAM employment", href: "/employment", desc: "Prime 1 Property Management (W2)" },
       { label: "Real estate insights", href: "/blog" },
       { label: "Contact", href: "/lets-connect" },

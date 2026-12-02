@@ -6,7 +6,7 @@ import { MortgageCalculator } from "@/components/sections/MortgageCalculator";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
-  title: "Florida Mortgage Payment Calculator | Tampa | Prime 1 Realty",
+  title: "Florida Mortgage Payment Calculator | Prime 1 Realty",
   description: "Estimate your monthly mortgage payment in Florida, including Florida property tax, homeowners insurance, PMI and HOA dues. Free and instant.",
   path: "/financing",
 });

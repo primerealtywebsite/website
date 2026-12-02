@@ -349,7 +349,7 @@ export function Funnel({ flow: preset, className, variant = "card", title }: Pro
                   <label className="flex items-start gap-2.5 text-[0.8rem] leading-snug text-muted">
                     <input type="checkbox" checked={contact.sms} onChange={(e) => setContact({ ...contact, sms: e.target.checked })} className="mt-0.5 size-4 accent-red" />
                     <span>
-                      You may call me about my request, including with automated technology. Consent is not a condition of purchase. See our{" "}
+                      Prime 1 may call or email me about this request. Our office line is calls only; we do not send text messages. See our{" "}
                       <a href="/privacy-policy" className="underline">Privacy Policy</a> and <a href="/term-conditions" className="underline">Terms</a>.
                     </span>
                   </label>

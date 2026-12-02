@@ -9,12 +9,14 @@ export const metadata = pageMeta({
 });
 
 /**
- * Must reflect the systems actually in use (Antony's review, 26 Nov 2026). Update this page whenever a
- * tracking, advertising, email, payment or portal provider is added or removed.
+ * Must reflect the systems actually in use (Antony's reviews, 26 Nov and 2 Dec 2026). Verified 2 Dec 2026 against
+ * production: GA4, Google Ads tag, Meta Pixel and Microsoft Clarity are ACTIVE. Meta Conversions API (no
+ * META_CAPI_TOKEN), Microsoft Advertising UET (no ID) and Stripe (no key) are NOT active, so they are not listed.
+ * If any of them is switched on, add it back here first. Legal text: Antony approves before publication.
  */
 export default function Privacy() {
   return (
-    <LegalPage title="Privacy Policy" path="/privacy-policy" effective="November 26, 2026">
+    <LegalPage title="Privacy Policy" path="/privacy-policy" effective="December 2, 2026">
       <p>This policy explains how {site.name} and {site.pmName}, DBAs of {site.legalName} (&ldquo;we&rdquo; or &ldquo;us&rdquo;), collect, use and share information when you use {site.url.replace("https://", "")}, our home search and related services.</p>
 
       <h2>1. Information we collect</h2>
@@ -42,22 +44,20 @@ export default function Privacy() {
         <li><b>MLS home search</b>: listing data is provided through the Internet Data Exchange program of Stellar MLS. Home search pages use Google Maps and Google reCAPTCHA (spam protection).</li>
         <li><b>Property management software</b> (Buildium) for owner, resident and association portals and rental applications.</li>
         <li><b>Commercial real estate software</b> (Buildout) for commercial listings and commercial inquiries only.</li>
-        <li><b>Online payments</b> (Stripe), used only by approved real estate agents paying the onboarding fee. We do not receive or store full card numbers.</li>
         <li><b>Analytics and advertising platforms</b> described in section 5.</li>
       </ul>
 
-      <h2>4. Phone, email and text messages</h2>
-      <p>We contact you by phone or email about the request you submitted. Our office line, {site.phone.display}, is for calls only and does not send or receive text messages, and this website does not enroll you in text messaging. If you ever choose to receive text messages from us, message frequency varies, message and data rates may apply, you can reply STOP to opt out or HELP for help, and consent is never a condition of purchase. Mobile opt-in data and consent are not shared with third parties for their marketing purposes.</p>
+      <h2>4. Phone and email</h2>
+      <p>We contact you by phone or email about the request you submitted. Calls are placed by our staff; we do not use automated dialing or prerecorded calls. Our office line, {site.phone.display}, is for calls only and does not send or receive text messages, and none of our website forms enroll you in text messaging.</p>
 
       <h2>5. Cookies, analytics and advertising</h2>
       <p>We use cookies, pixels and similar technologies to understand how visitors use our site and to measure and improve our advertising:</p>
       <ul>
         <li><b>Google Analytics</b> and the <b>Google Ads</b> tag (including conversion measurement and enhanced conversions).</li>
-        <li><b>Meta Pixel</b> and the <b>Meta Conversions API</b> (Facebook and Instagram advertising).</li>
+        <li><b>Meta Pixel</b> (Facebook and Instagram advertising measurement).</li>
         <li><b>Microsoft Clarity</b>, which records how visitors scroll and click (session replays and heatmaps) so we can improve the site. Clarity masks form entries.</li>
-        <li><b>Microsoft Advertising</b> (UET tag), when we advertise on Bing.</li>
       </ul>
-      <p>When you submit a form, we may send a hashed (one-way encrypted) version of your email and phone number to Google and Meta to measure ad performance. You can control cookies in your browser, opt out of personalized Google ads at adssettings.google.com, and adjust ad preferences in your Meta account settings.</p>
+      <p>When you submit a form, the Google tag may send your email address and phone number to Google in hashed form to measure ad performance (Google Ads enhanced conversions). Hashing converts the value into a fixed code with a one-way function (SHA-256); it is not encryption and the code cannot be converted back into the original value. These accounts are owned and controlled by Prime 1. You can control cookies in your browser, opt out of personalized Google ads at adssettings.google.com, and adjust ad preferences in your Meta account settings.</p>
 
       <h2>6. Data security and retention</h2>
       <p>We use reasonable administrative, technical and physical safeguards. No method of transmission or storage is completely secure. We keep information as long as needed for the purpose it was collected and for legal and recordkeeping requirements. Employment applications and résumés are kept on file for future employment consideration.</p>

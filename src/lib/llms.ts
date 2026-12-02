@@ -1,3 +1,4 @@
+import { ELIGIBILITY, STATUTE_NOTE } from "@/content/management";
 import { idx, people, site } from "@/config/site";
 import { SERVICES } from "@/content/services";
 import { AREAS } from "@/content/areas";
@@ -17,23 +18,23 @@ const FACTS = [
   `Business: ${site.name}, a licensed Florida real estate brokerage.`,
   `Sister company: ${site.pmName}, a licensed Florida community association management (CAM) firm. Both are DBAs of ${site.legalName}.`,
   `Broker of Record and Designated CAM: ${people.antony.name}.`,
-  `Team: ${people.jennifer.name}, ${people.jennifer.role} (${site.pmName}); ${people.gabrielle.name}, ${people.gabrielle.role} (administrative support to both companies). Licensed CAM work is performed by ${people.antony.name} and ${people.jennifer.name}.`,
+  `Team: ${people.jennifer.name}, ${people.jennifer.role} (${site.pmName}); ${people.gabrielle.name}, ${people.gabrielle.role} (administrative and brokerage support, not a licensed role). ${people.jennifer.name} is responsible for community association management operations.`,
   `Office: ${addr} (${site.address.neighborhood}, Tampa). Office hours: ${site.hours.label}.`,
   `Phone: ${site.phone.display}. Office hours ${site.hours.label}; ${site.hours.note.toLowerCase()}. Prime 1 Property Management provides ${site.phone.emergency}. The line is for calls only and does not receive text messages.`,
   `Email: ${site.email}. Agent affiliation: ${u("/join")}.`,
-  `Service area: clients throughout Florida, from the Tampa headquarters. Local market guides cover Tampa Bay communities; inquiries are welcome for any Florida location.`,
+  `Service area: clients throughout Florida; corporate headquarters in Tampa.`,
   `MLS: listing data comes from the Internet Data Exchange program of ${site.mls}; each listing shows its listing brokerage. Live home search: ${idx.search}`,
 ];
 
 const PM_LICENSING = [
-  "Under Florida law (Chapter 468, Part VIII, Florida Statutes), managing a community association (HOA or condominium) for compensation requires a licensed community association manager (CAM) when the association has more than 10 units OR an annual budget over $100,000. Either condition is enough.",
-  "Prime 1 Property Management is a licensed Florida CAM firm with a Designated CAM. Minimum eligibility for community association management: 10 or more homes or units AND an annual operating budget of at least $100,000 (both required). Association types: homeowners associations, condominium associations, commercial property owners' associations and office parks throughout Florida. Prime 1 also manages qualifying rental portfolios.",
-  `Boards request a proposal at ${u("/property_management#start")} (an existing RFP can be attached). Community association emergencies: 24/7 live phone answering at ${site.phone.display}.`,
+  STATUTE_NOTE,
+  `Prime 1 Property Management is a licensed Florida CAM firm. ${ELIGIBILITY} Services: homeowners association management, condominium association management, commercial property owners' and commercial condominium association management, commercial property management, and qualifying rental portfolio management (rental management is provided by Prime 1 Realty under its brokerage license).`,
+  `Boards and owners request a proposal at ${u("/property_management#start")} (an existing RFP can be attached). Community association emergencies: 24/7 live telephone answering at ${site.phone.display}.`,
 ];
 
 const HOW_TO_CONTACT = [
   `Call ${site.phone.display} during office hours (${site.hours.label}). Community association emergencies: 24/7 live answering on the same number.`,
-  `Online: answer a few questions at ${u("/get-started")} and a licensed professional replies, usually within one business day.`,
+  `Online: answer a few questions at ${u("/get-started")} and the responsible team replies, usually within one business day.`,
   `Sellers: free broker home valuation at ${u("/home-valuation")}.`,
   `HOA, condo and rental owners: free management proposal at ${u("/property_management")}.`,
   `Experienced, producing Florida agents: review the offer and apply at ${u("/join")}. Every application stays pending until the broker decides.`,

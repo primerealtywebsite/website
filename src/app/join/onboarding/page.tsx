@@ -63,7 +63,7 @@ async function Onboarding({ searchParams }: Pick<PageProps<"/join/onboarding">, 
           ))}
         </div>
       </StepCard>
-      <StepCard n={5} title="Virtual Office and personal onboarding with the broker" state={st === "affiliated" ? "current" : "locked"}>
+      <StepCard n={5} title="Virtual Office and onboarding" state={st === "affiliated" ? "current" : "locked"}>
         <a href={`/api/virtual-office?t=${encodeURIComponent(token)}`} className="btn btn-red">Open my Virtual Office</a>
       </StepCard>
 

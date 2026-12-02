@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { FunnelHero } from "@/components/sections/ServicePage";
-import { Answer, BrokerCard, CheckList, CtaBand, FaqList, Heading, Photo, Section, Steps } from "@/components/sections/Blocks";
+import { BrokerCard, CheckList, CtaBand, FaqList, Heading, Photo, Section, Steps } from "@/components/sections/Blocks";
 import { Reveal } from "@/components/sections/Reveal";
 import { IconArrow, IconBadge, IconBuilding, IconBuy, IconCheck, IconClock, IconCommunity, IconKey, IconPin, IconSell } from "@/components/icons";
 import { AREAS } from "@/content/areas";
@@ -10,9 +10,9 @@ import { pageMeta } from "@/lib/seo";
 import { FAQS, HOME, PATHS } from "@/content/home";
 
 export const metadata = pageMeta({
-  title: "Prime 1 Realty | Florida Real Estate & Association Management",
+  title: "Prime 1 Realty | Florida Residential, Commercial & Property Management",
   description:
-    "Licensed Florida real estate brokerage and community association management firm, headquartered in Tampa. Buy, sell, lease or request a management proposal.",
+    "Florida real estate brokerage and community association management firm: residential and commercial real estate, association management and commercial property management.",
   path: "/",
 });
 
@@ -23,14 +23,14 @@ export default function Home() {
   return (
     <>
       <FunnelHero
-        eyebrow="Florida real estate brokerage & community association management"
+        eyebrow="Prime 1 Realty · Prime 1 Property Management"
         h1={HOME.h1}
         lede={HOME.lede}
         image="/images/blog/modern-florida-luxury-home-pool.jpg"
         imageAlt="Modern Florida home with a pool and palm trees"
         bullets={HOME.bullets}
-        secondary={{ label: "What's my home worth? Free value range", href: "/home-valuation" }}
-        funnelTitle="Free · 60 seconds"
+        secondary={{ label: "Request a management proposal", href: "/property_management#start" }}
+        funnelTitle="How can we help?"
       />
 
       {/* Trust strip */}
@@ -60,7 +60,7 @@ export default function Home() {
 
       {/* Choose your path */}
       <Section>
-        <Heading eyebrow="Choose your path" title="What brings you to Prime 1 today?" intro="Every path ends with a licensed professional and a concrete next step. Pick yours." />
+        <Heading eyebrow="Our divisions" title="What we do" intro="Three principal business areas, each with its own team and services." />
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {PATHS.map((p, i) => {
             const PathIcon = PATH_ICONS[p.icon];
@@ -87,28 +87,19 @@ export default function Home() {
         </div>
       </Section>
 
-      <Section tone="white">
-        <div className="mx-auto max-w-3xl">
-          <Answer question={HOME.whoQ}>
-            {HOME.whoA}
-          </Answer>
-        </div>
-      </Section>
-
-      {/* Seller spotlight */}
+      {/* Commercial spotlight */}
       <Section tone="paper">
         <div className="grid items-center gap-10 lg:grid-cols-2">
           <Reveal>
-            <Photo src="/images/sell/two-story-home-front-lawn.jpg" alt="Two-story Florida home with a front lawn" ratio="5/4" />
+            <Photo src="/images/commercial/office-building-lobby-evening.jpg" alt="Commercial office building in Florida" ratio="5/4" />
           </Reveal>
           <div>
-            <Heading eyebrow="Thinking of selling?" title="Know your number before you list" intro="Homes priced right from day one tend to sell faster and closer to asking. Get a broker-prepared value range built from real nearby sales, free and with no obligation." />
-            <CheckList className="mt-6" items={["Recent comparable sales near your home", "The listings you'd compete with today", "A pricing range with the reasoning explained"]} />
+            <Heading eyebrow="Commercial real estate" title="Investment and advisory representation" intro="For investors, developers, property owners and business owners: acquisitions, dispositions, investment sales, commercial leasing, tenant representation and owner's representation." />
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/home-valuation" className="btn btn-red">
-                What&apos;s my home worth? <IconArrow size={18} />
+              <Link href="/commercial#start" className="btn btn-red">
+                Discuss a commercial assignment <IconArrow size={18} />
               </Link>
-              <Link href="/sell-your-home" className="btn btn-ghost">How we sell homes</Link>
+              <Link href="/commercial_properties" className="btn btn-ghost">Commercial listings</Link>
             </div>
           </div>
         </div>
@@ -118,13 +109,13 @@ export default function Home() {
       <Section tone="ink">
         <div className="grid items-center gap-10 lg:grid-cols-2">
           <div>
-            <Heading tone="dark" eyebrow="For association boards throughout Florida" title="Request an Association Management Proposal" intro="For homeowners associations, condominium associations, commercial property owners' associations and office parks. Prime 1 Property Management is a licensed Florida CAM firm led by a Designated CAM." />
-            <CheckList tone="dark" className="mt-6 text-white/90" items={["Inspections and board reporting", "Budget and financial reporting support", "Vendor oversight and Florida compliance deadlines", "Online portal for payments, requests and documents", "Attach your existing RFP"]} />
+            <Heading tone="dark" eyebrow="Prime 1 Property Management" title="Association and commercial property management" intro="For homeowners associations, condominium associations, commercial property owners' associations and commercial property owners throughout Florida." />
+            <CheckList tone="dark" className="mt-6 text-white/90" items={["Financial reporting and budget preparation", "Inspections, covenant enforcement and architectural review", "Meeting notices, association records and vendor oversight", "24/7 live telephone answering for community association emergencies"]} />
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/property_management#start" className="btn btn-red">
                 Request an Association Management Proposal <IconArrow size={18} />
               </Link>
-              <Link href="/blog/florida-designated-cam-license-explained" className="btn btn-ghost text-white">Why a Designated CAM matters</Link>
+              <Link href="/commercial_property_management" className="btn btn-ghost text-white">Commercial property management</Link>
             </div>
           </div>
           <Reveal>
@@ -134,23 +125,23 @@ export default function Home() {
       </Section>
 
       <Section tone="paper">
-        <Heading eyebrow="How it works" title="Three steps, then a real conversation" />
+        <Heading eyebrow="How it works" title="From inquiry to a clear next step" />
         <Steps
           steps={[
-            { title: "Answer a few questions", body: "Tell us what you need. It takes about a minute and there's no obligation." },
-            { title: "Get your next step", body: "A licensed professional sends your property analysis, matching homes or proposal." },
-            { title: "Decide with confidence", body: "Talk it through by phone or at our Tampa headquarters. You stay in control." },
+            { title: "Tell us what you need", body: "Answer a few questions or call the office. There is no obligation." },
+            { title: "Reviewed by the right division", body: "Residential, commercial or management: your request goes to the team responsible for it." },
+            { title: "Receive a written next step", body: "A property analysis, matching properties, a proposal or a consultation." },
           ]}
         />
       </Section>
 
       <Section tone="white">
-        <BrokerCard heading="Talk to the broker, not a call center" />
+        <BrokerCard />
       </Section>
 
       {/* Areas */}
       <Section tone="sand">
-        <Heading eyebrow="Local market guides" title="Serving all of Florida, with local guides close to home" intro="We work with clients throughout Florida. These guides cover neighborhoods, flood and insurance tips and HOA details near our Tampa headquarters." />
+        <Heading eyebrow="Local market guides" title="Market guides" intro="Neighborhood, flood, insurance and HOA notes for selected Florida communities." />
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {AREAS.map((a, i) => (
             <Reveal key={a.slug} delay={i * 0.05}>
@@ -198,15 +189,15 @@ export default function Home() {
         <div className="container-x flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
           <div>
             <p className="eyebrow">For experienced Florida agents</p>
-            <h2 className="mt-2 text-3xl">Join Prime 1: 85/15 to a $15,000 cap, then 100%. Anywhere in Florida.</h2>
+            <h2 className="mt-2 text-3xl">Residential and commercial professionals: affiliate with Prime 1</h2>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Link href="/join" className="btn btn-ink">Join Prime 1</Link>
+            <Link href="/join" className="btn btn-ink">Affiliation details</Link>
           </div>
         </div>
       </section>
 
-      <CtaBand title="Ready when you are" body="Answer a few questions or call the office, Monday to Friday, 9 to 5 ET." primary={{ label: "Get started", href: "/get-started" }} location="home_cta_band" />
+      <CtaBand title="Contact the appropriate division" body="Answer a few questions or call the office, Monday to Friday, 9 AM to 5 PM ET." primary={{ label: "Get started", href: "/get-started" }} location="home_cta_band" />
     </>
   );
 }

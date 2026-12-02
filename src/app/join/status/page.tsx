@@ -29,7 +29,7 @@ async function Status({ searchParams }: Pick<PageProps<"/join/status">, "searchP
         <p className="text-muted">The broker verifies your license on the Florida DBPR and reviews your qualifications. The decision is approval, a request for more information, or a decline.</p>
       </StepCard>
       <StepCard n={3} title="Sign, pay the onboarding fee and transfer your license" state="locked" />
-      <StepCard n={4} title="Virtual Office and personal onboarding" state="locked" />
+      <StepCard n={4} title="Virtual Office and onboarding" state="locked" />
 
       <div className="card p-5 md:p-6">
         <h2 className="font-sans text-lg font-bold">Did the broker ask for more information?</h2>
