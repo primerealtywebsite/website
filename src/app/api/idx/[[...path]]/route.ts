@@ -55,8 +55,8 @@ async function proxy(req: Request, { params }: { params: Promise<{ path?: string
       .catch(() => null);
     // Still in the active search: the 404 is a temporary failure of the old app, not a removed listing.
     if (active?.includes(`/property/${id}<`)) return unavailable(req, "listing");
-    // A near-empty sitemap means the search crawl itself failed; then don't declare anything Gone.
-    gone = !!active && (active.match(/<url>/g)?.length ?? 0) > 100;
+    // Only a COMPLETE crawl of the search proves the listing is gone; a partial one stays a plain 404.
+    gone = !!active && active.includes("<!-- crawl:complete -->") && (active.match(/<url>/g)?.length ?? 0) > 100;
   }
   if (isGet && (rateLimited || res.status >= 500) && (isListing || pathStr === "/home-search" || pathStr === "/search")) return unavailable(req, isListing ? "listing" : "search");
 
