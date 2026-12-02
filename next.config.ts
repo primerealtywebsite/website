@@ -74,6 +74,17 @@ const nextConfig: NextConfig = {
       { source: "/rental-management", destination: "/property_management", permanent: true },
       { source: "/resident-services", destination: "/resident_services", permanent: true },
       { source: "/pay-rent", destination: "/resident_services", permanent: true },
+      // Outdated pages of the old site that the MLS app still serves (Bing found them with duplicate
+      // "Prime 1 Realty" titles): send each to its current page.
+      { source: "/management/:path+", destination: "/property_management", permanent: true },
+      { source: "/owner-services", destination: "/property_management", permanent: true },
+      { source: "/properties", destination: "/home-search", permanent: true },
+      ...["tampa", "brandon", "riverview", "clearwater", "st-petersburg", "orlando", "miami", "jacksonville", "fort-lauderdale", "west-palm-beach", "boca-raton", "sarasota", "naples", "fort-myers", "tallahassee", "gainesville", "lakeland", "pensacola", "daytona-beach", "melbourne"].map(
+        (slug): R => ({ source: `/communities/${slug}`, destination: `/areas/${slug}`, permanent: true }),
+      ),
+      { source: "/communities", destination: "/areas", permanent: true },
+      { source: "/communities/:path+", destination: "/areas", permanent: true },
+      { source: "/blog/tenant-placement-vs-full-service-property-management-which-is-right-for-you", destination: "/property_management", permanent: true },
     ];
     // Old IDX URLs move to a separate IDX host (only when not proxying via IDX_ORIGIN).
     if (!IDX_ORIGIN && idxHost !== siteHost) {
