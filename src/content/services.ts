@@ -297,8 +297,8 @@ export const SERVICES: Record<string, ServicePageData> = {
     leadType: "management",
     crumbs: [{ label: "Property management", href: "/property_management" }],
     meta: {
-      title: "Florida HOA & Condo Association Management | Prime 1",
-      description: "Licensed Florida CAM firm managing HOAs, condominium and commercial property owners' associations and commercial properties statewide. Request a proposal.",
+      title: "HOA & Condo Association Management in Tampa & Florida | Prime 1",
+      description: "Licensed Florida CAM firm for HOAs, condominium and commercial associations, based in Tampa and serving Florida. Request a proposal or call (813) 295-8215.",
     },
     schema: { name: "Community association management in Florida", serviceType: "Community association management and property management" },
     hero: {

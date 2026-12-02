@@ -3,7 +3,7 @@ import { site, people } from "@/config/site";
 import { AREAS } from "@/content/areas";
 import { POSTS } from "@/content/blog";
 
-const UPDATED = "2026-11-26";
+const UPDATED = "2026-12-02";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const u = (path: string, priority = 0.7, lastModified = UPDATED) => ({ url: `${site.url}${path}`, lastModified, priority });
@@ -12,7 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     u("/sell-your-home", 0.95),
     u("/home-valuation", 0.95),
     u("/residential", 0.9),
-    ...(process.env.IDX_ORIGIN ? [u("/home-search", 0.85)] : []),
+    u("/home-search", 0.85),
     u("/rent", 0.8),
     u("/property_management", 0.9),
     u("/commercial_property_management", 0.75),

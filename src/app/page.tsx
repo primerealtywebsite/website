@@ -10,7 +10,7 @@ import { pageMeta } from "@/lib/seo";
 import { FAQS, HOME, PATHS } from "@/content/home";
 
 export const metadata = pageMeta({
-  title: "Prime 1 Realty | Florida Real Estate & Property Management",
+  title: "Prime 1 Realty | Tampa & Florida Real Estate and HOA Management",
   description:
     "Florida residential and commercial real estate brokerage, plus HOA, condominium, commercial association and commercial property management statewide.",
   path: "/",

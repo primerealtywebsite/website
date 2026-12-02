@@ -67,13 +67,16 @@ export function parseListing(html: string): Listing | null {
     .join("\n");
   const cite = html.match(/<cite[^>]*>([\s\S]*?)<\/cite>/i);
   const address = cite ? decode(cite[1].replace(/<[^>]+>/g, "")).trim() : "";
-  if (!address) return null;
+  // Some listings have no street address in the MLS feed (empty <cite>); they still have an MLS# and details.
+  if (!address && !/Property ID:/i.test(text)) return null;
 
   const lines = text.split("\n");
   // The address also appears in the breadcrumb; use the occurrence right above the "Details" block.
   const detailsIdx = lines.findIndex((l, i) => l === "Details" && i > 0);
   let addrIdx = -1;
-  for (let i = (detailsIdx > 0 ? detailsIdx : lines.length) - 1; i >= 0; i--) if (lines[i] === address) { addrIdx = i; break; }
+  if (address) {
+    for (let i = (detailsIdx > 0 ? detailsIdx : lines.length) - 1; i >= 0; i--) if (lines[i] === address) { addrIdx = i; break; }
+  } else addrIdx = detailsIdx;
   // Listing remarks: the long paragraphs right before the address/Details block.
   const remarks: string[] = [];
   for (let i = addrIdx - 1; i >= 0 && remarks.length < 8; i--) {
@@ -116,17 +119,28 @@ export function optimizeListingHtml(html: string, pageUrl: string): string {
   const L = parseListing(html);
   if (!L) return html;
   const addr = titleCase(L.address);
-  const place = L.city ? `${addr}, ${L.city}, FL` : `${addr}, FL`;
   const isRental = /lease|rent/i.test(L.type) || (L.price !== null && L.price < 15000);
+  const isLand = /land|lot|acreage/i.test(L.type);
+  const kind = isLand ? "Land" : /commercial|office|retail|industrial/i.test(L.type) ? "Commercial Property" : /condo/i.test(L.type) ? "Condo" : isRental ? "Rental" : "Home";
+  const town = L.city ? `${L.city}, FL` : "Florida";
+  const place = addr ? (L.city ? `${addr}, ${L.city}, FL` : `${addr}, FL`) : `${kind} in ${town}${L.mls ? ` (MLS# ${L.mls})` : ""}`;
   const priceTxt = L.price ? (isRental ? `${money(L.price)}/mo` : money(L.price)) : "";
   const specs = [L.beds && `${L.beds} Bed`, L.baths && `${L.baths} Bath`, L.living && `${L.living.toLocaleString("en-US")} Sq Ft`].filter(Boolean).join(", ");
   const status = /sold|closed/i.test(L.status) ? "Sold" : /pending|contract/i.test(L.status) ? "Pending" : isRental ? "For Rent" : "For Sale";
 
   const short = [L.beds && `${L.beds} Bd`, L.baths && `${L.baths} Ba`].filter(Boolean).join(" ");
-  const placeShort = L.city ? `${addr}, ${L.city} FL` : `${addr}, FL`;
-  let title = [placeShort, short, priceTxt].filter(Boolean).join(" | ");
-  if (title.length > 72) title = [placeShort, priceTxt || short].filter(Boolean).join(" | ");
-  const lead = `${status}: ${place}${specs ? `. ${specs}` : ""}${priceTxt ? `, ${priceTxt}` : ""}${L.mls ? `. MLS# ${L.mls}` : ""}.`;
+  const forWhat = isRental ? "for Rent" : status === "Sold" ? "Sold" : "for Sale";
+  // Head of the title: the street address, or (no address in the feed) what and where it is.
+  const titleHead = addr ? (L.city ? `${addr}, ${L.city} FL` : `${addr}, FL`) : `${short ? `${short} ` : ""}${kind} ${forWhat} in ${town}`;
+  // Unique, descriptive titles (Bing/Google flag duplicates): the MLS# separates two lots on the same street,
+  // the sale and lease listing of one property, and units without unit numbers. Keep within ~70 characters.
+  const parts: string[] = [titleHead];
+  const extra = [priceTxt, L.mls && `MLS ${L.mls}`, addr ? short : "", addr && !short ? `${kind} ${forWhat}` : ""].filter(Boolean) as string[];
+  for (const x of extra) if ([...parts, x].join(" | ").length <= 70) parts.push(x);
+  const order = (x: string) => (x === titleHead ? 0 : x === short || x.endsWith(forWhat) ? 1 : x === priceTxt ? 2 : 3);
+  let title = parts.sort((a, b) => order(a) - order(b)).join(" | ");
+  if (title.length < 40) title += " | Prime 1 Realty";
+  const lead = `${status}: ${addr ? place : `${kind} in ${town}`}${specs ? `. ${specs}` : ""}${priceTxt ? `, ${priceTxt}` : ""}${L.mls ? `. MLS# ${L.mls}` : ""}.`;
   const descBody = L.description ? ` ${L.description}` : " Tour it with Prime 1 Realty: (813) 295-8215.";
   let desc = (lead + descBody).replace(/\s+/g, " ");
   if (desc.length > 158) desc = desc.slice(0, 155).replace(/\s+\S*$/, "") + "…";
@@ -156,7 +170,7 @@ export function optimizeListingHtml(html: string, pageUrl: string): string {
     mainEntity: {
       "@type": /condo|town/i.test(L.type + L.description) ? "Apartment" : /land|lot/i.test(L.type) ? "Landform" : "SingleFamilyResidence",
       name: place,
-      address: { "@type": "PostalAddress", streetAddress: addr, ...(L.city ? { addressLocality: L.city } : {}), addressRegion: "FL", addressCountry: "US" },
+      address: { "@type": "PostalAddress", ...(addr ? { streetAddress: addr } : {}), ...(L.city ? { addressLocality: L.city } : {}), addressRegion: "FL", addressCountry: "US" },
       ...(L.beds ? { numberOfBedrooms: Number(L.beds) || L.beds } : {}),
       ...(L.baths ? { numberOfBathroomsTotal: Number(L.baths) || L.baths } : {}),
       ...(L.living ? { floorSize: { "@type": "QuantitativeValue", value: L.living, unitCode: "FTK" } } : {}),

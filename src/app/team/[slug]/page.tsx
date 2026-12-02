@@ -21,7 +21,11 @@ export async function generateMetadata({ params }: PageProps<"/team/[slug]">) {
   if (!key) return {};
   const p = people[key];
   return pageMeta({
-    title: `${p.name}, ${p.short} | Prime 1`,
+    title: (() => {
+      // Keep person titles 50-65 characters: long roles get the short brand, short ones add the place.
+      const t = `${p.name}, ${p.short} | Prime 1 Realty`;
+      return t.length <= 65 ? (t.length < 50 ? `${p.name}, ${p.short}, Florida | Prime 1 Realty` : t) : `${p.name}, ${p.short} | Prime 1`;
+    })(),
     description: `${p.name}, ${p.role}, Prime 1 (Florida). ${p.bio[0]}`.slice(0, 155),
     path: `/team/${p.slug}`,
     image: p.image ?? undefined,

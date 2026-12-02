@@ -6,7 +6,7 @@ import { AREAS, REGIONS } from "@/content/areas";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
-  title: "Florida Market Guides by City | Prime 1 Realty",
+  title: "Florida Real Estate Market Guides by City | Prime 1 Realty",
   description: "Florida real estate guides for 20 cities, from Tampa, Orlando and Miami to Jacksonville, Naples and Pensacola: neighborhoods, flood, insurance and HOA notes.",
   path: "/areas",
 });
