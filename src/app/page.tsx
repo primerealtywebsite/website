@@ -10,9 +10,9 @@ import { pageMeta } from "@/lib/seo";
 import { FAQS, HOME, PATHS } from "@/content/home";
 
 export const metadata = pageMeta({
-  title: "Prime 1 Realty | Florida Residential, Commercial & Property Management",
+  title: "Prime 1 Realty | Florida Real Estate & Property Management",
   description:
-    "Florida real estate brokerage and community association management firm: residential and commercial real estate, association management and commercial property management.",
+    "Florida residential and commercial real estate brokerage, plus HOA, condominium, commercial association and commercial property management statewide.",
   path: "/",
 });
 

@@ -17,7 +17,7 @@ const addr = `${site.address.street}, ${site.address.city}, ${site.address.regio
 const FACTS = [
   `Business: ${site.name}, a licensed Florida real estate brokerage.`,
   `Sister company: ${site.pmName}, a licensed Florida community association management (CAM) firm. Both are DBAs of ${site.legalName}.`,
-  `Broker of Record and Designated CAM: ${people.antony.name}.`,
+  `Owner, Broker of Record and Designated CAM: ${people.antony.name} (BS Mechanical Engineering and MS Industrial Engineering, University of Miami).`,
   `Team: ${people.jennifer.name}, ${people.jennifer.role} (${site.pmName}); ${people.gabrielle.name}, ${people.gabrielle.role} (administrative and brokerage support, not a licensed role). ${people.jennifer.name} is responsible for community association management operations.`,
   `Office: ${addr} (${site.address.neighborhood}, Tampa). Office hours: ${site.hours.label}.`,
   `Phone: ${site.phone.display}. Office hours ${site.hours.label}; ${site.hours.note.toLowerCase()}. Prime 1 Property Management provides ${site.phone.emergency}. The line is for calls only and does not receive text messages.`,

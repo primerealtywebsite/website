@@ -5,7 +5,7 @@ import { site } from "@/config/site";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
-  title: "About Prime 1 Realty | Florida Brokerage & Association Management",
+  title: "About Prime 1 Realty | Florida Brokerage & Management Firm",
   description: "Prime 1 Realty, a licensed Florida brokerage, and Prime 1 Property Management, a licensed Florida CAM firm, are headquartered in Tampa and serve all of Florida.",
   path: "/about-us",
 });

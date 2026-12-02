@@ -79,7 +79,7 @@ export const AREAS: Area[] = [
     name: "Riverview",
     county: "Hillsborough County",
     metaTitle: "Riverview FL Homes for Sale & HOA Management | Prime 1",
-    description: "Riverview, FL real estate: newer master-planned communities, HOA and CDD fees, and what to know before buying or selling. Prime 1 Realty, a licensed Florida brokerage.",
+    description: "Riverview, FL real estate: newer master-planned communities, HOA and CDD fees, and what to know before you buy or sell a home in Riverview.",
     h1: "Riverview, FL homes, communities and HOA management",
     lede: "Riverview has grown quickly with newer master-planned communities south of Brandon. We help buyers compare communities and help boards run them well.",
     image: "/images/areas/tampa-bay-aerial-homes-with-pools.jpg",

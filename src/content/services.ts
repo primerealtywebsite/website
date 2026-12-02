@@ -52,7 +52,7 @@ export const SERVICES: Record<string, ServicePageData> = {
     leadType: "sell",
     crumbs: [{ label: "Sell your home", href: "/sell-your-home" }],
     meta: {
-      title: "Sell Your Florida Home | Free Property Analysis | Prime 1 Realty",
+      title: "Sell Your Florida Home | Free Property Analysis | Prime 1",
       description: "Selling a home anywhere in Florida? Get a free broker property analysis with comparable sales, a pricing range and a marketing plan. No obligation to list.",
     },
     schema: { name: "Home seller representation in Florida", serviceType: "Real estate listing and seller representation" },
@@ -244,7 +244,7 @@ export const SERVICES: Record<string, ServicePageData> = {
     crumbs: [{ label: "Rent a home", href: "/rent" }],
     meta: {
       title: "Homes & Condos for Rent in Florida | Prime 1 Realty",
-      description: "Residential leasing in Florida: tell us your area, bedrooms and budget and a Prime 1 agent helps you find and lease a home. Applications for Prime 1-managed rentals.",
+      description: "Residential leasing in Florida: share your area, bedrooms and budget; a Prime 1 agent helps you find and lease a home. Apply online for homes Prime 1 manages.",
     },
     schema: { name: "Rental home search in Florida", serviceType: "Residential leasing" },
     hero: {
@@ -433,7 +433,7 @@ export const SERVICES: Record<string, ServicePageData> = {
     ],
     meta: {
       title: "Commercial Owner's Representation in Florida | Prime 1 Realty",
-      description: "Owner's representation for Florida commercial property owners and investors: advisory on acquisitions, development and capital projects, acting only for the owner.",
+      description: "Owner's representation for Florida commercial property owners and investors: advisory on due diligence, development and capital projects, for the owner only.",
     },
     schema: { name: "Owner's representation", serviceType: "Real estate owner's representation" },
     hero: {

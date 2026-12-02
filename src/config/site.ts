@@ -176,7 +176,7 @@ export const people = {
     /** Antony, 2 Dec 2026: administrative and brokerage support through Northern Lights Operations. Not a licensed role. */
     titles: ["Administrative & Brokerage Support (Northern Lights Operations), Prime 1 Realty and Prime 1 Property Management"],
     email: "admin2@prime1realty.net",
-    image: "/images/team/gabrielle-ortiz.jpg" as string | null,
+    image: "/images/team/gabrielle-ortiz-2026.jpg" as string | null,
     cutout: null as string | null,
     /** Approved by Antony Oseitutu, 26 Nov 2026. Do not edit without his approval. */
     bio: [

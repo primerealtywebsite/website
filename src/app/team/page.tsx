@@ -7,8 +7,8 @@ import { people, site } from "@/config/site";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
-  title: "Leadership & Team | Prime 1 Realty & Prime 1 Property Management",
-  description: "Prime 1 leadership: Owner, Broker of Record and Designated CAM Antony Oseitutu, Licensed Community Association Manager Jennifer M. Rivera, and administrative and brokerage support Gabrielle Ortiz.",
+  title: "Leadership & Team | Prime 1 Realty & Property Management",
+  description: "Prime 1 leadership: Broker of Record and Designated CAM Antony Oseitutu, Licensed CAM Jennifer M. Rivera and administrative support Gabrielle Ortiz.",
   path: "/team",
 });
 
