@@ -1,7 +1,7 @@
 import { CheckList, Heading, Section } from "@/components/sections/Blocks";
 import { TrackedLink } from "@/components/analytics/Tracked";
 import { IconPhone } from "@/components/icons";
-import { BOARD_DECIDES, DELIVERABLES, ELIGIBILITY, MANAGER_HANDLES, PROPOSAL_STEPS, SERVICE_CRITERIA, STATUTE_NOTE } from "@/content/management";
+import { BOARD_DECIDES, DELIVERABLES, ELIGIBILITY, MANAGER_HANDLES, SERVICE_CRITERIA, STATUTE_NOTE } from "@/content/management";
 import { site } from "@/config/site";
 
 /** Board-facing sections for /property_management: criteria, deliverables, responsibilities, process, residents. */
@@ -48,21 +48,7 @@ export function AssociationSections() {
         </div>
       </Section>
 
-      <Section tone="paper" id="process">
-        <Heading eyebrow="From request to transition" title="How we propose and take over" />
-        <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {PROPOSAL_STEPS.map(([t, b], i) => (
-            <li key={t} className="card p-5">
-              <span className="grid size-8 place-items-center rounded-full bg-ink text-sm font-bold text-white">{i + 1}</span>
-              <h3 className="mt-3 text-xl">{t}</h3>
-              <p className="mt-1 text-[0.95rem] text-muted">{b}</p>
-            </li>
-          ))}
-        </ol>
-        <a href="#start" className="btn btn-red mt-8">Request an Association Management Proposal</a>
-      </Section>
-
-      <Section tone="white" id="board-resources">
+      <Section tone="paper" id="board-resources">
         <Heading eyebrow="Board resources" title="Guidance for Florida association boards" />
         <div className="mt-8 grid gap-4 md:grid-cols-3">
           {[

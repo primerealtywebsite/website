@@ -97,10 +97,10 @@ function homeDoc(): AgentDoc {
 function areaDocs(): AgentDoc[] {
   const index: AgentDoc = {
     path: "/areas",
-    title: "Local Market Guides | Prime 1 Realty, Serving All of Florida",
-    description: "Prime 1 Realty serves clients throughout Florida from its Tampa headquarters. Local market guides for Tampa, Brandon, Riverview, Clearwater and St. Petersburg.",
-    h1: "Local market guides",
-    answer: ["Prime 1 serves clients throughout Florida. These guides cover neighborhoods, flood zones, insurance and HOAs in communities near our Tampa headquarters."],
+    title: "Florida Market Guides by City | Prime 1 Realty",
+    description: "Florida real estate guides for 20 cities, from Tampa, Orlando and Miami to Jacksonville, Naples and Pensacola: neighborhoods, flood, insurance and HOA notes.",
+    h1: "Florida market guides",
+    answer: ["Each guide covers the neighborhoods, flood and insurance questions, association rules and commercial market of one Florida city. Prime 1 is headquartered in Tampa and serves clients throughout Florida."],
     sections: [{ h2: "Area guides", list: AREAS.map((a) => `${a.name} (${a.county}): ${a.lede} ${u(`/areas/${a.slug}`)}`) }],
     start: START_DEFAULT,
     updated: CONTENT_UPDATED,
@@ -116,10 +116,11 @@ function areaDocs(): AgentDoc[] {
       sections: [
         ...(a.neighborhoods.length ? [{ h2: `Neighborhoods in ${a.name}`, list: a.neighborhoods.map((n) => `${n.name}: ${n.note}`) }] : []),
         ...(a.knowBefore.length ? [{ h2: `Know before you buy or rent in ${a.name}`, list: a.knowBefore }] : []),
+        { h2: `Commercial property and association management in ${a.name}`, paras: [a.commercial] },
       ],
       faqs: a.faqs,
       start: START_DEFAULT,
-      related: AREAS.filter((x) => x.slug !== a.slug).map((x) => ({ label: x.name, href: `/areas/${x.slug}` })),
+      related: AREAS.filter((x) => x.slug !== a.slug && x.region === a.region).map((x) => ({ label: x.name, href: `/areas/${x.slug}` })),
       updated: CONTENT_UPDATED,
       schema: [faqSchema(a.faqs), breadcrumbSchema([{ label: "Areas", href: "/areas" }, { label: a.name, href: `/areas/${a.slug}` }])],
     }),

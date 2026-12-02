@@ -7,10 +7,14 @@ import { IconMail, IconPhone, IconPin } from "@/components/icons";
 
 const AREAS = [
   { label: "Tampa", href: "/areas/tampa" },
-  { label: "Brandon", href: "/areas/brandon" },
-  { label: "Riverview", href: "/areas/riverview" },
-  { label: "Clearwater", href: "/areas/clearwater" },
+  { label: "Orlando", href: "/areas/orlando" },
+  { label: "Miami", href: "/areas/miami" },
+  { label: "Jacksonville", href: "/areas/jacksonville" },
   { label: "St. Petersburg", href: "/areas/st-petersburg" },
+  { label: "Fort Lauderdale", href: "/areas/fort-lauderdale" },
+  { label: "Sarasota", href: "/areas/sarasota" },
+  { label: "Naples", href: "/areas/naples" },
+  { label: "All Florida guides", href: "/areas" },
 ];
 
 export function Footer() {

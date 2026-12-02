@@ -159,11 +159,6 @@ export function BrokerCard({ heading = "Leadership and accountability" }: { head
         <p className="mt-3 leading-relaxed text-muted">
           {a.name}, Owner, Broker of Record and Designated Community Association Manager, provides executive leadership, brokerage representation and regulatory oversight. {j.name}, Licensed Community Association Manager, is responsible for community association management operations.
         </p>
-        <ul className="mt-4 flex flex-wrap gap-2 text-sm">
-          {["Licensed Florida real estate brokerage", "Licensed Florida CAM firm", "24/7 live answering for association emergencies"].map((b) => (
-            <li key={b} className="rounded-full bg-paper px-3 py-1 font-semibold ring-1 ring-line">{b}</li>
-          ))}
-        </ul>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link href="/team" className="btn btn-ink">Our team</Link>
           <CallButton location="leadership_card" />

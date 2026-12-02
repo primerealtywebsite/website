@@ -1,9 +1,14 @@
 import type { Faq } from "@/components/sections/Blocks";
+import { FLORIDA_AREAS } from "./areas-florida";
+
+export const REGIONS = ["Tampa Bay", "Central Florida", "South Florida", "Southwest Florida", "North Florida", "Atlantic Coast"] as const;
+export type Region = (typeof REGIONS)[number];
 
 export type Area = {
   slug: string;
   name: string;
   county: string;
+  region: Region;
   metaTitle: string;
   description: string;
   h1: string;
@@ -13,14 +18,17 @@ export type Area = {
   answer: string;
   neighborhoods: { name: string; note: string }[];
   knowBefore: string[];
+  /** City-specific commercial market sentence; the page adds the service links. */
+  commercial: string;
   faqs: Faq[];
 };
 
-export const AREAS: Area[] = [
+const TAMPA_BAY: Area[] = [
   {
     slug: "tampa",
     name: "Tampa",
     county: "Hillsborough County",
+    region: "Tampa Bay",
     metaTitle: "Tampa Real Estate: Buy, Sell & Manage Homes | Prime 1 Realty",
     description: "Buying, selling or renting in Tampa? Neighborhood guidance from Seminole Heights to Westchase, plus flood, insurance and HOA tips from a Tampa brokerage.",
     h1: "Tampa real estate, from a brokerage based in Tampa",
@@ -42,6 +50,8 @@ export const AREAS: Area[] = [
       "Review HOA documents and any CDD fee on the tax bill",
       "Historic districts may have exterior renovation rules",
     ],
+    commercial:
+      "Tampa's commercial market includes downtown and Westshore office, retail across the city and industrial and flex space near Port Tampa Bay and along I-4 east of downtown.",
     faqs: [
       { q: "Do I need flood insurance in Tampa?", a: "Lenders require it for homes in high-risk FEMA flood zones. Many owners outside those zones still buy it because flooding can happen anywhere near the bay. Get a quote before you make an offer." },
       { q: "Where is Prime 1's office?", a: "1600 E 8th Ave, Suite A200, Tampa, FL 33605, in Centro Ybor." },
@@ -51,6 +61,7 @@ export const AREAS: Area[] = [
     slug: "brandon",
     name: "Brandon",
     county: "Hillsborough County",
+    region: "Tampa Bay",
     metaTitle: "Brandon FL Homes for Sale & Real Estate Agent | Prime 1",
     description: "Buying or selling in Brandon, FL? Local guidance on Brandon neighborhoods, HOA communities and commuting to Tampa from a licensed Florida real estate brokerage.",
     h1: "Brandon, FL real estate guide",
@@ -69,6 +80,8 @@ export const AREAS: Area[] = [
       "Check commute routes to I-75 and the Selmon Expressway",
       "Confirm flood zone, especially near creeks and retention ponds",
     ],
+    commercial:
+      "Brandon's commercial activity centers on retail along State Road 60 and around Westfield Brandon, with medical office near the area's hospital campus.",
     faqs: [
       { q: "Is Brandon part of Tampa?", a: "Brandon is an unincorporated community in Hillsborough County, east of the City of Tampa. Many residents commute to Tampa." },
       { q: "Do you manage HOAs in Brandon?", a: "Yes. Prime 1 Property Management is a licensed community association management firm serving Hillsborough County communities." },
@@ -78,6 +91,7 @@ export const AREAS: Area[] = [
     slug: "riverview",
     name: "Riverview",
     county: "Hillsborough County",
+    region: "Tampa Bay",
     metaTitle: "Riverview FL Homes for Sale & HOA Management | Prime 1",
     description: "Riverview, FL real estate: newer master-planned communities, HOA and CDD fees, and what to know before you buy or sell a home in Riverview.",
     h1: "Riverview, FL homes, communities and HOA management",
@@ -96,6 +110,8 @@ export const AREAS: Area[] = [
       "Read community rules on rentals, fences, pools and parking",
       "Check flood zone near the river and creeks",
     ],
+    commercial:
+      "Riverview's commercial market is mostly neighborhood retail and medical office along US-301, Big Bend Road and Boyette Road, serving fast-growing communities.",
     faqs: [
       { q: "What is a CDD fee in Riverview?", a: "Many newer Riverview communities are in a Community Development District that funds roads, utilities and amenities. The fee is collected on the annual property tax bill." },
       { q: "Can I rent out a home in a Riverview HOA?", a: "It depends on the community's governing documents. Some limit rentals or require minimum lease terms. We review the rules before you buy." },
@@ -105,6 +121,7 @@ export const AREAS: Area[] = [
     slug: "clearwater",
     name: "Clearwater",
     county: "Pinellas County",
+    region: "Tampa Bay",
     metaTitle: "Clearwater FL Real Estate & Condo Management | Prime 1",
     description: "Clearwater, FL real estate and condo association management. Beach condos, Countryside homes, flood zones and insurance: what to know before you buy or sell.",
     h1: "Clearwater, FL real estate and condo expertise",
@@ -123,6 +140,8 @@ export const AREAS: Area[] = [
       "Check flood zone, elevation certificate and insurance cost",
       "Confirm short-term rental rules before buying an investment condo",
     ],
+    commercial:
+      "Clearwater's commercial market includes office space downtown and along US-19, retail and hospitality near the beach and light industrial parks in mid-Pinellas.",
     faqs: [
       { q: "What should I check before buying a Clearwater condo?", a: "Association finances and reserves, recent or upcoming special assessments, structural inspection status, insurance coverage and rental rules." },
       { q: "Do you manage condo associations in Pinellas County?", a: "Prime 1 Property Management is a licensed Florida CAM firm serving associations throughout Florida, including Pinellas County. Request a proposal to start a review." },
@@ -132,6 +151,7 @@ export const AREAS: Area[] = [
     slug: "st-petersburg",
     name: "St. Petersburg",
     county: "Pinellas County",
+    region: "Tampa Bay",
     metaTitle: "St. Petersburg FL Real Estate: Buy & Sell | Prime 1 Realty",
     description: "St. Petersburg, FL real estate: downtown condos, historic neighborhoods and waterfront homes. Guidance on flood zones, insurance and HOAs from Prime 1 Realty.",
     h1: "St. Petersburg, FL real estate, from downtown condos to historic homes",
@@ -151,11 +171,18 @@ export const AREAS: Area[] = [
       "Ask about past storm damage and repairs",
       "For condos, review reserves and inspection status",
     ],
+    commercial:
+      "St. Petersburg's commercial market includes downtown office and retail, the Warehouse Arts District and industrial and office space in the Gateway area near I-275.",
     faqs: [
       { q: "Is flood insurance expensive in St. Petersburg?", a: "It depends on the flood zone, elevation and the home's construction. Get a quote early using the elevation certificate." },
       { q: "Do you help sellers in St. Pete?", a: "Yes. We prepare a property analysis using recent nearby sales and help with pricing, marketing and negotiation." },
     ],
   },
 ];
+
+export const AREAS: Area[] = [...TAMPA_BAY, ...FLORIDA_AREAS];
+
+/** Shown as image cards on the home page. */
+export const FEATURED_AREAS = ["tampa", "orlando", "miami", "jacksonville", "st-petersburg"];
 
 export const getArea = (slug: string) => AREAS.find((a) => a.slug === slug);

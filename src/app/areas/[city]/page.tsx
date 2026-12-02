@@ -5,6 +5,7 @@ import { ViewContent } from "@/components/analytics/ViewContent";
 import { Answer, CheckList, CtaBand, FaqList, Heading, Section } from "@/components/sections/Blocks";
 import { JsonLd } from "@/components/sections/JsonLd";
 import { AREAS, getArea } from "@/content/areas";
+import { site } from "@/config/site";
 import { serviceSchema } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
 
@@ -23,7 +24,9 @@ export default async function AreaPage({ params }: PageProps<"/areas/[city]">) {
   const { city } = await params;
   const a = getArea(city);
   if (!a) notFound();
-  const others = AREAS.filter((x) => x.slug !== a.slug);
+  const nearby = AREAS.filter((x) => x.slug !== a.slug && x.region === a.region);
+  const elsewhere = AREAS.filter((x) => x.region !== a.region);
+  const local = a.region === "Tampa Bay";
   return (
     <>
       <ViewContent category="area" name={a.name} />
@@ -35,7 +38,7 @@ export default async function AreaPage({ params }: PageProps<"/areas/[city]">) {
         lede={a.lede}
         image={a.image}
         imageAlt={a.imageAlt}
-        bullets={["Buy, sell or rent", "HOA, condo & rental management", "Licensed Tampa-based brokerage"]}
+        bullets={["Buy, sell or rent", "HOA, condo & commercial management", local ? "Licensed brokerage based in Tampa" : "Statewide service from our Tampa headquarters"]}
       />
       <Section tone="white">
         <div className="mx-auto max-w-3xl">
@@ -65,14 +68,38 @@ export default async function AreaPage({ params }: PageProps<"/areas/[city]">) {
           </div>
         </div>
       </Section>
+      <Section tone="white">
+        <div className="mx-auto max-w-3xl">
+          <Heading eyebrow="Commercial & associations" title={`Commercial property and association management in ${a.name}`} />
+          <p className="mt-6 text-lg text-muted">{a.commercial}</p>
+          <p className="mt-4 text-muted">
+            Prime 1 Realty represents buyers, sellers, landlords and tenants of commercial property. Prime 1 Property Management, a licensed Florida community association management firm, reviews management requests from HOAs, condominium associations and commercial property owners in {a.county}
+            {local ? "" : ` from our ${site.address.city} headquarters`}.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link href="/commercial" className="btn btn-ghost">Commercial real estate</Link>
+            <Link href="/property_management" className="btn btn-ghost">Request a management proposal</Link>
+          </div>
+        </div>
+      </Section>
       <Section tone="paper">
         <FaqList faqs={a.faqs} title={`${a.name} real estate questions`} />
       </Section>
       <Section tone="white" className="!py-12">
-        <h2 className="text-2xl">Other areas we serve</h2>
-        <div className="mt-4 flex flex-wrap gap-3">
-          {others.map((o) => (
-            <Link key={o.slug} href={`/areas/${o.slug}`} className="rounded-full border border-line px-4 py-2 font-semibold hover:border-ink">{o.name}</Link>
+        {nearby.length > 0 && (
+          <>
+            <h2 className="text-2xl">More {a.region} guides</h2>
+            <div className="mt-4 flex flex-wrap gap-3">
+              {nearby.map((o) => (
+                <Link key={o.slug} href={`/areas/${o.slug}`} className="rounded-full border border-line px-4 py-2 font-semibold hover:border-ink">{o.name}</Link>
+              ))}
+            </div>
+          </>
+        )}
+        <h2 className={nearby.length > 0 ? "mt-8 text-xl" : "text-2xl"}>Other Florida market guides</h2>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {elsewhere.map((o) => (
+            <Link key={o.slug} href={`/areas/${o.slug}`} className="rounded-full border border-line px-3 py-1.5 text-sm font-semibold hover:border-ink">{o.name}</Link>
           ))}
         </div>
       </Section>

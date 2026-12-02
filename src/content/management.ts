@@ -58,13 +58,6 @@ export const MANAGER_HANDLES = [
   "Owner and resident communication through the portal",
 ];
 
-export const PROPOSAL_STEPS = [
-  ["Request a proposal", "Tell us about the association, its location, unit count and primary concern. Attach your RFP if you have one."],
-  ["Scope & site review", "We review the governing documents, budget and open issues, and the site coverage the property needs."],
-  ["Written proposal", "Scope, responsibilities, reporting, site coverage and fees, presented to the board."],
-  ["Transition, if selected", "We coordinate the transfer of records, open work orders, vendor information and resident portal access from your current manager."],
-] as const;
-
 export const RESIDENT_LINKS = [
   { label: "Resident & association portal login", key: "resident" as const, desc: "Your Buildium Resident Center account" },
   { label: "Pay dues or rent online", key: "resident" as const, desc: "In the portal: Payments" },

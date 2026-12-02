@@ -104,6 +104,7 @@ export function llmsFullTxt() {
     out.push(`## Living in ${a.name} (${a.county})`, `URL: ${u(`/areas/${a.slug}`)}`, "", a.answer, "");
     if (a.neighborhoods.length) out.push("### Neighborhoods", ...a.neighborhoods.map((n) => `- **${n.name}:** ${n.note}`), "");
     if (a.knowBefore.length) out.push("### Know before you move", ...a.knowBefore.map((k) => `- ${k}`), "");
+    out.push("### Commercial market", a.commercial, "");
     if (a.faqs.length) out.push("### FAQ", ...a.faqs.flatMap((f) => [`**Q: ${f.q}**`, `A: ${f.a}`, ""]));
   }
 

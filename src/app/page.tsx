@@ -4,7 +4,7 @@ import { FunnelHero } from "@/components/sections/ServicePage";
 import { BrokerCard, CheckList, CtaBand, FaqList, Heading, Photo, Section, Steps } from "@/components/sections/Blocks";
 import { Reveal } from "@/components/sections/Reveal";
 import { IconArrow, IconBadge, IconBuilding, IconBuy, IconCheck, IconClock, IconCommunity, IconKey, IconPin, IconSell } from "@/components/icons";
-import { AREAS } from "@/content/areas";
+import { AREAS, FEATURED_AREAS } from "@/content/areas";
 import { POSTS } from "@/content/blog";
 import { pageMeta } from "@/lib/seo";
 import { FAQS, HOME, PATHS } from "@/content/home";
@@ -141,9 +141,9 @@ export default function Home() {
 
       {/* Areas */}
       <Section tone="sand">
-        <Heading eyebrow="Local market guides" title="Market guides" intro="Neighborhood, flood, insurance and HOA notes for selected Florida communities." />
+        <Heading eyebrow="Florida market guides" title="Guides for 20 Florida cities" intro="Neighborhoods, flood and insurance checks, association rules and the commercial market, city by city." />
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {AREAS.map((a, i) => (
+          {FEATURED_AREAS.map((slug) => AREAS.find((x) => x.slug === slug)!).map((a, i) => (
             <Reveal key={a.slug} delay={i * 0.05}>
               <Link href={`/areas/${a.slug}`} className="group relative block aspect-[4/5] overflow-hidden rounded-[var(--radius-card)] bg-ink">
                 <Image src={a.image} alt={a.imageAlt} fill sizes="(min-width:1024px) 20vw, 50vw" className="object-cover opacity-80 transition duration-500 group-hover:scale-105 group-hover:opacity-90" />
@@ -155,6 +155,12 @@ export default function Home() {
               </Link>
             </Reveal>
           ))}
+        </div>
+        <div className="mt-8 flex flex-wrap gap-2">
+          {AREAS.filter((a) => !FEATURED_AREAS.includes(a.slug)).map((a) => (
+            <Link key={a.slug} href={`/areas/${a.slug}`} className="rounded-full border border-ink/15 bg-white/60 px-3 py-1.5 text-sm font-semibold hover:border-ink">{a.name}</Link>
+          ))}
+          <Link href="/areas" className="px-3 py-1.5 text-sm font-bold text-red hover:underline">All guides →</Link>
         </div>
       </Section>
 

@@ -7,10 +7,10 @@ import { sendEmail } from "@/lib/resend";
 /**
  * Routing (2 Dec 2026): property/association management inquiries go TO Jennifer M. Rivera (LCAM, responsible
  * for management accounts) with the office inbox (admin@) copied. Every other inquiry goes to the office inbox
- * (LEAD_EMAIL_TO, admin@); commercial inquiries also go to the broker (antony@). LEAD_EMAIL_CC is copied on all.
- * Agent recruiting never comes through here: it has its own workflow at /join.
+ * (LEAD_EMAIL_TO, admin@); commercial and agent-careers inquiries also go to the broker (antony@). LEAD_EMAIL_CC is copied on all.
+ * Full agent applications use their own workflow at /join (to antony@, cc admin@).
  */
-const BROKER_TOO = new Set(["commercial"]);
+const BROKER_TOO = new Set(["commercial", "careers"]);
 
 /** Short acknowledgment to the person who submitted (only when they gave an email). */
 const ACK: Record<string, string> = {
