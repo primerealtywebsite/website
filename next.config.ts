@@ -46,6 +46,8 @@ const nextConfig: NextConfig = {
       { source: "/careers/:path+", destination: "/employment", permanent: true },
       { source: "/commercialteam", destination: "/team", permanent: true },
       { source: "/index.php", destination: "/", permanent: true },
+      // Old Laravel front-controller URLs (/index.php/property/...) duplicated every listing (GSC, 2 Dec 2026).
+      { source: "/index.php/:path+", destination: "/:path+", permanent: true },
       // Old-site URLs still reported as 404 in Search Console (26 Nov 2026).
       { source: "/index.html", destination: "/", permanent: true },
       { source: "/LoadBlogItem.asp", destination: "/blog", permanent: true },
