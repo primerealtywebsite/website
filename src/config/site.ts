@@ -139,8 +139,8 @@ export const people = {
     short: "Broker & Designated CAM",
     titles: ["Owner | Broker of Record, Prime 1 Realty", "Designated CAM, Prime 1 Property Management", "REALTOR®"],
     email: "antony@prime1realty.net",
-    image: "/images/team/antony-oseitutu-headshot.jpg",
-    cutout: "/images/team/antony-oseitutu-cutout.png",
+    image: "/images/team/antony-oseitutu-2026.jpg",
+    cutout: null as string | null,
     /** Updated per Antony's 2 Dec 2026 review (engineering degrees added; Swiss/American background and motorsports kept). */
     bio: [
       "Antony Oseitutu is the Owner and Broker of Record of Prime 1 Realty and the Designated Community Association Manager of Prime 1 Property Management. He provides executive leadership, brokerage representation and regulatory oversight across the firm's residential brokerage, commercial real estate and community association management divisions.",
