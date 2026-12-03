@@ -75,7 +75,7 @@ export const FLOWS: Record<LeadType, Flow> = {
     contactNote: "We'll send homes that fit and set up a quick call if you'd like.",
     submitLabel: "Start my home search",
     steps: [
-      { id: "area", kind: "text", question: "Where in Florida are you looking?", help: "City, county or area. Anywhere in Florida.", placeholder: "e.g. Tampa, Orlando, Naples" },
+      { id: "area", kind: "text", question: "Where in Florida are you looking?", help: "City, county or area. Anywhere in Florida.", placeholder: "e.g. Miami, Orlando, Jacksonville" },
       { id: "price", kind: "choice", question: "What price range?", options: [{ label: "Under $350K" }, { label: "$350K–$600K" }, { label: "$600K–$1M" }, { label: "$1M+" }] },
       { id: "financing", kind: "choice", question: "How are you planning to pay?", options: [{ label: "Pre-approved already" }, { label: "Need a lender" }, { label: "Paying cash" }, { label: "Not sure yet" }] },
       { id: "timeline", kind: "choice", question: "When do you want to move?", options: timeline },
@@ -88,7 +88,7 @@ export const FLOWS: Record<LeadType, Flow> = {
     contactNote: "We'll share available homes that match and how to apply.",
     submitLabel: "Find my rental",
     steps: [
-      { id: "area", kind: "text", question: "Where in Florida do you want to live?", help: "City, county or area.", placeholder: "e.g. Tampa, Brandon, St. Pete" },
+      { id: "area", kind: "text", question: "Where in Florida do you want to live?", help: "City, county or area.", placeholder: "e.g. Naples, Boca Raton, St. Pete" },
       { id: "beds", kind: "choice", question: "How many bedrooms?", options: [{ label: "Studio / 1" }, { label: "2" }, { label: "3" }, { label: "4+" }] },
       { id: "budget", kind: "choice", question: "Monthly budget?", options: [{ label: "Under $1,800" }, { label: "$1,800–$2,500" }, { label: "$2,500–$3,500" }, { label: "$3,500+" }] },
       { id: "moveDate", kind: "choice", question: "When do you need to move in?", options: [{ label: "Within 30 days" }, { label: "1–2 months" }, { label: "2+ months" }, { label: "Just looking" }] },

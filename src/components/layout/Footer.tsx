@@ -6,15 +6,16 @@ import { TrackedLink } from "@/components/analytics/Tracked";
 import { IconMail, IconPhone, IconPin } from "@/components/icons";
 
 const AREAS = [
-  { label: "Tampa", href: "/areas/tampa" },
-  { label: "Orlando", href: "/areas/orlando" },
   { label: "Miami", href: "/areas/miami" },
+  { label: "Orlando", href: "/areas/orlando" },
   { label: "Jacksonville", href: "/areas/jacksonville" },
+  { label: "Tampa", href: "/areas/tampa" },
   { label: "St. Petersburg", href: "/areas/st-petersburg" },
   { label: "Fort Lauderdale", href: "/areas/fort-lauderdale" },
   { label: "Sarasota", href: "/areas/sarasota" },
   { label: "Naples", href: "/areas/naples" },
-  { label: "All Florida guides", href: "/areas" },
+  { label: "All Florida city guides", href: "/areas" },
+  { label: "All 67 Florida counties", href: "/areas/counties" },
 ];
 
 export function Footer() {
@@ -25,7 +26,7 @@ export function Footer() {
         <div className="md:col-span-4">
           <Image src="/images/brand/prime1-realty-logo.png" alt="Prime 1 Realty & Property Management" width={365} height={171} className="h-14 w-auto" />
           <p className="mt-4 max-w-sm text-sm leading-relaxed">
-            Prime 1 Realty is a licensed Florida real estate brokerage. Prime 1 Property Management is a licensed Florida community association management firm. Both are headquartered in Tampa and serve clients throughout Florida.
+            Prime 1 Realty is a licensed Florida real estate brokerage. Prime 1 Property Management is a licensed Florida community association management firm. Both serve clients throughout Florida.
           </p>
           <ul className="mt-6 space-y-3 text-sm">
             <li>

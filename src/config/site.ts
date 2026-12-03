@@ -10,7 +10,7 @@ export const site = {
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://www.prime1realty.net",
   tagline: "Florida residential & commercial real estate brokerage and community association management throughout Florida",
   description:
-    "Prime 1 Realty is a licensed Florida real estate brokerage and Prime 1 Property Management is a licensed Florida community association management firm. Both serve clients throughout Florida, with corporate headquarters in Tampa.",
+    "Prime 1 Realty is a licensed Florida real estate brokerage and Prime 1 Property Management is a licensed Florida community association management firm. Both serve clients throughout Florida.",
   phone: {
     display: "(813) 295-8215",
     href: "tel:+18132958215",
@@ -37,7 +37,7 @@ export const site = {
   mapsUrl:
     "https://www.google.com/maps/dir/?api=1&destination=1600+E+8th+Ave+A200+Tampa+FL+33605",
   hours: { label: "Mon–Fri, 9:00 AM–5:00 PM ET", days: "Mo-Fr", opens: "09:00", closes: "17:00", note: "Closed on all federal holidays" },
-  /** Statewide: both companies serve clients throughout Florida from the Tampa headquarters. */
+  /** Statewide: both companies serve clients throughout Florida in every region. */
   serviceArea: ["Florida"],
   region: "throughout Florida",
   socials: {

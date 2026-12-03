@@ -30,7 +30,7 @@ export default function Employment() {
       <Section tone="paper">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.1fr]">
           <div>
-            <Heading title="What do LCAM employment opportunities offer?" intro="W2 employment with Prime 1 Property Management, a licensed Florida community association management firm headquartered in Tampa." />
+            <Heading title="What do LCAM employment opportunities offer?" intro="W2 employment with Prime 1 Property Management, a licensed Florida community association management firm serving associations throughout Florida." />
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
               {[EMPLOYMENT.partTime, EMPLOYMENT.fullTime].map((b) => (
                 <div key={b.label} className="card p-6">

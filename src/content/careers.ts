@@ -42,8 +42,8 @@ export const FAQS = [
     a: `After affiliation you complete the ${OFFER.activationDays}-day Producer Activation Program. Completing it establishes eligibility for company-generated leads and qualified listing appointments. Earlier approval is at the broker's discretion. Assignments depend on availability, performance, responsiveness and client service, and are not guaranteed.`,
   },
   {
-    q: "Do I have to work from the Tampa office?",
-    a: "No. Qualified agents can live and work anywhere in Florida, and using the Tampa office is optional. If you choose to use it, schedule your first visit for orientation and building access. After that you can use the office without scheduling each visit.",
+    q: "Do I have to work from an office?",
+    a: "No. Qualified agents can live and work anywhere in Florida, and using the corporate office is optional. If you choose to use it, schedule your first visit for orientation and building access. After that you can use the office without scheduling each visit.",
   },
   {
     q: "What happens to my MLS, association, listings and pending deals?",

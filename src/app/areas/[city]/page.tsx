@@ -5,6 +5,7 @@ import { ViewContent } from "@/components/analytics/ViewContent";
 import { Answer, CheckList, CtaBand, FaqList, Heading, Section } from "@/components/sections/Blocks";
 import { JsonLd } from "@/components/sections/JsonLd";
 import { AREAS, getArea } from "@/content/areas";
+import { countyByName } from "@/content/counties";
 import { serviceSchema } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
 
@@ -25,6 +26,7 @@ export default async function AreaPage({ params }: PageProps<"/areas/[city]">) {
   if (!a) notFound();
   const nearby = AREAS.filter((x) => x.slug !== a.slug && x.region === a.region);
   const elsewhere = AREAS.filter((x) => x.region !== a.region);
+  const county = countyByName(a.county);
   return (
     <>
       <ViewContent category="area" name={a.name} />
@@ -76,6 +78,7 @@ export default async function AreaPage({ params }: PageProps<"/areas/[city]">) {
           <div className="mt-6 flex flex-wrap gap-3">
             <Link href="/commercial" className="btn btn-ghost">Commercial real estate</Link>
             <Link href="/property_management" className="btn btn-ghost">Request a management proposal</Link>
+            {county && <Link href={`/areas/counties/${county.slug}`} className="btn btn-ghost">All of {county.name}</Link>}
           </div>
         </div>
       </Section>

@@ -2,6 +2,7 @@ import { ELIGIBILITY, STATUTE_NOTE } from "@/content/management";
 import { idx, people, site } from "@/config/site";
 import { SERVICES } from "@/content/services";
 import { AREAS } from "@/content/areas";
+import { COUNTIES } from "@/content/counties";
 import { POSTS } from "@/content/blog";
 import { FAQS as AGENT_FAQS } from "@/content/careers";
 import { OFFER, SPLIT_LABEL, usd } from "@/config/offer";
@@ -19,10 +20,10 @@ const FACTS = [
   `Sister company: ${site.pmName}, a licensed Florida community association management (CAM) firm. Both are DBAs of ${site.legalName}.`,
   `Owner, Broker of Record and Designated CAM: ${people.antony.name}.`,
   `Team: ${people.jennifer.name}, ${people.jennifer.role} (${site.pmName}); ${people.gabrielle.name}, ${people.gabrielle.role} (administrative support to both companies, not a licensed role). ${people.jennifer.name} is responsible for community association management operations.`,
-  `Office: ${addr} (${site.address.neighborhood}, Tampa). Office hours: ${site.hours.label}.`,
+  `Office: ${addr} (corporate office). Office hours: ${site.hours.label}.`,
   `Phone: ${site.phone.display}. Office hours ${site.hours.label}; ${site.hours.note.toLowerCase()}. Prime 1 Property Management provides ${site.phone.emergency}. The line is for calls only and does not receive text messages.`,
   `Email: ${site.email}. Agent affiliation: ${u("/join")}.`,
-  `Service area: clients throughout Florida; corporate headquarters in Tampa.`,
+  `Service area: clients throughout Florida, in all 67 counties.`,
   `MLS: listing data comes from the Internet Data Exchange program of ${site.mls}; each listing shows its listing brokerage. Live home search: ${idx.search}`,
 ];
 
@@ -45,6 +46,7 @@ export function llmsTxt() {
     .map((s) => `- [${s.schema.name}](${u(s.path)}): ${s.meta.description}`)
     .join("\n");
   const areas = AREAS.map((a) => `- [${a.name}, ${a.county}](${u(`/areas/${a.slug}`)}): ${a.description}`).join("\n");
+  const counties = COUNTIES.map((c) => `- [${c.name}](${u(`/areas/counties/${c.slug}`)}): county seat ${c.seat}; ${c.cities.join(", ")}.`).join("\n");
   const posts = [...POSTS]
     .sort((a, b) => b.published.localeCompare(a.published))
     .map((p) => `- [${p.title}](${u(`/blog/${p.slug}`)}): ${p.description}`)
@@ -74,6 +76,9 @@ ${services}
 
 ## Areas served
 ${areas}
+
+## All 67 Florida counties
+${counties}
 
 ## Guides
 ${posts}

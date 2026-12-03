@@ -107,7 +107,7 @@ async function Office({ searchParams }: Pick<PageProps<"/virtual-office">, "sear
         </div>
       </details>
 
-      <Notice>Tampa office (optional): if you plan to use it, schedule your first visit with the office for orientation and building access. After that, use the office without scheduling each visit.</Notice>
+      <Notice>Corporate office (optional): if you plan to use it, schedule your first visit with the office for orientation and building access. After that, use the office without scheduling each visit.</Notice>
     </FlowShell>
   );
 }

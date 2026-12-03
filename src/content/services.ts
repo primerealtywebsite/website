@@ -42,7 +42,7 @@ const LINK = {
   lease: { label: "Leasing & tenant representation", href: "/tenant_buyer_representation", desc: "Find space for your business" },
   fin: { label: "Mortgage calculator", href: "/financing", desc: "Estimate a monthly payment" },
   resident: { label: "Resident services", href: "/resident_services", desc: "Rent, maintenance, move-out" },
-  tampa: { label: "Living in Tampa", href: "/areas/tampa", desc: "Neighborhoods and what to know" },
+  tampa: { label: "Florida city guides", href: "/areas", desc: "Neighborhoods and what to know, city by city" },
 };
 
 export const SERVICES: Record<string, ServicePageData> = {
@@ -107,7 +107,7 @@ export const SERVICES: Record<string, ServicePageData> = {
     faqs: [
       { q: "Is a property analysis the same as an appraisal?", a: "No. A broker property analysis is a professional opinion of market position based on comparable sales and current competition. An appraisal is a formal valuation, usually ordered by a lender." },
       { q: "Do I need to be ready to sell before contacting you?", a: "No. Many owners start a few months early so they can plan repairs, timing and their next move. There is no obligation to list." },
-      { q: "What areas do you serve?", a: "Prime 1 Realty is headquartered in Tampa and serves clients throughout Florida. Tell us where your property is; requests are welcome for any Florida location." },
+      { q: "What areas do you serve?", a: "Prime 1 Realty serves clients throughout Florida. Tell us where your property is; requests are welcome for any Florida location." },
       { q: "What details help you price my home?", a: "The address, bedrooms and bathrooms, major updates and their years (roof, HVAC, kitchen), any known issues, and whether the home is occupied or rented." },
       { q: "What happens after I submit the form?", a: "A licensed professional reviews your details, prepares your analysis and contacts you, usually within one business day." },
     ],
@@ -355,7 +355,7 @@ export const SERVICES: Record<string, ServicePageData> = {
       { q: "Do you manage rental properties?", a: "Yes, qualifying residential rental portfolios. Rental property management is a real estate brokerage service, so Prime 1 Realty provides it under its brokerage license; it does not involve a community association manager license." },
       { q: "How do owners and residents access information?", a: "Through Prime 1's secure online portal (powered by Buildium), for associations and rental properties under Prime 1 management. Owners receive statements, reports and documents; residents and association members use the portal for payments, maintenance requests and community documents." },
       { q: "How do you handle the transition from our current manager?", a: "We coordinate the transfer of records, bank accounts, vendor information, open work orders and resident portal access so the board is not left doing it." },
-      { q: "Which areas do you serve?", a: "Associations throughout Florida. Prime 1 Property Management is headquartered in Tampa; site coverage for your property is part of the proposal." },
+      { q: "Which areas do you serve?", a: "Associations throughout Florida. Site coverage for your property is part of the proposal." },
       { q: "Do you perform milestone inspections or reserve studies?", a: "No. Milestone inspections and structural integrity reserve studies must be performed by independently qualified professionals, such as licensed engineers or architects, engaged by the association. We help the board schedule them, track deadlines and follow up on the findings the board approves." },
       { q: "What is your emergency service?", a: "24/7 live telephone answering for community association emergencies at (813) 295-8215. Routine requests are handled during office hours, Monday to Friday, 9 AM to 5 PM ET." },
     ],

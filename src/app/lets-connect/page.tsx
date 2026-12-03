@@ -8,7 +8,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
   title: "Contact Prime 1 Realty & Prime 1 Property Management",
-  description: "Call (813) 295-8215, email or visit Prime 1 Realty's Tampa headquarters. Office Mon–Fri 9 AM–5 PM ET. 24/7 live answering for community association emergencies.",
+  description: "Call (813) 295-8215, email or message Prime 1 Realty, serving all of Florida. Office Mon–Fri 9 AM–5 PM ET. 24/7 live answering for community association emergencies.",
   path: "/lets-connect",
 });
 
@@ -25,7 +25,7 @@ export default function Contact() {
           <div>
             <Breadcrumbs items={[{ label: "Contact", href: "/lets-connect" }]} tone="dark" />
             <h1 className="mt-5 text-[2.3rem] leading-tight md:text-5xl">Let&apos;s connect</h1>
-            <p className="mt-4 max-w-lg text-lg text-white/75">Call, email, visit our Tampa headquarters or send a message below. We serve clients throughout Florida and reply to online inquiries, usually within one business day.</p>
+            <p className="mt-4 max-w-lg text-lg text-white/75">Call, email or send a message below. We serve clients throughout Florida and reply to online inquiries, usually within one business day.</p>
             <ul className="mt-8 grid gap-3">
               {items.map((it) => (
                 <li key={it.label}>
@@ -69,11 +69,11 @@ export default function Contact() {
       <Section tone="white" id="map">
         <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
           <div>
-            <h2 className="text-3xl">Our Tampa headquarters</h2>
+            <h2 className="text-3xl">Our corporate office</h2>
             <p className="mt-3 text-muted">
               {site.address.street}, {site.address.city}, {site.address.region} {site.address.postal} ({site.address.neighborhood}). Office hours {site.hours.label}; {site.hours.note.toLowerCase()}.
             </p>
-            <p className="mt-3 text-muted">We serve clients throughout Florida, including Tampa Bay, Orlando and Central Florida, Southwest Florida, South Florida, Jacksonville and Northeast Florida, and the Panhandle.</p>
+            <p className="mt-3 text-muted">We serve clients throughout Florida, including South Florida and the Keys, Orlando and Central Florida, Tampa Bay, Southwest Florida, the Atlantic Coast, Jacksonville and Northeast Florida, and the Panhandle.</p>
             <TrackedLink href={site.mapsUrl} event="FindLocation" params={{ cta_location: "contact_map" }} className="btn btn-ink mt-5">Get directions</TrackedLink>
           </div>
           <div className="overflow-hidden rounded-[var(--radius-card)] ring-1 ring-line">

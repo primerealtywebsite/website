@@ -59,5 +59,5 @@ export const VO_CHECKLIST = [
   { group: "Commercial (if applicable)", items: ["Buildout user set up on the brokerage account", "Commercial listing and inquiry routing confirmed with the broker"] },
   { group: "Policies", items: ["Handbook policies reviewed: Code of Conduct, Confidentiality, Ethics, Data Protection", "Transaction submission workflow reviewed"] },
   { group: "Producer Activation", items: ["14-day Producer Activation Program started", "Broker onboarding session completed"] },
-  { group: "Tampa office (optional)", items: ["First visit scheduled for orientation and building access (only if you plan to use the office)"] },
+  { group: "Corporate office (optional)", items: ["First visit scheduled for orientation and building access (only if you plan to use the office)"] },
 ];

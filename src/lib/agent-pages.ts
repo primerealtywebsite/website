@@ -38,7 +38,7 @@ const ADDRESS = `${site.address.street}, ${site.address.city}, ${site.address.re
 
 /** Same lines shown in the site footer/contact page, repeated on every AI page. */
 export const ENTITY = [
-  `${site.name} is a licensed Florida real estate brokerage. ${site.pmName} is a licensed Florida community association management (CAM) firm. Both are headquartered in Tampa and serve clients throughout Florida.`,
+  `${site.name} is a licensed Florida real estate brokerage. ${site.pmName} is a licensed Florida community association management (CAM) firm. Both serve clients throughout Florida.`,
   `Broker of Record and Designated CAM: ${people.antony.name}.`,
   `Headquarters: ${ADDRESS}. Office hours: ${site.hours.label}. ${site.hours.note}.`,
   `Phone: ${site.phone.display}. ${site.phone.callsOnly}. ${site.pmName} provides ${site.phone.emergency}. Email: ${site.email}.`,
@@ -98,9 +98,9 @@ function areaDocs(): AgentDoc[] {
   const index: AgentDoc = {
     path: "/areas",
     title: "Florida Market Guides by City | Prime 1 Realty",
-    description: "Florida real estate guides for 32 cities, from Miami, Orlando and Jacksonville to Tampa, Naples, Pensacola and Key West: neighborhoods, flood, insurance and HOA notes.",
+    description: `Florida real estate guides for ${AREAS.length} cities and all 67 counties, from Miami, Orlando and Jacksonville to Naples, Pensacola and Key West.`,
     h1: "Florida market guides",
-    answer: ["Each guide covers the neighborhoods, flood and insurance questions, association rules and commercial market of one Florida city. Prime 1 serves clients throughout Florida."],
+    answer: ["Each guide covers the neighborhoods, flood and insurance questions, association rules and commercial market of one Florida city. Prime 1 serves clients throughout Florida, and every one of the 67 counties has its own page (/areas/counties)."],
     sections: [{ h2: "Area guides", list: AREAS.map((a) => `${a.name} (${a.county}): ${a.lede} ${u(`/areas/${a.slug}`)}`) }],
     start: START_DEFAULT,
     updated: CONTENT_UPDATED,
@@ -256,7 +256,7 @@ function contactDoc(): AgentDoc {
     title: "Contact Prime 1 Realty | Florida (813) 295-8215",
     description: `Call ${site.phone.display}, email or visit Prime 1 Realty at ${ADDRESS}. Office Mon–Fri 9 AM–5 PM ET. 24/7 live answering for community association emergencies.`,
     h1: "Let's connect",
-    answer: [`Call ${site.phone.display} during office hours (${site.hours.label}), email ${site.email} or visit the Tampa headquarters at ${ADDRESS}. Prime 1 serves clients throughout Florida.`],
+    answer: [`Call ${site.phone.display} during office hours (${site.hours.label}), email ${site.email} or write to the corporate office at ${ADDRESS}. Prime 1 serves clients throughout Florida.`],
     facts: [
       `Phone: ${site.phone.display}. ${site.phone.callsOnly}. ${site.phone.emergency}.`,
       `Email: ${site.email}`,

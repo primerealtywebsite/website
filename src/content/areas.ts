@@ -1,7 +1,7 @@
 import type { Faq } from "@/components/sections/Blocks";
 import { FLORIDA_AREAS } from "./areas-florida";
 
-export const REGIONS = ["Tampa Bay", "Central Florida", "South Florida", "Southwest Florida", "North Florida", "Atlantic Coast"] as const;
+export const REGIONS = ["South Florida", "Central Florida", "Tampa Bay", "Southwest Florida", "Atlantic Coast", "North Florida"] as const;
 export type Region = (typeof REGIONS)[number];
 
 export type Area = {
@@ -183,6 +183,6 @@ const TAMPA_BAY: Area[] = [
 export const AREAS: Area[] = [...TAMPA_BAY, ...FLORIDA_AREAS];
 
 /** Shown as image cards on the home page. */
-export const FEATURED_AREAS = ["tampa", "orlando", "miami", "jacksonville", "st-petersburg"];
+export const FEATURED_AREAS = ["miami", "orlando", "jacksonville", "tampa", "naples"];
 
 export const getArea = (slug: string) => AREAS.find((a) => a.slug === slug);

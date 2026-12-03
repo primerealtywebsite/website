@@ -5,7 +5,7 @@ export const HOME = {
   lede: "Prime 1 Realty is a Florida real estate brokerage and Prime 1 Property Management is a Florida community association management firm. Tell us what you need and the right division will respond with a clear next step.",
   bullets: ["Residential brokerage: buy, sell and lease", "Commercial: acquisitions, dispositions and leasing", "Association & commercial property management"],
   whoQ: "Who is Prime 1 Realty?",
-  whoA: "Prime 1 Realty is a licensed Florida real estate brokerage serving residential and commercial clients. Prime 1 Property Management is a licensed Florida community association management firm serving association boards and commercial property owners. Both operate from corporate headquarters in Tampa and serve clients throughout Florida.",
+  whoA: "Prime 1 Realty is a licensed Florida real estate brokerage serving residential and commercial clients. Prime 1 Property Management is a licensed Florida community association management firm serving association boards and commercial property owners. Both serve clients throughout Florida.",
 };
 
 export const PATHS = [

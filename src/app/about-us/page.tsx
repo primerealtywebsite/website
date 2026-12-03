@@ -6,7 +6,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
   title: "About Prime 1 Realty | Florida Brokerage & Management Firm",
-  description: "Prime 1 Realty, a licensed Florida brokerage, and Prime 1 Property Management, a licensed Florida CAM firm, are headquartered in Tampa and serve all of Florida.",
+  description: "Prime 1 Realty, a licensed Florida brokerage, and Prime 1 Property Management, a licensed Florida CAM firm, serve clients in every region of Florida.",
   path: "/about-us",
 });
 
@@ -25,14 +25,14 @@ export default function About() {
               <Link href="/lets-connect" className="btn btn-ghost text-white">Contact us</Link>
             </div>
           </div>
-          <Photo src="/images/areas/tampa-downtown-skyline.jpg" alt="Downtown Tampa skyline, home of the Prime 1 corporate headquarters" ratio="5/4" priority />
+          <Photo src="/images/blog/gulf-coast-beach-homes-aerial.jpg" alt="Aerial view of Florida coastal homes" ratio="5/4" priority />
         </div>
       </section>
 
       <Section tone="white">
         <div className="mx-auto max-w-3xl">
           <Answer question="Who we are">
-            {site.name} is a licensed Florida real estate brokerage. {site.pmName} is a licensed Florida community association management firm. Both are trade names of {site.legalName}, with corporate headquarters in Tampa and clients throughout Florida.
+            {site.name} is a licensed Florida real estate brokerage. {site.pmName} is a licensed Florida community association management firm. Both are trade names of {site.legalName}, serving clients throughout Florida, from the Panhandle to the Keys.
           </Answer>
         </div>
       </Section>
@@ -60,7 +60,7 @@ export default function About() {
           {[
             ["Integrated divisions", "Brokerage and management under one firm, so acquisition, leasing and operating plans stay connected."],
             ["Defined responsibility", "Each division has a responsible lead, under the oversight of the Broker of Record."],
-            ["Statewide practice", "Corporate headquarters in Tampa, with clients throughout Florida."],
+            ["Statewide practice", "Clients throughout Florida, from the Panhandle to the Keys."],
             ["Live answering", "Calls are answered live, including 24/7 for community association emergencies."],
           ].map(([t, b]) => (
             <div key={t} className="rounded-[var(--radius-card)] border border-line p-6">

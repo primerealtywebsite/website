@@ -143,7 +143,7 @@ export default function Home() {
 
       {/* Areas */}
       <Section tone="sand">
-        <Heading eyebrow="Florida market guides" title={`Guides for ${AREAS.length} Florida cities`} intro="Neighborhoods, flood and insurance checks, association rules and the commercial market, city by city." />
+        <Heading eyebrow="Florida market guides" title={`Guides for ${AREAS.length} Florida cities`} intro="Neighborhoods, flood and insurance checks, association rules and the commercial market, city by city, plus a page for every Florida county." />
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {FEATURED_AREAS.map((slug) => AREAS.find((x) => x.slug === slug)!).map((a, i) => (
             <Reveal key={a.slug} delay={i * 0.05}>
@@ -163,6 +163,7 @@ export default function Home() {
             <Link key={a.slug} href={`/areas/${a.slug}`} className="rounded-full border border-ink/15 bg-white/60 px-3 py-1.5 text-sm font-semibold hover:border-ink">{a.name}</Link>
           ))}
           <Link href="/areas" className="px-3 py-1.5 text-sm font-bold text-red hover:underline">All guides →</Link>
+          <Link href="/areas/counties" className="px-3 py-1.5 text-sm font-bold text-red hover:underline">All 67 counties →</Link>
         </div>
       </Section>
 

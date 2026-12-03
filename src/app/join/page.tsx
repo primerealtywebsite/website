@@ -203,8 +203,8 @@ export default function Join() {
             <p className="mt-2 text-muted">Commercial listings are marketed through the brokerage Buildout account: listing pages and flyers, the commercial listings feed on the Prime 1 website, and inquiries captured in Buildout. Affiliated commercial agents get a user on the brokerage account, set up during onboarding.</p>
           </div>
           <div className="card p-6">
-            <h3 className="text-xl">Anywhere in Florida. The Tampa office is optional.</h3>
-            <p className="mt-2 text-muted">Live and work anywhere in Florida. If you choose to use the Tampa office, schedule your first visit for orientation and building access. After that, use the office without scheduling each visit.</p>
+            <h3 className="text-xl">Anywhere in Florida. Office use is optional.</h3>
+            <p className="mt-2 text-muted">Live and work anywhere in Florida. If you choose to use the corporate office, schedule your first visit for orientation and building access. After that, use the office without scheduling each visit.</p>
           </div>
         </div>
       </Section>

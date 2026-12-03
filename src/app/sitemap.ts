@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next";
 import { site, people } from "@/config/site";
 import { AREAS } from "@/content/areas";
+import { COUNTIES } from "@/content/counties";
 import { POSTS } from "@/content/blog";
 
-const UPDATED = "2026-12-02";
+const UPDATED = "2026-12-03";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const u = (path: string, priority = 0.7, lastModified = UPDATED) => ({ url: `${site.url}${path}`, lastModified, priority });
@@ -34,6 +35,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     u("/lets-connect", 0.7),
     u("/areas", 0.7),
     ...AREAS.map((a) => u(`/areas/${a.slug}`, 0.8)),
+    u("/areas/counties", 0.7),
+    ...COUNTIES.map((c) => u(`/areas/counties/${c.slug}`, 0.6)),
     u("/blog", 0.6),
     ...POSTS.map((p) => u(`/blog/${p.slug}`, 0.6, p.modified)),
     u("/privacy-policy", 0.2),
