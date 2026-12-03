@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Prime 1 Realty & Property Management",
     short_name: "Prime 1",
-    description: "Florida real estate brokerage and community association management, headquartered in Tampa.",
+    description: "Florida real estate brokerage and community association management throughout Florida.",
     start_url: "/",
     display: "browser",
     background_color: "#121316",

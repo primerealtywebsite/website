@@ -8,6 +8,7 @@ import { site } from "@/config/site";
 import { TrackedLink } from "@/components/analytics/Tracked";
 import { IconChevron, IconClose, IconLock, IconMenu, IconPhone } from "@/components/icons";
 import { cn } from "@/lib/utils";
+import { LanguageLinks, LanguageSwitcher } from "./LanguageSwitcher";
 
 export function Header() {
   const [open, setOpen] = useState(false);
@@ -67,6 +68,7 @@ export function Header() {
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
+          <LanguageSwitcher />
           {/* Portal login */}
           <div className="group relative hidden xl:block">
             <button type="button" className="flex items-center gap-1.5 whitespace-nowrap rounded-md px-3 py-2 text-sm font-semibold text-white/80 hover:text-white">
@@ -154,6 +156,9 @@ export function Header() {
                 </ul>
               </details>
             ))}
+            <div className="border-b border-line">
+              <LanguageLinks onNavigate={() => setOpen(false)} />
+            </div>
             <details className="border-b border-line">
               <summary className="flex items-center justify-between px-3 py-4 text-lg font-semibold">
                 Portal login <IconChevron size={18} className="text-muted" />

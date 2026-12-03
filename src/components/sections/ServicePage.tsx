@@ -209,7 +209,7 @@ export function ServicePage({ data, children, top, form, emergency }: { data: Se
         <div className="container-x flex flex-wrap items-center justify-center gap-x-8 gap-y-3 py-5 text-sm font-semibold text-muted">
           <span className="flex items-center gap-2"><IconCheck size={16} className="text-red" /> Licensed Florida brokerage</span>
           <span className="flex items-center gap-2"><IconCheck size={16} className="text-red" /> Licensed CAM firm</span>
-          <span className="flex items-center gap-2"><IconPin size={16} className="text-red" /> Headquartered in Tampa · serving all of Florida</span>
+          <span className="flex items-center gap-2"><IconPin size={16} className="text-red" /> Serving all of Florida</span>
           <span className="flex items-center gap-2"><IconClock size={16} className="text-red" /> {emergency ? site.phone.emergency : `Office ${site.hours.label}`}</span>
         </div>
       </div>

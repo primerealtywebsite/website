@@ -7,7 +7,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
   title: "Florida Real Estate Market Guides by City | Prime 1 Realty",
-  description: "Florida real estate guides for 20 cities, from Tampa, Orlando and Miami to Jacksonville, Naples and Pensacola: neighborhoods, flood, insurance and HOA notes.",
+  description: "Florida real estate guides for 32 cities, from Miami, Orlando and Jacksonville to Tampa, Naples, Pensacola and Key West: neighborhoods, flood, insurance and HOA notes.",
   path: "/areas",
 });
 
@@ -18,7 +18,7 @@ export default function Areas() {
         <div className="container-x">
           <Breadcrumbs items={[{ label: "Areas", href: "/areas" }]} />
           <h1 className="mt-5 text-[2.3rem] leading-tight md:text-5xl">Florida market guides</h1>
-          <p className="mt-4 max-w-2xl text-lg text-muted">Prime 1 serves clients throughout Florida. Each guide covers the neighborhoods, flood and insurance questions, association rules and commercial market of one Florida city. Our headquarters is in Tampa.</p>
+          <p className="mt-4 max-w-2xl text-lg text-muted">Prime 1 serves clients throughout Florida. Each guide covers the neighborhoods, flood and insurance questions, association rules and commercial market of one Florida city.</p>
         </div>
       </section>
       {REGIONS.map((region, ri) => (

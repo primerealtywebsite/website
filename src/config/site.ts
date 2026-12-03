@@ -8,9 +8,9 @@ export const site = {
   legalName: "Antony Kenneth Stefan Oseitutu PLLC",
   pmName: "Prime 1 Property Management",
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://www.prime1realty.net",
-  tagline: "Florida residential & commercial real estate brokerage and community association management, headquartered in Tampa",
+  tagline: "Florida residential & commercial real estate brokerage and community association management throughout Florida",
   description:
-    "Prime 1 Realty is a licensed Florida real estate brokerage and Prime 1 Property Management is a licensed Florida community association management firm. Both are headquartered in Tampa and serve clients throughout Florida.",
+    "Prime 1 Realty is a licensed Florida real estate brokerage and Prime 1 Property Management is a licensed Florida community association management firm. Both serve clients throughout Florida, with corporate headquarters in Tampa.",
   phone: {
     display: "(813) 295-8215",
     href: "tel:+18132958215",

@@ -7,13 +7,15 @@ import { IconArrow, IconBadge, IconBuilding, IconBuy, IconCheck, IconClock, Icon
 import { AREAS, FEATURED_AREAS } from "@/content/areas";
 import { POSTS } from "@/content/blog";
 import { pageMeta } from "@/lib/seo";
+import { HOME_LANGUAGES } from "@/content/i18n";
 import { FAQS, HOME, PATHS } from "@/content/home";
 
 export const metadata = pageMeta({
-  title: "Prime 1 Realty | Tampa & Florida Real Estate and HOA Management",
+  title: "Prime 1 | Florida Real Estate & Property Management",
   description:
     "Florida residential and commercial real estate brokerage, plus HOA, condominium, commercial association and commercial property management statewide.",
   path: "/",
+  languages: HOME_LANGUAGES,
 });
 
 const PATH_ICONS = { Sell: IconSell, Buy: IconBuy, Key: IconKey, Community: IconCommunity, Building: IconBuilding, Badge: IconBadge };
@@ -39,7 +41,7 @@ export default function Home() {
           {[
             [IconCheck, "Licensed FL brokerage", "Residential & commercial"],
             [IconCommunity, "Licensed CAM firm", "Associations throughout Florida"],
-            [IconPin, "Headquartered in Tampa", "Serving clients throughout Florida"],
+            [IconPin, "Statewide service", "Clients in every Florida region"],
             [IconClock, "Office Mon–Fri, 9–5 ET", "24/7 live answering for association emergencies"],
           ].map(([Icon, t, s]) => {
             const I = Icon as typeof IconCheck;
@@ -141,7 +143,7 @@ export default function Home() {
 
       {/* Areas */}
       <Section tone="sand">
-        <Heading eyebrow="Florida market guides" title="Guides for 20 Florida cities" intro="Neighborhoods, flood and insurance checks, association rules and the commercial market, city by city." />
+        <Heading eyebrow="Florida market guides" title={`Guides for ${AREAS.length} Florida cities`} intro="Neighborhoods, flood and insurance checks, association rules and the commercial market, city by city." />
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {FEATURED_AREAS.map((slug) => AREAS.find((x) => x.slug === slug)!).map((a, i) => (
             <Reveal key={a.slug} delay={i * 0.05}>

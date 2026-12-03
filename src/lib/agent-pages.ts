@@ -80,8 +80,8 @@ function servicesDoc(key: string): AgentDoc {
 function homeDoc(): AgentDoc {
   return {
     path: "/",
-    title: "Prime 1 Realty | Florida Real Estate & Association Management",
-    description: "Licensed Florida real estate brokerage and community association management firm, headquartered in Tampa. Buy, sell, lease or request a management proposal.",
+    title: "Prime 1 | Florida Real Estate & Property Management",
+    description: "Licensed Florida real estate brokerage and community association management firm serving all of Florida. Buy, sell, lease or request a management proposal.",
     h1: HOME.h1,
     answer: [HOME.whoA, HOME.lede],
     facts: HOME.bullets,
@@ -98,9 +98,9 @@ function areaDocs(): AgentDoc[] {
   const index: AgentDoc = {
     path: "/areas",
     title: "Florida Market Guides by City | Prime 1 Realty",
-    description: "Florida real estate guides for 20 cities, from Tampa, Orlando and Miami to Jacksonville, Naples and Pensacola: neighborhoods, flood, insurance and HOA notes.",
+    description: "Florida real estate guides for 32 cities, from Miami, Orlando and Jacksonville to Tampa, Naples, Pensacola and Key West: neighborhoods, flood, insurance and HOA notes.",
     h1: "Florida market guides",
-    answer: ["Each guide covers the neighborhoods, flood and insurance questions, association rules and commercial market of one Florida city. Prime 1 is headquartered in Tampa and serves clients throughout Florida."],
+    answer: ["Each guide covers the neighborhoods, flood and insurance questions, association rules and commercial market of one Florida city. Prime 1 serves clients throughout Florida."],
     sections: [{ h2: "Area guides", list: AREAS.map((a) => `${a.name} (${a.county}): ${a.lede} ${u(`/areas/${a.slug}`)}`) }],
     start: START_DEFAULT,
     updated: CONTENT_UPDATED,
@@ -223,7 +223,7 @@ function teamDocs(): AgentDoc[] {
   const keys = Object.keys(people) as PersonKey[];
   const index: AgentDoc = {
     path: "/team",
-    title: "Our Team | Prime 1 Realty & Property Management, Tampa",
+    title: "Our Team | Prime 1 Realty & Property Management, Florida",
     description: "Prime 1 leadership: Owner, Broker of Record and Designated CAM Antony Oseitutu, Licensed Community Association Manager Jennifer M. Rivera, and operations & transaction support Gabrielle Ortiz.",
     h1: "Who you will work with",
     answer: ["Licensed professionals who answer to you, backed by a Broker of Record you can reach directly."],
@@ -236,7 +236,7 @@ function teamDocs(): AgentDoc[] {
     (k): AgentDoc => ({
       path: `/team/${people[k].slug}`,
       title: `${people[k].name}, ${people[k].short} | Prime 1`,
-      description: `${people[k].name} is ${people[k].role} at Prime 1 in Tampa, FL. ${people[k].bio[0]}`.slice(0, 155),
+      description: `${people[k].name} is ${people[k].role} at Prime 1 in Florida. ${people[k].bio[0]}`.slice(0, 155),
       h1: people[k].name,
       answer: [people[k].bio[0]],
       facts: [...people[k].titles],
@@ -253,7 +253,7 @@ function teamDocs(): AgentDoc[] {
 function contactDoc(): AgentDoc {
   return {
     path: "/lets-connect",
-    title: "Contact Prime 1 Realty | Tampa Office (813) 295-8215",
+    title: "Contact Prime 1 Realty | Florida (813) 295-8215",
     description: `Call ${site.phone.display}, email or visit Prime 1 Realty at ${ADDRESS}. Office Mon–Fri 9 AM–5 PM ET. 24/7 live answering for community association emergencies.`,
     h1: "Let's connect",
     answer: [`Call ${site.phone.display} during office hours (${site.hours.label}), email ${site.email} or visit the Tampa headquarters at ${ADDRESS}. Prime 1 serves clients throughout Florida.`],

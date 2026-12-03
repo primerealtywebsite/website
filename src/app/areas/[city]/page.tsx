@@ -5,7 +5,6 @@ import { ViewContent } from "@/components/analytics/ViewContent";
 import { Answer, CheckList, CtaBand, FaqList, Heading, Section } from "@/components/sections/Blocks";
 import { JsonLd } from "@/components/sections/JsonLd";
 import { AREAS, getArea } from "@/content/areas";
-import { site } from "@/config/site";
 import { serviceSchema } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
 
@@ -26,7 +25,6 @@ export default async function AreaPage({ params }: PageProps<"/areas/[city]">) {
   if (!a) notFound();
   const nearby = AREAS.filter((x) => x.slug !== a.slug && x.region === a.region);
   const elsewhere = AREAS.filter((x) => x.region !== a.region);
-  const local = a.region === "Tampa Bay";
   return (
     <>
       <ViewContent category="area" name={a.name} />
@@ -38,7 +36,7 @@ export default async function AreaPage({ params }: PageProps<"/areas/[city]">) {
         lede={a.lede}
         image={a.image}
         imageAlt={a.imageAlt}
-        bullets={["Buy, sell or rent", "HOA, condo & commercial management", local ? "Licensed brokerage based in Tampa" : "Statewide service from our Tampa headquarters"]}
+        bullets={["Buy, sell or rent", "HOA, condo & commercial management", `Serving ${a.name} and all of Florida`]}
       />
       <Section tone="white">
         <div className="mx-auto max-w-3xl">
@@ -73,8 +71,7 @@ export default async function AreaPage({ params }: PageProps<"/areas/[city]">) {
           <Heading eyebrow="Commercial & associations" title={`Commercial property and association management in ${a.name}`} />
           <p className="mt-6 text-lg text-muted">{a.commercial}</p>
           <p className="mt-4 text-muted">
-            Prime 1 Realty represents buyers, sellers, landlords and tenants of commercial property. Prime 1 Property Management, a licensed Florida community association management firm, reviews management requests from HOAs, condominium associations and commercial property owners in {a.county}
-            {local ? "" : ` from our ${site.address.city} headquarters`}.
+            Prime 1 Realty represents buyers, sellers, landlords and tenants of commercial property. Prime 1 Property Management, a licensed Florida community association management firm, reviews management requests from HOAs, condominium associations and commercial property owners in {a.county}.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link href="/commercial" className="btn btn-ghost">Commercial real estate</Link>

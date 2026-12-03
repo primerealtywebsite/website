@@ -97,8 +97,8 @@ const PAGES = [
   { path: "/team/gabrielle-ortiz", key: "team-gabrielle-ortiz", eyebrow: "Operations & transaction support", title: "Gabrielle Ortiz", sub: "Operations and transaction support, Prime 1 Realty & Prime 1 Property Management.", img: "/images/team/gabrielle-ortiz-2026.jpg", pos: "top" },
   { path: "/join", key: "join", eyebrow: "Careers for agents", title: "Join Prime 1 Realty", sub: "For experienced Florida agents: see the splits, cap and fees up front.", img: "/images/commercial/glass-office-interior.jpg" },
   { path: "/employment", key: "employment", eyebrow: "LCAM employment", title: "Community association manager jobs", sub: "Part-time and full-time roles for Florida Licensed CAMs at Prime 1 Property Management.", img: "/images/management/townhome-community-row.jpg" },
-  { path: "/lets-connect", key: "lets-connect", eyebrow: "Contact", title: "Talk to Prime 1 Realty", sub: "Call, email or visit our Tampa headquarters. 24/7 live answering for association emergencies.", img: "/images/areas/tampa-downtown-skyline.jpg" },
-  { path: "/areas", key: "areas", eyebrow: "Florida market guides", title: "Real estate guides for 20 Florida cities", sub: "Neighborhoods, HOAs, insurance and what to know before you buy or sell.", img: "/images/areas/clearwater-beach-waterfront.jpg" },
+  { path: "/lets-connect", key: "lets-connect", eyebrow: "Contact", title: "Talk to Prime 1 Realty", sub: "Serving clients throughout Florida. 24/7 live answering for association emergencies.", img: "/images/areas/tampa-downtown-skyline.jpg" },
+  { path: "/areas", key: "areas", eyebrow: "Florida market guides", title: "Real estate guides for 32 Florida cities", sub: "Neighborhoods, HOAs, insurance and what to know before you buy or sell.", img: "/images/areas/clearwater-beach-waterfront.jpg" },
   { path: "/blog", key: "blog", eyebrow: "Prime 1 insights", title: "Florida real estate guides & insights", sub: "For buyers, sellers, landlords and association boards.", img: "/images/blog/gulf-coast-beach-homes-aerial.jpg" },
 ];
 
