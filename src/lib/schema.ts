@@ -143,16 +143,6 @@ export function personSchema(key: keyof typeof people) {
     worksFor: { "@id": ORG_ID },
     address: { "@type": "PostalAddress", addressLocality: "Tampa", addressRegion: "FL", addressCountry: "US" },
     description: p.bio[0],
-    ...(key === "antony"
-      ? {
-          alumniOf: { "@type": "CollegeOrUniversity", name: "University of Miami", sameAs: "https://en.wikipedia.org/wiki/University_of_Miami" },
-          hasCredential: [
-            { "@type": "EducationalOccupationalCredential", credentialCategory: "degree", name: "Bachelor of Science in Mechanical Engineering", recognizedBy: { "@type": "CollegeOrUniversity", name: "University of Miami" } },
-            { "@type": "EducationalOccupationalCredential", credentialCategory: "degree", name: "Master of Science in Industrial Engineering", recognizedBy: { "@type": "CollegeOrUniversity", name: "University of Miami" } },
-          ],
-          nationality: [{ "@type": "Country", name: "Switzerland" }, { "@type": "Country", name: "United States" }],
-        }
-      : {}),
   };
 }
 

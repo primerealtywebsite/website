@@ -8,7 +8,7 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
   title: "Leadership & Team | Prime 1 Realty & Property Management",
-  description: "Prime 1 leadership: Broker of Record and Designated CAM Antony Oseitutu, Licensed CAM Jennifer M. Rivera and administrative support Gabrielle Ortiz.",
+  description: "Prime 1 leadership: Broker of Record and Designated CAM Antony Oseitutu, Licensed CAM Jennifer M. Rivera and operations & transaction support Gabrielle Ortiz.",
   path: "/team",
 });
 

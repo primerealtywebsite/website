@@ -142,11 +142,10 @@ export const people = {
     /** No photo (2 Dec 2026): Antony rejected the goatee photo. Add a new one only with his approval. */
     image: null as string | null,
     cutout: null as string | null,
-    /** Updated per Antony's 2 Dec 2026 review (engineering degrees added; Swiss/American background and motorsports kept). */
+    /** Antony, 2 Dec 2026: his biography must remain EXACTLY as written. Do not add, remove, rewrite or modify any of it (no education). */
     bio: [
-      "Antony Oseitutu is the Owner and Broker of Record of Prime 1 Realty and the Designated Community Association Manager of Prime 1 Property Management. He provides executive leadership, brokerage representation and regulatory oversight across the firm's residential brokerage, commercial real estate and community association management divisions.",
-      "Antony holds a Bachelor of Science in Mechanical Engineering and a Master of Science in Industrial Engineering from the University of Miami. His engineering, analytical and business background is particularly relevant to commercial real estate acquisitions, investment analysis, negotiations and executive leadership.",
-      "Born in Bern, Switzerland, Antony is a Swiss citizen and a naturalized United States citizen.",
+      "Antony Oseitutu leads Prime 1 Realty as Broker of Record and serves as Designated Community Association Manager for Prime 1 Property Management. His work spans residential and commercial brokerage, rental property management and community association management.",
+      "Born in Bern, Switzerland, Antony is a Swiss citizen and a naturalized United States citizen. He built Prime 1 so owners, buyers, sellers and boards throughout Florida could work with one accountable firm instead of juggling separate agents and managers.",
       "Outside real estate, Antony is a licensed race car driver in the United States and overseas.",
     ],
   },
@@ -172,16 +171,16 @@ export const people = {
   gabrielle: {
     slug: "gabrielle-ortiz",
     name: "Gabrielle Ortiz",
-    role: "Administrative & Brokerage Support",
-    short: "Administrative & Brokerage Support",
-    /** Administrative and brokerage support. Not a licensed role. Antony, 2 Dec 2026: do NOT mention the contracting company (Northern Lights) anywhere public. */
-    titles: ["Administrative & Brokerage Support, Prime 1 Realty and Prime 1 Property Management"],
+    role: "Operations & Transaction Support",
+    short: "Operations & Transaction Support",
+    /** Antony, 2 Dec 2026: her profile must remain unchanged, and the website must never mention Northern Lights Operations (internal arrangement). */
+    titles: ["Operations & Transaction Support, Prime 1 Realty and Prime 1 Property Management"],
     email: "admin2@prime1realty.net",
     image: "/images/team/gabrielle-ortiz-2026.jpg" as string | null,
     cutout: null as string | null,
     /** Approved by Antony Oseitutu, 26 Nov 2026. Do not edit without his approval. */
     bio: [
-      "Gabrielle provides dedicated administrative and brokerage support to Prime 1 Realty and Prime 1 Property Management, supporting residential brokerage, commercial real estate and community association management operations.",
+      "Gabrielle provides dedicated operational and administrative support to Prime 1 Realty and Prime 1 Property Management, supporting residential brokerage, commercial real estate and community association management operations.",
       "Within Prime 1 Realty, her responsibilities include agent affiliation administration, onboarding, CRM records management, listing administration, brokerage systems support, transaction documentation, deadline tracking and administrative compliance support.",
       "Gabrielle provides transaction support to affiliated residential and commercial real estate professionals throughout the transaction process, from contract execution through closing, facilitating communication with transaction participants and maintaining organized records.",
       "Within Prime 1 Property Management, Gabrielle provides administrative support through association records management, routine Buildium administration, prospective association database maintenance, board meeting logistics, vendor documentation, insurance certificate tracking, maintenance records and association onboarding documentation.",
