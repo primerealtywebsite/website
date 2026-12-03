@@ -174,14 +174,14 @@ export const people = {
     name: "Gabrielle Ortiz",
     role: "Administrative & Brokerage Support",
     short: "Administrative & Brokerage Support",
-    /** Antony, 2 Dec 2026: administrative and brokerage support through Northern Lights Operations. Not a licensed role. */
-    titles: ["Administrative & Brokerage Support (Northern Lights Operations), Prime 1 Realty and Prime 1 Property Management"],
+    /** Administrative and brokerage support. Not a licensed role. Antony, 2 Dec 2026: do NOT mention the contracting company (Northern Lights) anywhere public. */
+    titles: ["Administrative & Brokerage Support, Prime 1 Realty and Prime 1 Property Management"],
     email: "admin2@prime1realty.net",
     image: "/images/team/gabrielle-ortiz-2026.jpg" as string | null,
     cutout: null as string | null,
     /** Approved by Antony Oseitutu, 26 Nov 2026. Do not edit without his approval. */
     bio: [
-      "Through Northern Lights Operations, Gabrielle provides dedicated administrative and brokerage support to Prime 1 Realty and Prime 1 Property Management, supporting residential brokerage, commercial real estate and community association management operations.",
+      "Gabrielle provides dedicated administrative and brokerage support to Prime 1 Realty and Prime 1 Property Management, supporting residential brokerage, commercial real estate and community association management operations.",
       "Within Prime 1 Realty, her responsibilities include agent affiliation administration, onboarding, CRM records management, listing administration, brokerage systems support, transaction documentation, deadline tracking and administrative compliance support.",
       "Gabrielle provides transaction support to affiliated residential and commercial real estate professionals throughout the transaction process, from contract execution through closing, facilitating communication with transaction participants and maintaining organized records.",
       "Within Prime 1 Property Management, Gabrielle provides administrative support through association records management, routine Buildium administration, prospective association database maintenance, board meeting logistics, vendor documentation, insurance certificate tracking, maintenance records and association onboarding documentation.",
