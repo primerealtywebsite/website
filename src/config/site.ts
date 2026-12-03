@@ -139,8 +139,8 @@ export const people = {
     short: "Broker & Designated CAM",
     titles: ["Owner | Broker of Record, Prime 1 Realty", "Designated CAM, Prime 1 Property Management", "REALTOR®"],
     email: "antony@prime1realty.net",
-    /** No photo (2 Dec 2026): Antony rejected the goatee photo. Add a new one only with his approval. */
-    image: null as string | null,
+    /** Antony's approved photo (2 Dec 2026). The goatee photo (antony-oseitutu-2026.jpg) must never be used. */
+    image: "/images/team/antony-oseitutu.jpg" as string | null,
     cutout: null as string | null,
     /** Antony, 2 Dec 2026: his biography must remain EXACTLY as written. Do not add, remove, rewrite or modify any of it (no education). */
     bio: [
