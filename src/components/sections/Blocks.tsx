@@ -150,9 +150,15 @@ export function BrokerCard({ heading = "Leadership and accountability" }: { head
   const j = people.jennifer;
   return (
     <div className="card grid overflow-hidden md:grid-cols-[240px_1fr]">
-      <div className="relative aspect-square bg-[#dcdcdc] md:self-start">
-        <Image src={a.image} alt={`${a.name}, Owner and Broker of Record, Prime 1 Realty`} fill quality={85} sizes="(min-width:768px) 240px, 100vw" className="object-cover" />
-      </div>
+      {a.image ? (
+        <div className="relative aspect-square bg-[#dcdcdc] md:self-start">
+          <Image src={a.image} alt={`${a.name}, Owner and Broker of Record, Prime 1 Realty`} fill quality={85} sizes="(min-width:768px) 240px, 100vw" className="object-cover" />
+        </div>
+      ) : (
+        <div className="grid place-items-center bg-ink p-10 md:self-stretch">
+          <Image src="/images/brand/prime1-realty-logo.png" alt="Prime 1 Realty & Property Management" width={365} height={171} className="h-auto w-full max-w-[200px]" />
+        </div>
+      )}
       <div className="p-6 md:p-8">
         <p className="eyebrow">Leadership</p>
         <h3 className="mt-3 text-2xl md:text-3xl">{heading}</h3>

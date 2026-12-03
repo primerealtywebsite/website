@@ -46,10 +46,6 @@ const nextConfig: NextConfig = {
       { source: "/careers/:path+", destination: "/employment", permanent: true },
       { source: "/commercialteam", destination: "/team", permanent: true },
       { source: "/index.php", destination: "/", permanent: true },
-      // Antony's only approved photo (2 Dec 2026); old photo URLs point to it.
-      { source: "/images/team/antony-oseitutu-headshot.jpg", destination: "/images/team/antony-oseitutu-2026.jpg", permanent: true },
-      { source: "/images/team/antony-oseitutu-broker-tampa.jpg", destination: "/images/team/antony-oseitutu-2026.jpg", permanent: true },
-      { source: "/images/team/antony-oseitutu-cutout.png", destination: "/images/team/antony-oseitutu-2026.jpg", permanent: true },
       // Old Laravel front-controller URLs (/index.php/property/...) duplicated every listing (GSC, 2 Dec 2026).
       { source: "/index.php/:path+", destination: "/:path+", permanent: true },
       // Old-site URLs still reported as 404 in Search Console (26 Nov 2026).

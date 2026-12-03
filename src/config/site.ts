@@ -139,7 +139,8 @@ export const people = {
     short: "Broker & Designated CAM",
     titles: ["Owner | Broker of Record, Prime 1 Realty", "Designated CAM, Prime 1 Property Management", "REALTOR®"],
     email: "antony@prime1realty.net",
-    image: "/images/team/antony-oseitutu-2026.jpg",
+    /** No photo (2 Dec 2026): Antony rejected the goatee photo. Add a new one only with his approval. */
+    image: null as string | null,
     cutout: null as string | null,
     /** Updated per Antony's 2 Dec 2026 review (engineering degrees added; Swiss/American background and motorsports kept). */
     bio: [
