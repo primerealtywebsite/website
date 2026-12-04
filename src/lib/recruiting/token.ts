@@ -60,6 +60,11 @@ let warned = false;
 function secret() {
   const s = process.env.RECRUITING_SECRET || process.env.AGENT_DOCS_SECRET;
   if (s && s.length >= 24) return s;
+  // No dedicated secret set (Dec 2026, after the Vercel move): derive one from the server-only Resend key,
+  // which is never exposed to the browser or the public repo. Rotating the Resend key voids open applicant
+  // links (applicants would use the status page again); set RECRUITING_SECRET to decouple the two.
+  const base = process.env.RESEND_API_KEY;
+  if (base && base.length >= 24) return createHmac("sha256", base).update("prime1-recruiting-links-v1").digest("hex");
   // The repository is public, so a built-in fallback would let anyone forge an approval link.
   // Production fails closed: no gated link can be issued or accepted without a real secret.
   if (process.env.VERCEL_ENV === "production") throw new Error("RECRUITING_SECRET is not set (min 24 chars).");
