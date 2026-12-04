@@ -71,7 +71,8 @@ export function Funnel({ flow: preset, className, variant = "card", title }: Pro
   const onContact = !!flow && index >= steps.length;
   const step: Step | null = onStart ? START : onContact ? null : steps[index];
 
-  const total = (preset ? 0 : 1) + steps.length + 1 || 3;
+  // Before a path is picked, count the typical path (start + 4 questions + contact) so "Step 1 of 6" doesn't jump from "of 3".
+  const total = onStart ? 6 : (preset ? 0 : 1) + steps.length + 1;
   const position = onStart ? 0 : (preset ? 0 : 1) + index;
   const progress = Math.max(8, Math.round(((position + (onContact ? 0.6 : 0)) / Math.max(total, 3)) * 100));
 
@@ -324,8 +325,8 @@ export function Funnel({ flow: preset, className, variant = "card", title }: Pro
             {onContact && flow && (
               <form onSubmit={submit} noValidate>
                 <h3 className="font-display text-[1.6rem] leading-tight sm:text-[1.75rem]">{flow.contactTitle}</h3>
-                <p className="mt-1.5 flex items-center gap-1.5 text-[0.95rem] text-muted">
-                  <IconCheck size={16} className="text-ok" /> {flow.contactNote}
+                <p className="mt-1.5 flex items-start gap-1.5 text-[0.95rem] text-muted">
+                  <IconCheck size={16} className="mt-1 shrink-0 text-ok" /> <span>{flow.contactNote}</span>
                 </p>
                 <div className="mt-5 grid gap-3">
                   <Field label="Full name" id="c-name">

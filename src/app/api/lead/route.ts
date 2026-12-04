@@ -79,6 +79,8 @@ export async function POST(req: Request) {
   if (lead.company_website) return NextResponse.json({ ok: true });
 
   const [firstName, ...rest] = lead.name.split(/\s+/);
+  // Commercial property management leads share leadType "management"; name them so they stand out in the inbox.
+  const leadLabel = lead.answers["Service requested"] === "Commercial property management" ? "Commercial property management" : LABELS[lead.leadType];
   // If the pixel never set _fbc (blocked script), rebuild it from the ad click ID so CAPI can attribute the lead.
   if (!ctx.fbc && lead.utm?.fbclid) ctx.fbc = `fb.1.${Date.now()}.${lead.utm.fbclid}`;
   const submittedAt = new Date().toISOString();
@@ -150,7 +152,7 @@ ${section("Contact", contactRows)}${section("Their answers", answerRows)}${secti
             return cc.length ? { cc: [...new Set(cc)] } : {};
           })(),
           ...(lead.email ? { reply_to: lead.email } : {}),
-          subject: `New lead: ${LABELS[lead.leadType]} — ${lead.name}`,
+          subject: `New lead: ${leadLabel} — ${lead.name}`,
           html,
           text,
         },
@@ -182,7 +184,7 @@ ${section("Contact", contactRows)}${section("Their answers", answerRows)}${secti
             from: process.env.LEAD_EMAIL_FROM || "Prime 1 Website <leads@updates.prime1realty.net>",
             to: process.env.CRM_LEAD_EMAIL.split(",").map((s) => s.trim()),
             ...(lead.email ? { reply_to: lead.email } : {}),
-            subject: `New lead: ${LABELS[lead.leadType]} — ${lead.name}`,
+            subject: `New lead: ${leadLabel} — ${lead.name}`,
             html: `<pre style="font-family:Arial;font-size:14px;white-space:pre-wrap">${esc(plain)}</pre>`,
             text: plain,
           },

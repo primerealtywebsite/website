@@ -141,10 +141,10 @@ export function Header() {
           </div>
           <nav aria-label="Mobile" className="flex-1 overflow-y-auto px-2 py-2">
             {NAV.map((g) => (
-              <details key={g.label} className="border-b border-line">
+              <details key={g.label} className="group border-b border-line">
                 <summary className="flex items-center justify-between px-3 py-4 text-lg font-semibold">
                   {g.label}
-                  <IconChevron size={18} className="text-muted" />
+                  <IconChevron size={18} className="text-muted transition group-open:rotate-180" />
                 </summary>
                 <ul className="pb-3">
                   {g.items.map((it) => (
@@ -160,9 +160,9 @@ export function Header() {
             <div className="border-b border-line">
               <LanguageLinks onNavigate={() => setOpen(false)} />
             </div>
-            <details className="border-b border-line">
+            <details className="group border-b border-line">
               <summary className="flex items-center justify-between px-3 py-4 text-lg font-semibold">
-                Portal login <IconChevron size={18} className="text-muted" />
+                Portal login <IconChevron size={18} className="text-muted transition group-open:rotate-180" />
               </summary>
               <ul className="pb-3">
                 {PORTALS.map((p) => (

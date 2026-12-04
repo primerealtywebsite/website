@@ -78,7 +78,7 @@ export const FLOWS: Record<FlowKey, Flow> = {
     contactNote: "We'll send homes that fit and set up a quick call if you'd like.",
     submitLabel: "Start my home search",
     steps: [
-      { id: "area", kind: "text", question: "Where in Florida are you looking?", help: "City, county or area. Anywhere in Florida.", placeholder: "e.g. Miami, Orlando, Jacksonville" },
+      { id: "area", kind: "text", question: "Where in Florida are you looking?", help: "City, county or area. Anywhere in Florida.", placeholder: "e.g. Miami or Orlando" },
       { id: "price", kind: "choice", question: "What price range?", options: [{ label: "Under $350K" }, { label: "$350K–$600K" }, { label: "$600K–$1M" }, { label: "$1M+" }] },
       { id: "financing", kind: "choice", question: "How are you planning to pay?", options: [{ label: "Pre-approved already" }, { label: "Need a lender" }, { label: "Paying cash" }, { label: "Not sure yet" }] },
       { id: "timeline", kind: "choice", question: "When do you want to move?", options: timeline },
@@ -91,7 +91,7 @@ export const FLOWS: Record<FlowKey, Flow> = {
     contactNote: "We'll share available homes that match and how to apply.",
     submitLabel: "Find my rental",
     steps: [
-      { id: "area", kind: "text", question: "Where in Florida do you want to live?", help: "City, county or area.", placeholder: "e.g. Naples, Boca Raton, St. Pete" },
+      { id: "area", kind: "text", question: "Where in Florida do you want to live?", help: "City, county or area.", placeholder: "e.g. Naples or St. Pete" },
       { id: "beds", kind: "choice", question: "How many bedrooms?", options: [{ label: "Studio / 1" }, { label: "2" }, { label: "3" }, { label: "4+" }] },
       { id: "budget", kind: "choice", question: "Monthly budget?", options: [{ label: "Under $1,800" }, { label: "$1,800–$2,500" }, { label: "$2,500–$3,500" }, { label: "$3,500+" }] },
       { id: "moveDate", kind: "choice", question: "When do you need to move in?", options: [{ label: "Within 30 days" }, { label: "1–2 months" }, { label: "2+ months" }, { label: "Just looking" }] },
@@ -105,9 +105,9 @@ export const FLOWS: Record<FlowKey, Flow> = {
     submitLabel: "Request my proposal",
     steps: [
       { id: "propertyType", kind: "choice", question: "What do you need managed?", options: [{ label: "HOA / homeowners association" }, { label: "Condo association" }, { label: "Commercial owners' association / office park" }, { label: "Rental portfolio" }] },
-      { id: "size", kind: "choice", question: "How many units or doors?", help: "Our association service criteria start at 10 units.", options: [{ label: "Under 10" }, { label: "10–49" }, { label: "50–149" }, { label: "150+" }] },
+      { id: "size", kind: "choice", question: "How many units or doors?", options: [{ label: "Under 10" }, { label: "10–49" }, { label: "50–149" }, { label: "150+" }] },
       { id: "situation", kind: "choice", question: "What's your current situation?", options: [{ label: "Self-managing, need help" }, { label: "Unhappy with current manager" }, { label: "New property or new board" }, { label: "Comparing options" }] },
-      { id: "location", kind: "text", question: "Where in Florida is the property?", help: "City, county or community name.", placeholder: "e.g. Fort Myers, or Sunset Bay HOA" },
+      { id: "location", kind: "text", question: "Where in Florida is the property?", help: "City, county or community name.", placeholder: "e.g. Fort Myers or Sunset Bay HOA" },
     ],
   },
   commercialPM: {
@@ -120,7 +120,7 @@ export const FLOWS: Record<FlowKey, Flow> = {
       { id: "propertyType", kind: "choice", question: "What type of commercial property needs management?", options: [{ label: "Office" }, { label: "Retail / shopping center" }, { label: "Industrial / flex / warehouse" }, { label: "Medical office" }, { label: "Mixed-use" }, { label: "Commercial owners' or condo association" }] },
       { id: "size", kind: "choice", question: "How large is the property?", options: [{ label: "1–5 tenant spaces" }, { label: "6–20 tenant spaces" }, { label: "21+ tenant spaces" }, { label: "Single-tenant building" }, { label: "Portfolio of buildings" }] },
       { id: "situation", kind: "choice", question: "What's your current situation?", options: [{ label: "Self-managing, need help" }, { label: "Changing management companies" }, { label: "Recently acquired / new building" }, { label: "Comparing options" }] },
-      { id: "location", kind: "text", question: "Where in Florida is the property?", help: "City, county or address.", placeholder: "e.g. Tampa, or 123 Main St, Orlando" },
+      { id: "location", kind: "text", question: "Where in Florida is the property?", help: "City, county or address.", placeholder: "e.g. Tampa or 123 Main St" },
     ],
   },
   commercial: {

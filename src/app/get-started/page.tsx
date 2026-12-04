@@ -34,7 +34,7 @@ export default function GetStarted() {
             <CallButton location="get_started" />
           </div>
         </div>
-        <Funnel variant="page" className="rounded-[18px] border border-line shadow-[var(--shadow-lift)]" />
+        <div id="start" className="scroll-mt-24"><Funnel variant="page" className="rounded-[18px] border border-line shadow-[var(--shadow-lift)]" /></div>
       </div>
     </section>
   );

@@ -4,6 +4,7 @@ import { BookButton, CallButton } from "@/components/sections/Blocks";
 import { FirstName } from "@/components/funnel/FirstName";
 import { IconCheck } from "@/components/icons";
 import { pageMeta } from "@/lib/seo";
+import { site } from "@/config/site";
 
 const COPY: Record<string, { title: string; next: string[]; link: { label: string; href: string } }> = {
   sell: { title: "Your property analysis is in progress", next: ["A licensed professional reviews recent sales near your home", "We prepare your pricing range and notes", "We contact you, usually within one business day"], link: { label: "See how we sell homes", href: "/sell-your-home" } },
@@ -48,9 +49,9 @@ export default async function ThankYou({ params }: PageProps<"/thank-you/[type]"
         </div>
         <div className="mt-8 rounded-[var(--radius-card)] bg-ink p-6 text-white md:p-8">
           <h2 className="text-2xl">Want to talk sooner?</h2>
-          <p className="mt-2 text-white/75">Pick a time that works for you, or call the office now.</p>
+          <p className="mt-2 text-white/75">{site.bookingConfigured ? "Pick a time that works for you, or call the office now." : `Call the office now: ${site.phone.answered}.`}</p>
           <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-            <BookButton location={`thank_you_${type}`} />
+            {site.bookingConfigured && <BookButton location={`thank_you_${type}`} />}
             <CallButton location={`thank_you_${type}`} className="text-white" />
           </div>
         </div>
