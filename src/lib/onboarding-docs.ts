@@ -1,4 +1,5 @@
 import "server-only";
+import { createDecipheriv } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -20,11 +21,11 @@ export const REVIEW_DOCS = [
 ] as const;
 
 /**
- * The Agent Handbook is held from public review until its fee page matches the published offer
- * ($149 onboarding, $59/month). The current PDF lists a $200 onboarding fee, a $70 monthly fee and an
- * exit recovery fee. Set HANDBOOK_REVIEW_READY=1 after the corrected handbook replaces the PDF.
+ * Agent Handbook review and signing: OPEN (the user approved the current handbook on 4 Dec 2026). Its fee page
+ * lists $200 onboarding, $70/month and an exit recovery fee, unlike the $149/$59 offer. Set HANDBOOK_REVIEW_READY=0
+ * to close review and signing again.
  */
-export const handbookReviewReady = () => process.env.HANDBOOK_REVIEW_READY === "1";
+export const handbookReviewReady = () => process.env.HANDBOOK_REVIEW_READY !== "0" && docsAvailable();
 
 /** Signing opens in production only once the corrected handbook is in place (tests and previews are not blocked). */
 export const signingOpen = () => handbookReviewReady() || process.env.VERCEL_ENV !== "production";
@@ -69,6 +70,30 @@ export function fileFor(slug: string) {
   return null;
 }
 
+/**
+ * The repo is public, so production has only the encrypted copies in /onboarding-encrypted (AES-256-GCM:
+ * 12-byte IV, 16-byte tag, ciphertext), made by scripts/encrypt-agent-docs.mjs and decrypted with AGENT_DOCS_KEY.
+ * Local checkouts that have the plain PDFs in /private/onboarding read those directly.
+ */
+const ENC_DIR = path.join(process.cwd(), "onboarding-encrypted");
+
+function docsKey() {
+  const k = Buffer.from(process.env.AGENT_DOCS_KEY ?? "", "base64");
+  return k.length === 32 ? k : null;
+}
+
+/** True when the documents can be served (plain local copies, or the decryption key is set). */
+export const docsAvailable = () => Boolean(docsKey()) || process.env.VERCEL_ENV !== "production";
+
 export async function readDocFile(file: string) {
-  return readFile(path.join(DIR, file));
+  try {
+    return await readFile(path.join(DIR, file));
+  } catch {
+    const key = docsKey();
+    if (!key) throw new Error("Agent documents unavailable: AGENT_DOCS_KEY is not set");
+    const blob = await readFile(path.join(ENC_DIR, `${file}.enc`));
+    const d = createDecipheriv("aes-256-gcm", key, blob.subarray(0, 12));
+    d.setAuthTag(blob.subarray(12, 28));
+    return Buffer.concat([d.update(blob.subarray(28)), d.final()]);
+  }
 }

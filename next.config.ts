@@ -21,8 +21,8 @@ const nextConfig: NextConfig = {
   env: { BUILD_YEAR: String(new Date().getFullYear()) },
   // Agent onboarding PDFs live outside /public (never crawlable) and are read at runtime by these routes.
   outputFileTracingIncludes: {
-    "/api/agent-docs": ["./private/onboarding/**/*"],
-    "/api/onboarding/sign": ["./private/onboarding/**/*"],
+    "/api/agent-docs": ["./private/onboarding/**/*", "./onboarding-encrypted/**/*"],
+    "/api/onboarding/sign": ["./private/onboarding/**/*", "./onboarding-encrypted/**/*"],
   },
   images: {
     qualities: [70, 75, 85],
