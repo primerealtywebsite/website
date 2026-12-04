@@ -167,7 +167,7 @@ function careersDocs(): AgentDoc[] {
     {
       path: "/join",
       title: "Join Prime 1 Realty | Florida Agent Offer, Splits & Fees",
-      description: "For experienced Florida agents: the complete Prime 1 offer, what you keep after splits and fees, incentives, support and how affiliation works.",
+      description: "For experienced Florida agents: the complete Prime 1 offer, what you keep after splits and fees, support and how affiliation works.",
       h1: "Independent contractor affiliation for producing Florida agents.",
       answer: [
         "Residential and commercial, anywhere in Florida. Review the complete offer, what you keep after splits, caps and fees, and how affiliation works, then apply. The broker reviews and approves every application before any agreement, payment or license transfer.",
@@ -175,11 +175,10 @@ function careersDocs(): AgentDoc[] {
       facts,
       sections: [
         { h2: "Fees", list: FEE_TABLE.map((f) => `${f.fee}: ${f.amount}${f.afterCap ? ` (after the cap: ${f.afterCap.toLowerCase()})` : ""}`) },
-        { h2: "What you keep (year one, before incentives)", paras: [SCENARIO_NOTE], list: [...RESIDENTIAL_SCENARIOS.map((r) => `Residential ${row(r)}`), ...COMMERCIAL_SCENARIOS.map((r) => `Commercial ${row(r)}`)] },
+        { h2: "What you keep (year one)", paras: [SCENARIO_NOTE], list: [...RESIDENTIAL_SCENARIOS.map((r) => `Residential ${row(r)}`), ...COMMERCIAL_SCENARIOS.map((r) => `Commercial ${row(r)}`)] },
         {
-          h2: "Incentives (separate)",
+          h2: "Company leads after affiliation",
           list: [
-            `Producer Advantage: ${usd(OFFER.producerAdvantage.bonus)} for ${OFFER.producerAdvantage.closings} qualifying residential closings in the first ${OFFER.producerAdvantage.days} days, and ${usd(OFFER.producerAdvantage.sellerBonus)} per qualifying residential seller closing in the first ${OFFER.producerAdvantage.sellerBonusDays} days. Both apply to business the agent generates.`,
             `${OFFER.activationDays}-day Producer Activation Program: establishes eligibility for company-generated leads and qualified listing appointments after affiliation. Earlier approval is at the broker's discretion. Assignments depend on availability, performance, responsiveness and client service.`,
           ],
         },

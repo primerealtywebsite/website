@@ -11,12 +11,11 @@ import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
   title: "Join Prime 1 Realty | Florida Agent Offer, Splits & Fees",
-  description: `For experienced Florida agents: ${SPLIT_LABEL.residential} to a ${usd(OFFER.residential.cap)} cap, then 100%. Commercial ${SPLIT_LABEL.commercial}, then ${SPLIT_LABEL.commercialAbove}. See what you keep, fees, incentives and how affiliation works.`,
+  description: `For experienced Florida agents: ${SPLIT_LABEL.residential} to a ${usd(OFFER.residential.cap)} cap, then 100%. Commercial ${SPLIT_LABEL.commercial}, then ${SPLIT_LABEL.commercialAbove}. See what you keep, every fee and how affiliation works.`,
   path: "/join",
   image: "/og/join.jpg",
 });
 
-const pa = OFFER.producerAdvantage;
 
 /** Approved affiliation sequence (Antony Oseitutu, Broker of Record, 26 Nov 2026). Do not change without his approval. */
 const STEPS = [
@@ -98,7 +97,7 @@ export default function Join() {
 
       {/* The offer */}
       <Section tone="paper" id="offer">
-        <Heading eyebrow="The offer" title="Your split, your cap and every fee" intro="Shown without incentives, so you can judge the offer on the business you already have." />
+        <Heading eyebrow="The offer" title="Your split, your cap and every fee" intro="Judge the offer on the business you already have." />
         <div className="mt-8 grid gap-4 md:grid-cols-3">
           {[
             ["Residential (you generate)", `${SPLIT_LABEL.residential} until the ${usd(OFFER.residential.cap)} anniversary-year cap, then 100% on qualifying commissions for the rest of that year.`],
@@ -135,7 +134,7 @@ export default function Join() {
 
       {/* What you keep */}
       <Section tone="white" id="what-you-keep">
-        <Heading eyebrow="What you keep" title="Take-home at realistic production levels" intro="Year one, after the split, cap and every fee. Incentives are not included." />
+        <Heading eyebrow="What you keep" title="Take-home at realistic production levels" intro="Year one, after the split, cap and every fee." />
         <div className="mt-8 grid gap-6">
           <ScenarioTable rows={RESIDENTIAL_SCENARIOS} caption="Residential, business you generate" />
           <ScenarioTable rows={COMMERCIAL_SCENARIOS} caption="Commercial, business you generate" />
@@ -147,23 +146,10 @@ export default function Join() {
         </div>
       </Section>
 
-      {/* Incentives, separately */}
-      <Section tone="ink" id="incentives">
+      {/* Company leads after affiliation */}
+      <Section tone="ink" id="activation">
         <div className="grid gap-10 lg:grid-cols-2">
-          <div>
-            <Heading tone="dark" eyebrow="Incentives (separate from the offer)" title="Producer Advantage" intro="Paid under separate written program terms, on qualifying residential business you generate." />
-            <div className="mt-8 grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl bg-white/5 p-5 ring-1 ring-white/10">
-                <p className="font-display text-4xl">{usd(pa.bonus)}</p>
-                <p className="mt-1 text-white/75">For {pa.closings} qualifying residential closings in your first {pa.days} days</p>
-              </div>
-              <div className="rounded-xl bg-white/5 p-5 ring-1 ring-white/10">
-                <p className="font-display text-4xl">{usd(pa.sellerBonus)}</p>
-                <p className="mt-1 text-white/75">Per qualifying residential seller closing in your first {pa.sellerBonusDays} days</p>
-              </div>
-            </div>
-            <p className="mt-4 text-xs text-white/55">Both apply to business you generate. Requires qualifying closed transactions. Not guaranteed. The written program terms govern.</p>
-          </div>
+          <Heading tone="dark" eyebrow="After affiliation" title="Company leads and listing appointments" intro="Producing agents can become eligible for company-generated business once they complete the activation program." />
           <div>
             <h3 className="text-2xl">{OFFER.activationDays}-day Producer Activation Program</h3>
             <p className="mt-3 text-white/80">Completing the program after affiliation establishes eligibility for company-generated leads and qualified listing appointments. Earlier approval is at the broker&apos;s discretion.</p>

@@ -1,18 +1,17 @@
 /**
  * Prime 1 agent offer: the single source for /join, the calculator, the FAQ, the AI version (llms)
  * and every recruiting email. Terms as approved by Antony Oseitutu (email of 23 Nov 2026).
- * The executed Independent Contractor Agreement and written program terms govern.
+ * The executed Independent Contractor Agreement governs.
  *
- * OPEN ITEM: the seller-closing bonus window. The live site and this file say 120 days; an earlier
- * approved template said 150 days. Antony is resolving it from the governing written terms. Change
- * `sellerBonusDays` here once confirmed and every page and email updates together.
+ * The "Producer Advantage" bonus ($5,000 for 5 closings, $1,000 per seller closing) was removed on 4 Dec 2026
+ * because Antony's written approval of it could not be confirmed. Do not publish any bonus or incentive
+ * without his written terms.
  */
 export const OFFER = {
   residential: { agentShare: 0.85, cap: 15_000 },
   commercial: { agentShare: 0.85, threshold: 250_000, agentShareAbove: 0.9 },
   companyGenerated: { agentShare: 0.7 },
   fees: { onboarding: 149, techMonthly: 59, transactionCoordination: 355 },
-  producerAdvantage: { bonus: 5_000, closings: 5, days: 120, sellerBonus: 1_000, sellerBonusDays: 120 },
   activationDays: 14,
 } as const;
 
@@ -44,7 +43,7 @@ export const FEE_TABLE = [
 
 export type Scenario = { label: string; gci: number; files: number; split: number; fees: number; keep: number; keepPct: number; note: string };
 
-/** Year-one take-home at realistic production levels (self-generated business, before incentives). */
+/** Year-one take-home at realistic production levels (self-generated business). */
 export function residentialScenario(gci: number, files: number, label = ""): Scenario {
   const split = Math.min(gci * (1 - OFFER.residential.agentShare), OFFER.residential.cap);
   const fees = OFFER.fees.onboarding + OFFER.fees.techMonthly * 12 + OFFER.fees.transactionCoordination * files;
@@ -73,4 +72,4 @@ export const COMMERCIAL_SCENARIOS = [
   commercialScenario(400_000, 14, "14 files · $400K GCI"),
 ];
 
-export const SCENARIO_NOTE = `Assumes all files are qualifying self-generated business, one side per file, a ${usd(OFFER.fees.transactionCoordination)} coordination fee on every file, 12 months of the technology fee and the one-time onboarding fee. Incentives are shown separately and are not included. Estimates only; the executed Independent Contractor Agreement and compensation schedule govern.`;
+export const SCENARIO_NOTE = `Assumes all files are qualifying self-generated business, one side per file, a ${usd(OFFER.fees.transactionCoordination)} coordination fee on every file, 12 months of the technology fee and the one-time onboarding fee. Estimates only; the executed Independent Contractor Agreement and compensation schedule govern.`;

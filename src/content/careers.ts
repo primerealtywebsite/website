@@ -1,13 +1,12 @@
 /** Agent offer copy for /join and its AI version. Numbers come from src/config/offer.ts. The executed ICA governs. */
 import { OFFER, SPLIT_LABEL, STANDARDS, usd } from "@/config/offer";
 
-const pa = OFFER.producerAdvantage;
 
 export const STATS = [
   { v: SPLIT_LABEL.residential, l: "Residential split", s: `Until the ${usd(OFFER.residential.cap)} anniversary-year cap, then 100%` },
   { v: SPLIT_LABEL.commercial, l: "Commercial split", s: `Through ${usd(OFFER.commercial.threshold)} qualifying GCI, then ${SPLIT_LABEL.commercialAbove}` },
   { v: `${usd(OFFER.fees.onboarding)} + ${usd(OFFER.fees.techMonthly)}/mo`, l: "Onboarding + technology", s: "No desk fee. No franchise fee." },
-  { v: usd(pa.bonus), l: "Producer Advantage", s: `${pa.closings} qualifying residential closings in your first ${pa.days} days` },
+  { v: "Anywhere in FL", l: "Live and work statewide", s: "Corporate office optional. Virtual Office for every agent." },
 ];
 
 export const JOIN_STATS = STATS;
@@ -32,10 +31,6 @@ export const FAQS = [
   {
     q: "What fees are there, and which continue after the cap?",
     a: `${usd(OFFER.fees.onboarding)} one-time onboarding, ${usd(OFFER.fees.techMonthly)} per month for technology, and mandatory transaction coordination of ${usd(OFFER.fees.transactionCoordination)} per covered file, per side, at settlement. There are no desk or franchise fees. The technology fee and transaction coordination continue after you reach the cap; only the split stops.`,
-  },
-  {
-    q: "What is the Producer Advantage Program?",
-    a: `Incentives, separate from your split: ${usd(pa.bonus)} for ${pa.closings} qualifying residential closings in your first ${pa.days} days, and ${usd(pa.sellerBonus)} per qualifying residential seller closing in your first ${pa.sellerBonusDays} days. Both apply to business you generate and are paid under separate written program terms.`,
   },
   {
     q: "How do I become eligible for company leads and listing appointments?",
