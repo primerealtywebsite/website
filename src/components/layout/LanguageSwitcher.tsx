@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { LOCALES, localeFromPath } from "@/content/i18n";
 import { cn } from "@/lib/utils";
 
@@ -12,26 +13,52 @@ const Globe = ({ size = 16 }: { size?: number }) => (
   </svg>
 );
 
-/** Header language menu: English site, Spanish and German overview pages. */
+/** Header language menu: English site, Spanish and German overview pages. Opens on tap/click (hover is unreliable on phones). */
 export function LanguageSwitcher() {
   const current = localeFromPath(usePathname() || "/");
   const active = LOCALES.find((l) => l.code === current)!;
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
   return (
-    <div className="group relative">
-      <button type="button" aria-label={`Language: ${active.label}`} className="flex items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-semibold text-white/80 hover:text-white">
-        <Globe /> {active.short}
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        aria-label={`Language: ${active.label}`}
+        aria-expanded={open}
+        aria-haspopup="true"
+        onClick={() => setOpen((o) => !o)}
+        className="flex h-11 items-center gap-1.5 whitespace-nowrap rounded-md px-2 text-sm font-semibold text-white/80 hover:text-white min-[360px]:px-2.5"
+      >
+        <Globe size={18} /> <span className="max-[359px]:sr-only">{active.short}</span>
       </button>
-      <div className="invisible absolute right-0 top-full z-50 pt-2 opacity-0 transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
-        <ul className="w-[180px] rounded-xl border border-line bg-white p-2 text-ink shadow-[var(--shadow-lift)]">
-          {LOCALES.map((l) => (
-            <li key={l.code}>
-              <Link href={l.href} hrefLang={l.hreflang} lang={l.code} aria-current={l.code === current ? "page" : undefined} className={cn("flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-semibold hover:bg-paper", l.code === current && "text-red")}>
-                {l.label} <span className="text-xs text-muted">{l.short}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
+      {open && (
+        <div className="fixed right-3 top-[68px] z-50 pt-1 sm:absolute sm:right-0 sm:top-full sm:pt-2">
+          <ul className="w-[180px] rounded-xl border border-line bg-white p-2 text-ink shadow-[var(--shadow-lift)]">
+            {LOCALES.map((l) => (
+              <li key={l.code}>
+                <Link href={l.href} hrefLang={l.hreflang} lang={l.code} onClick={() => setOpen(false)} aria-current={l.code === current ? "page" : undefined} className={cn("flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-semibold hover:bg-paper", l.code === current && "text-red")}>
+                  {l.label} <span className="text-xs text-muted">{l.short}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }
