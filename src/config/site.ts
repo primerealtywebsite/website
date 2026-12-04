@@ -160,7 +160,7 @@ export const people = {
     titles: ["Owner | Broker of Record, Prime 1 Realty", "Designated CAM, Prime 1 Property Management", "REALTOR®"],
     email: "antony@prime1realty.net",
     /** Antony's approved photo (2 Dec 2026). The goatee photo (antony-oseitutu-2026.jpg) must never be used. */
-    image: "/images/team/antony-oseitutu.jpg" as string | null,
+    image: "/images/team/antony-oseitutu-bw.jpg" as string | null,
     cutout: null as string | null,
     /** Antony, 2 Dec 2026: his biography must remain EXACTLY as written. Do not add, remove, rewrite or modify any of it (no education). */
     bio: [
@@ -177,7 +177,7 @@ export const people = {
     titles: ["Licensed Community Association Manager, Prime 1 Property Management"],
     email: "jennifer@prime1realty.net",
     /** Antony's 26 Nov 2026 review: use a clear photo consistent with the other profiles (file pending from the office). */
-    image: null as string | null,
+    image: "/images/team/jennifer-rivera-bw.jpg" as string | null,
     cutout: null as string | null,
     /** Short bio supplied by Antony Oseitutu, 3 Dec 2026 (replaces the 26 Nov version). Do not edit without his approval. */
     bio: [
@@ -193,7 +193,7 @@ export const people = {
     /** Antony, 2 Dec 2026: her profile must remain unchanged, and the website must never mention Northern Lights Operations (internal arrangement). */
     titles: ["Operations & Transaction Support, Prime 1 Realty and Prime 1 Property Management"],
     email: "admin2@prime1realty.net",
-    image: "/images/team/gabrielle-ortiz-2026.jpg" as string | null,
+    image: "/images/team/gabrielle-ortiz-bw.jpg" as string | null,
     cutout: null as string | null,
     /** Approved by Antony Oseitutu, 26 Nov 2026. Do not edit without his approval. */
     bio: [
