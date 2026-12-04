@@ -57,9 +57,9 @@ export type LocalizedHome = {
 export const ES: LocalizedHome = {
   lang: "es",
   ogLocale: "es_US",
-  title: "Prime 1 | Bienes raíces y administración de propiedades en Florida",
+  title: "Prime 1 | Bienes raíces y administración de propiedades, Florida",
   description:
-    "Correduría inmobiliaria residencial y comercial con licencia en Florida, y administración de asociaciones de propietarios (HOA), condominios y propiedades comerciales en todo el estado.",
+    "Correduría inmobiliaria residencial y comercial con licencia en Florida y administración de HOA, condominios y propiedades comerciales en todo el estado.",
   eyebrow: "Prime 1 Realty · Prime 1 Property Management",
   h1: "Bienes raíces y administración de propiedades en Florida",
   lede: "Prime 1 Realty es una correduría inmobiliaria con licencia en Florida y Prime 1 Property Management es una empresa con licencia de administración de asociaciones comunitarias. Atendemos a clientes en todo el estado.",
@@ -105,7 +105,7 @@ export const DE: LocalizedHome = {
   ogLocale: "de_DE",
   title: "Prime 1 | Immobilien & Hausverwaltung in Florida",
   description:
-    "Lizenzierter Immobilienmakler für Wohn- und Gewerbeimmobilien in Florida sowie Verwaltung von Eigentümergemeinschaften (HOA), Condominiums und Gewerbeimmobilien im ganzen Bundesstaat.",
+    "Lizenzierter Immobilienmakler für Wohn- und Gewerbeimmobilien in Florida sowie Verwaltung von HOAs, Condominiums und Gewerbeimmobilien im ganzen Bundesstaat.",
   eyebrow: "Prime 1 Realty · Prime 1 Property Management",
   h1: "Immobilien und Hausverwaltung in Florida",
   lede: "Prime 1 Realty ist ein in Florida lizenziertes Immobilienmaklerunternehmen, Prime 1 Property Management ein lizenziertes Unternehmen für die Verwaltung von Eigentümergemeinschaften. Wir betreuen Kunden in ganz Florida.",
