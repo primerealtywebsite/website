@@ -16,7 +16,7 @@ import { sendEmail } from "@/lib/resend";
 const Fields = z.object({
   associationName: z.string().trim().min(2).max(160),
   location: z.string().trim().min(2).max(160),
-  propertyType: z.string().trim().min(2).max(80),
+  propertyType: z.string().trim().min(2).max(120),
   units: z.string().trim().min(1).max(20),
   budget: z.string().trim().min(2).max(60),
   arrangement: z.string().trim().min(2).max(80),
@@ -69,13 +69,13 @@ export async function POST(req: Request) {
   } catch {}
   const when = new Date().toLocaleString("en-US", { timeZone: "America/New_York", dateStyle: "medium", timeStyle: "short" }) + " ET";
   const rows: [string, string][] = [
-    ["Association", d.associationName],
+    ["Association / property", d.associationName],
     ["Property address", d.location],
-    ["Association type", d.propertyType],
-    ["Homes / units", d.units],
+    ["Property / association type", d.propertyType],
+    ["Homes / units / tenant spaces", d.units],
     ["Annual operating budget", d.budget],
-    ["Board representative", d.contactName],
-    ["Board position", d.boardRole],
+    ["Contact", d.contactName],
+    ["Role", d.boardRole],
     ["Email", d.email],
     ["Phone", d.phone],
     ["Current management arrangement", d.arrangement],

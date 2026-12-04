@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { site } from "@/config/site";
-import { getAttribution, newEventId, setGoogleUserData, track, trackCustom, type LeadType } from "@/lib/meta";
+import { getAttribution, newEventId, setGoogleUserData, track, trackCustom } from "@/lib/meta";
 import { cn } from "@/lib/utils";
 import {
   IconArrow,
@@ -20,7 +20,7 @@ import {
   IconPhone,
   IconSell,
 } from "@/components/icons";
-import { FLOWS, START, type IconName, type Step } from "./flows";
+import { FLOWS, START, type FlowKey, type IconName, type Step } from "./flows";
 
 const ICONS: Record<IconName, typeof IconSell> = {
   sell: IconSell,
@@ -34,14 +34,14 @@ const ICONS: Record<IconName, typeof IconSell> = {
 
 type Props = {
   /** Pre-select a branch (service pages). Omit to start with "What can we help you with?" */
-  flow?: LeadType;
+  flow?: FlowKey;
   className?: string;
   /** "card" sits inside heroes; "page" is the full-screen /get-started flow */
   variant?: "card" | "page";
   title?: string;
 };
 
-type Saved = { flow: LeadType | null; index: number; answers: Record<string, string> };
+type Saved = { flow: FlowKey | null; index: number; answers: Record<string, string> };
 const STORE = "p1-funnel-v1";
 
 function formatPhone(v: string) {
@@ -54,7 +54,7 @@ function formatPhone(v: string) {
 export function Funnel({ flow: preset, className, variant = "card", title }: Props) {
   const router = useRouter();
   const reduce = useReducedMotion();
-  const [flowId, setFlowId] = useState<LeadType | null>(preset ?? null);
+  const [flowId, setFlowId] = useState<FlowKey | null>(preset ?? null);
   const [index, setIndex] = useState(0); // index within flow steps; steps.length === contact step
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [text, setText] = useState("");
@@ -122,7 +122,7 @@ export function Funnel({ flow: preset, className, variant = "card", title }: Pro
     if (r.top < 0) window.scrollTo({ top: r.top + window.scrollY - 90, behavior: reduce ? "auto" : "smooth" });
   };
 
-  const answer = (s: Step, value: string, nextFlow?: LeadType) => {
+  const answer = (s: Step, value: string, nextFlow?: FlowKey) => {
     const branch = nextFlow ?? flowId ?? "start";
     markStart(branch);
     // Never send free text (addresses, names) to Meta; only the fixed option labels.
@@ -175,6 +175,7 @@ export function Funnel({ flow: preset, className, variant = "card", title }: Pro
     const leadType = flow.leadType;
     // Every answer from this flow, in order, labeled with the exact question the visitor saw (this is what the office email shows).
     const named: Record<string, string> = {};
+    if (flow.id === "commercialPM") named["Service requested"] = "Commercial property management";
     flow.steps.forEach((s) => {
       const v = answers[s.id]?.trim();
       if (v) named[s.question.replace(/\?$/, "").slice(0, 120)] = v;
@@ -269,7 +270,7 @@ export function Funnel({ flow: preset, className, variant = "card", title }: Pro
                       <button
                         key={o.label}
                         type="button"
-                        onClick={() => answer(step, o.label, onStart ? (o.next as LeadType) : undefined)}
+                        onClick={() => answer(step, o.label, onStart ? o.next : undefined)}
                         className={cn(
                           "group flex min-h-[60px] w-full items-center gap-3 rounded-xl border-[1.5px] px-4 py-3 text-left transition",
                           "border-line bg-paper/60 hover:border-ink hover:bg-white active:scale-[0.99]",

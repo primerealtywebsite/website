@@ -226,8 +226,9 @@ ${section("Contact", contactRows)}${section("Their answers", answerRows)}${secti
   );
 
   const [delivered] = await Promise.all([Promise.all(deliveries), Promise.allSettled(tasks)]);
-  if (delivered.length > 0 && !delivered.some(Boolean)) {
-    console.error("[lead] ALL DESTINATIONS FAILED. Lead:", JSON.stringify(record));
+  // No destination configured counts as a failure: never tell a visitor "sent" when the lead went nowhere.
+  if (!delivered.some(Boolean)) {
+    console.error(delivered.length ? "[lead] ALL DESTINATIONS FAILED. Lead:" : "[lead] NO DESTINATION CONFIGURED (set RESEND_API_KEY / GOOGLE_SHEETS_WEBHOOK_URL). Lead:", JSON.stringify(record));
     return NextResponse.json(
       { ok: false, error: `Sorry, we couldn't send that. Please call us at ${site.phone.display}.` },
       { status: 502 },

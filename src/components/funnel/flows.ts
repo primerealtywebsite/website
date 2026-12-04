@@ -2,13 +2,15 @@ import type { LeadType } from "@/lib/meta";
 
 export type IconName = "sell" | "buy" | "rent" | "management" | "commercial" | "careers" | "valuation";
 
-export type Option = { label: string; hint?: string; icon?: IconName; value?: string; next?: FlowId };
+export type Option = { label: string; hint?: string; icon?: IconName; value?: string; next?: FlowKey };
 
 export type Step =
   | { id: string; kind: "choice"; question: string; help?: string; options: Option[] }
   | { id: string; kind: "text"; question: string; help?: string; placeholder: string; inputMode?: "text" | "numeric"; autoComplete?: string; optional?: boolean };
 
-export type FlowId = LeadType | "start";
+/** A question flow. Most map 1:1 to a lead type; commercialPM is its own flow that submits as a management lead. */
+export type FlowKey = LeadType | "commercialPM";
+export type FlowId = FlowKey | "start";
 
 export type Flow = {
   id: FlowId;
@@ -36,12 +38,13 @@ export const START: Step = {
     { label: "Sell my home", hint: "Free property analysis", icon: "sell", next: "sell" },
     { label: "Buy a home", hint: "Florida home search", icon: "buy", next: "buy" },
     { label: "Rent a home", hint: "Rentals & applications", icon: "rent", next: "rent" },
-    { label: "Association management", hint: "HOA, condo & commercial associations", icon: "management", next: "management" },
+    { label: "Association management", hint: "HOA & condo associations", icon: "management", next: "management" },
+    { label: "Commercial property management", hint: "Office, retail, industrial & medical buildings", icon: "management", next: "commercialPM" },
     { label: "Commercial real estate", hint: "Buy, sell or lease space", icon: "commercial", next: "commercial" },
   ],
 };
 
-export const FLOWS: Record<LeadType, Flow> = {
+export const FLOWS: Record<FlowKey, Flow> = {
   sell: {
     id: "sell",
     leadType: "sell",
@@ -105,6 +108,19 @@ export const FLOWS: Record<LeadType, Flow> = {
       { id: "size", kind: "choice", question: "How many units or doors?", help: "Our association service criteria start at 10 units.", options: [{ label: "Under 10" }, { label: "10–49" }, { label: "50–149" }, { label: "150+" }] },
       { id: "situation", kind: "choice", question: "What's your current situation?", options: [{ label: "Self-managing, need help" }, { label: "Unhappy with current manager" }, { label: "New property or new board" }, { label: "Comparing options" }] },
       { id: "location", kind: "text", question: "Where in Florida is the property?", help: "City, county or community name.", placeholder: "e.g. Fort Myers, or Sunset Bay HOA" },
+    ],
+  },
+  commercialPM: {
+    id: "commercialPM",
+    leadType: "management",
+    contactTitle: "Where should we send your commercial management proposal?",
+    contactNote: "Our property management team reviews your building details and replies, usually within one business day.",
+    submitLabel: "Request my proposal",
+    steps: [
+      { id: "propertyType", kind: "choice", question: "What type of commercial property needs management?", options: [{ label: "Office" }, { label: "Retail / shopping center" }, { label: "Industrial / flex / warehouse" }, { label: "Medical office" }, { label: "Mixed-use" }, { label: "Commercial owners' or condo association" }] },
+      { id: "size", kind: "choice", question: "How large is the property?", options: [{ label: "1–5 tenant spaces" }, { label: "6–20 tenant spaces" }, { label: "21+ tenant spaces" }, { label: "Single-tenant building" }, { label: "Portfolio of buildings" }] },
+      { id: "situation", kind: "choice", question: "What's your current situation?", options: [{ label: "Self-managing, need help" }, { label: "Changing management companies" }, { label: "Recently acquired / new building" }, { label: "Comparing options" }] },
+      { id: "location", kind: "text", question: "Where in Florida is the property?", help: "City, county or address.", placeholder: "e.g. Tampa, or 123 Main St, Orlando" },
     ],
   },
   commercial: {

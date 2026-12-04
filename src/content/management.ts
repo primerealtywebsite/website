@@ -21,7 +21,7 @@ export const ELIGIBILITY = "Prime 1 Property Management reviews each association
 export const STATUTE_NOTE =
   "Under Chapter 468, Part VIII, Florida Statutes, individuals who provide community association management services for compensation must hold a community association manager (CAM) license, and management firms must hold a CAM firm license, when the association has more than 10 units or an annual budget over $100,000. Florida law does not require an association board to hire a manager; an association may self-manage.";
 
-export const ASSOCIATION_TYPES = ["Homeowners association (HOA)", "Condominium association", "Commercial property owners' association", "Commercial condominium association", "Commercial property (retail, office, medical, industrial/flex, mixed-use)"] as const;
+export const ASSOCIATION_TYPES = ["Homeowners association (HOA)", "Condominium association", "Commercial property owners' association", "Commercial condominium association", "Commercial property management (office, retail, medical, industrial/flex, mixed-use)"] as const;
 
 /** Distinct management services (Antony, 2 Dec 2026: clearly differentiate each). */
 export const SERVICE_CRITERIA = [

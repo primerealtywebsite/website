@@ -174,6 +174,36 @@ export function BrokerCard({ heading = "Leadership and accountability" }: { head
   );
 }
 
+/** Jennifer's short bio card, featured on the Commercial Property Management page (Antony, 3 Dec 2026). */
+export function JenniferCard() {
+  const j = people.jennifer;
+  return (
+    <div className="card grid overflow-hidden md:grid-cols-[240px_1fr]">
+      {j.image ? (
+        <div className="relative aspect-square bg-[#dcdcdc] md:self-start">
+          <Image src={j.image} alt={`${j.name}, ${j.role}`} fill quality={85} sizes="(min-width:768px) 240px, 100vw" className="object-cover" />
+        </div>
+      ) : (
+        <div className="grid place-items-center bg-ink p-10 md:self-stretch">
+          <span aria-hidden className="grid size-28 place-items-center rounded-full border-2 border-white/30 font-display text-4xl text-white">JR</span>
+        </div>
+      )}
+      <div className="p-6 md:p-8">
+        <p className="eyebrow">Your management team</p>
+        <h3 className="mt-3 text-2xl md:text-3xl">{j.name}</h3>
+        <p className="mt-1 font-semibold text-muted">{j.role}, Prime 1 Property Management</p>
+        <div className="mt-4 grid gap-3 leading-relaxed text-[#3b3e44]">
+          {j.bio.map((b) => <p key={b}>{b}</p>)}
+        </div>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link href={`/team/${j.slug}`} className="btn btn-ink">View profile</Link>
+          <a href={`mailto:${j.email}`} className="btn border border-line hover:border-ink">Email Jennifer</a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function RelatedLinks({ links }: { links: { label: string; href: string; desc: string }[] }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

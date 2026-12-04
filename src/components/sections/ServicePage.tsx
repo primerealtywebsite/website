@@ -24,6 +24,7 @@ export function FunnelHero({
   bullets,
   secondary,
   leadType,
+  funnelFlow,
   funnelTitle,
   form,
 }: {
@@ -36,6 +37,7 @@ export function FunnelHero({
   bullets: string[];
   secondary?: ServicePageData["hero"]["secondary"];
   leadType?: ServicePageData["leadType"];
+  funnelFlow?: ServicePageData["funnelFlow"];
   funnelTitle?: string;
   /** Replaces the question flow (e.g. the association proposal form). */
   form?: ReactNode;
@@ -75,7 +77,7 @@ export function FunnelHero({
         </div>
         <div className="lg:sticky lg:top-24">
           <MobileCallCta location="hero_mobile_call" />
-          <MobileFormReveal label={form ? "Request an Association Management Proposal" : undefined}>{form ?? <Funnel flow={leadType} title={funnelTitle} />}</MobileFormReveal>
+          <MobileFormReveal label={form ? "Request an Association Management Proposal" : undefined}>{form ?? <Funnel flow={funnelFlow ?? leadType} title={funnelTitle} />}</MobileFormReveal>
           <ul className="mt-4 grid gap-2 text-sm text-white/80 sm:hidden">
             {bullets.map((b) => (
               <li key={b} className="flex items-center gap-2">
@@ -202,7 +204,7 @@ export function ServicePage({ data, children, top, form, emergency }: { data: Se
     <>
       <ViewContent category={d.category} name={d.schema.name} />
       <JsonLd data={serviceSchema({ name: d.schema.name, description: d.meta.description, path: d.path, serviceType: d.schema.serviceType })} />
-      <FunnelHero crumbs={d.crumbs} leadType={d.leadType} {...d.hero} form={form} />
+      <FunnelHero crumbs={d.crumbs} leadType={d.leadType} funnelFlow={d.funnelFlow} {...d.hero} form={form} />
 
       {/* Trust strip */}
       <div className="border-b border-line bg-white">

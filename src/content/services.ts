@@ -1,11 +1,14 @@
 import { idx, site } from "@/config/site";
 import type { LeadType, StandardEvent } from "@/lib/meta";
+import type { FlowKey } from "@/components/funnel/flows";
 import type { Faq } from "@/components/sections/Blocks";
 
 export type ServicePageData = {
   path: string;
   category: string;
   leadType: LeadType;
+  /** Question flow for the hero form when it differs from leadType (e.g. commercialPM). */
+  funnelFlow?: FlowKey;
   crumbs: { label: string; href: string }[];
   meta: { title: string; description: string };
   schema: { name: string; serviceType: string };
@@ -365,6 +368,7 @@ export const SERVICES: Record<string, ServicePageData> = {
 
   commercialPM: {
     path: "/commercial_property_management",
+    funnelFlow: "commercialPM",
     category: "commercial_property_management",
     leadType: "management",
     crumbs: [

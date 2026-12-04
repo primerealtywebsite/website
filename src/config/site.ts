@@ -109,7 +109,8 @@ export const site = {
     labels: {
       /** "Website lead form (prime1realty.net)", created 26 Nov 2026 (Submit lead form, primary). */
       lead: process.env.NEXT_PUBLIC_GADS_LABEL_LEAD || "FbqpCNCeiMAdEOCArLxB",
-      call: process.env.NEXT_PUBLIC_GADS_LABEL_CALL || "",
+      /** "Click to call (prime1realty.net)": tap on a tel: link, secondary (observation) action, created 4 Dec 2026. */
+      call: process.env.NEXT_PUBLIC_GADS_LABEL_CALL || "kR07CM6q7cQdEOCArLxB",
       schedule: process.env.NEXT_PUBLIC_GADS_LABEL_SCHEDULE || "",
       agent: process.env.NEXT_PUBLIC_GADS_LABEL_AGENT || "",
       /** Property management only (HOA/condo/rental/commercial PM). When set, PM leads and calls use these instead of lead/call. */
@@ -159,13 +160,10 @@ export const people = {
     /** Antony's 26 Nov 2026 review: use a clear photo consistent with the other profiles (file pending from the office). */
     image: null as string | null,
     cutout: null as string | null,
-    /** Approved by Antony Oseitutu, 26 Nov 2026. Do not edit without his approval. */
+    /** Short bio supplied by Antony Oseitutu, 3 Dec 2026 (replaces the 26 Nov version). Do not edit without his approval. */
     bio: [
-      "Jennifer oversees the daily management and operations of community associations within Prime 1 Property Management’s portfolio, including homeowners associations, condominium associations, commercial property owners associations and office parks.",
-      "Her responsibilities include association administration, board and homeowner communications, property inspections, maintenance oversight, vendor management, covenant enforcement, architectural review administration, financial reporting support and implementation of board approved initiatives.",
-      "Jennifer works directly with association boards, service providers and accounting professionals to support the operational and financial needs of each association.",
-      "Working under the leadership of the Designated Community Association Manager, Jennifer also supports new association transitions, management proposals and the continued expansion of Prime 1 Property Management’s Florida portfolio.",
-      "Her focus is delivering responsive, accountable and professional community association management services.",
+      "Jennifer M. Rivera brings experience in commercial property operations, property accounting and association management to Prime 1 Property Management.",
+      "She previously supported a portfolio of more than 30 commercial properties, with experience in tenant relations, operating budgets and common area maintenance reconciliations.",
     ],
   },
   gabrielle: {

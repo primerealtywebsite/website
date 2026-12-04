@@ -7,9 +7,9 @@ import { IconArrow, IconCheck, IconDoc, IconLock } from "@/components/icons";
 import { ASSOCIATION_TYPES } from "@/content/management";
 
 const inputCls = "h-12 w-full rounded-xl border-[1.5px] border-line bg-white px-4 text-base text-ink outline-none placeholder:text-muted/60 focus:border-ink";
-const ROLES = ["Board president", "Board member / director", "Treasurer", "Secretary", "Community manager", "Developer / declarant", "Owner (not on the board)", "Other"];
+const ROLES = ["Board president", "Board member / director", "Treasurer", "Secretary", "Community manager", "Developer / declarant", "Owner (not on the board)", "Commercial property owner / asset manager", "Other"];
 /** Requested management services (multi-select). */
-const SERVICES = ["Full-service association management", "Financial management and reporting", "Assessment collections", "Vendor and maintenance oversight", "Inspections and Florida compliance (milestone, SIRS)", "Board meeting support", "Covenant enforcement and architectural review", "Developer turnover / new association", "Other"];
+const SERVICES = ["Full-service association management", "Commercial property management (tenants, rent collection, CAM reconciliations)", "Financial management and reporting", "Assessment collections", "Vendor and maintenance oversight", "Inspections and Florida compliance (milestone, SIRS)", "Board meeting support", "Covenant enforcement and architectural review", "Developer turnover / new association", "Other"];
 const ARRANGEMENTS = ["Self-managed", "Professionally managed (changing companies)", "Developer controlled", "New association", "Other"];
 /** No published or enforced minimums (Antony, 2 Dec 2026): units and budget are collected for the management team's preliminary assessment only. */
 export const BUDGETS = ["Under $100,000", "$100,000 to $249,999", "$250,000 to $499,999", "$500,000 to $999,999", "$1,000,000 or more"] as const;
@@ -42,7 +42,7 @@ export function ProposalForm({ variant = "card", id = "start" }: { variant?: "ca
         e.preventDefault();
         setErr("");
         const fd = new FormData(e.currentTarget);
-        const need: [string, string][] = [["associationName", "association name"], ["location", "property address"], ["propertyType", "association type"], ["units", "number of homes, units or tenant spaces"], ["budget", "annual operating budget"], ["contactName", "board representative's name"], ["boardRole", "board position"], ["email", "email"], ["phone", "phone"], ["arrangement", "current management arrangement"]];
+        const need: [string, string][] = [["associationName", "association or property name"], ["location", "property address"], ["propertyType", "property or association type"], ["units", "number of homes, units or tenant spaces"], ["budget", "annual operating budget"], ["contactName", "name"], ["boardRole", "role"], ["email", "email"], ["phone", "phone"], ["arrangement", "current management arrangement"]];
         for (const [k, l] of need) if (!String(fd.get(k) ?? "").trim()) return setErr(`Please add the ${l}.`);
         const services = fd.getAll("services").map(String);
         if (!services.length) return setErr("Please choose at least one requested management service.");
@@ -72,9 +72,9 @@ export function ProposalForm({ variant = "card", id = "start" }: { variant?: "ca
       <h2 className="font-display text-[1.6rem] leading-tight sm:text-[1.8rem]">Request a Management Proposal</h2>
       <p className="mt-1.5 text-[0.95rem] text-muted">Homeowners, condominium and commercial property owners&apos; associations and commercial properties throughout Florida.</p>
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
-        <F label="Association name" id="p-name" className="sm:col-span-2"><input id="p-name" name="associationName" className={inputCls} /></F>
+        <F label="Association or property name" id="p-name" className="sm:col-span-2"><input id="p-name" name="associationName" className={inputCls} /></F>
         <F label="Property address" id="p-loc" className="sm:col-span-2"><input id="p-loc" name="location" autoComplete="street-address" placeholder="Street, city, ZIP" className={inputCls} /></F>
-        <F label="Association type" id="p-type">
+        <F label="Property or association type" id="p-type">
           <select id="p-type" name="propertyType" className={inputCls} defaultValue=""><option value="">Choose…</option>{ASSOCIATION_TYPES.map((t) => <option key={t}>{t}</option>)}</select>
         </F>
         <F label="Homes, units or tenant spaces" id="p-units"><input id="p-units" name="units" inputMode="numeric" placeholder="e.g. 120" className={inputCls} /></F>
@@ -82,8 +82,8 @@ export function ProposalForm({ variant = "card", id = "start" }: { variant?: "ca
           <select id="p-budget" name="budget" className={inputCls} defaultValue=""><option value="">Choose…</option>{BUDGETS.map((t) => <option key={t}>{t}</option>)}</select>
         </F>
         <F label="Anticipated transition date" id="p-date" optional><input id="p-date" name="transitionDate" type="date" className={inputCls} /></F>
-        <F label="Board representative's name" id="p-contact"><input id="p-contact" name="contactName" autoComplete="name" className={inputCls} /></F>
-        <F label="Board position" id="p-role">
+        <F label="Your name" id="p-contact"><input id="p-contact" name="contactName" autoComplete="name" className={inputCls} /></F>
+        <F label="Your role (board position or owner)" id="p-role">
           <select id="p-role" name="boardRole" className={inputCls} defaultValue=""><option value="">Choose…</option>{ROLES.map((t) => <option key={t}>{t}</option>)}</select>
         </F>
         <F label="Email" id="p-email"><input id="p-email" name="email" type="email" autoComplete="email" className={inputCls} /></F>
