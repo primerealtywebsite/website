@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
-import { getAttribution, newEventId, track } from "@/lib/meta";
+import { getAttribution, newEventId, setGoogleUserData, track } from "@/lib/meta";
 import { cn } from "@/lib/utils";
 import { IconArrow, IconCheck, IconDoc, IconLock } from "@/components/icons";
 import { ASSOCIATION_TYPES } from "@/content/management";
@@ -62,6 +62,8 @@ export function ProposalForm({ variant = "card", id = "start" }: { variant?: "ca
           setState("idle");
           return setErr(j.error || "We couldn't send that. Please call (813) 295-8215.");
         }
+        const contactName = String(fd.get("contactName") ?? "").trim();
+        setGoogleUserData({ email: String(fd.get("email") ?? "").trim() || undefined, phone: String(fd.get("phone") ?? ""), firstName: contactName.split(" ")[0], lastName: contactName.split(" ").slice(1).join(" ") });
         track("Lead", { lead_type: "management", content_category: "association_proposal" }, { eventId, server: false });
         setState("done");
       }}
