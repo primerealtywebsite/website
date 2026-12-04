@@ -3,6 +3,11 @@
  * Every page, schema block, sitemap entry and tracking call reads from here.
  */
 
+/** Keeps only digits, so a pasted ID with spaces or quotes can never break the inline tag script. */
+function digits(v: string | undefined) {
+  return (v ?? "").replace(/\D/g, "");
+}
+
 export const site = {
   name: "Prime 1 Realty",
   legalName: "Antony Kenneth Stefan Oseitutu PLLC",
@@ -119,6 +124,20 @@ export const site = {
       /** "Calls from website" conversion: swaps the displayed number for a Google forwarding number on ad visits */
       /** "Calls from website (prime1realty.net)": Google forwarding number, calls of 60s+, created 26 Nov 2026. */
       phone: process.env.NEXT_PUBLIC_GADS_LABEL_PHONE || "17RbCNOeiMAdEOCArLxB",
+    },
+  },
+  /**
+   * LinkedIn Insight Tag, Partner ID 10232810 (Antony's Ad Account 506742680), created 4 Dec 2026.
+   * Conversion IDs come from Campaign Manager > Analyze > Conversion tracking > (conversion) > "JavaScript / event-specific":
+   * create the conversion with the method "Event-specific" and copy its numeric ID.
+   */
+  linkedin: {
+    partnerId: digits(process.env.NEXT_PUBLIC_LINKEDIN_PARTNER_ID || "10232810"),
+    conversions: {
+      /** "Agent application (prime1realty.net/join)", Submit application, event-specific, created 4 Dec 2026. */
+      application: digits(process.env.NEXT_PUBLIC_LINKEDIN_CONV_APPLICATION || "32769450"),
+      /** Optional: any other website lead form (management, sell, buy...). */
+      lead: digits(process.env.NEXT_PUBLIC_LINKEDIN_CONV_LEAD),
     },
   },
   metaPixelId: process.env.NEXT_PUBLIC_META_PIXEL_ID || "1366010352139492",

@@ -37,6 +37,7 @@ declare global {
     fbq?: Fbq;
     gtag?: (...args: unknown[]) => void;
     uetq?: unknown[];
+    lintrk?: (action: string, data?: Record<string, unknown>) => void;
     dataLayer?: unknown[];
   }
 }
@@ -125,6 +126,17 @@ function sendMicrosoft(event: StandardEvent, params: TrackParams) {
   if (!action) return;
   window.uetq = window.uetq || [];
   window.uetq.push("event", action, { event_category: String(params.service_line ?? "general"), event_label: String(params.lead_type ?? params.cta_location ?? "") });
+}
+
+/**
+ * LinkedIn Ads mirror: agent applications (and, when its ID is set, other leads) count as LinkedIn
+ * conversions. The Insight Tag only loads when the Partner ID is set, so this is a no-op until then.
+ */
+function sendLinkedIn(event: StandardEvent) {
+  const C = site.linkedin.conversions;
+  const id = event === "SubmitApplication" ? C.application : event === "Lead" ? C.lead : "";
+  if (!id || !site.linkedin.partnerId || typeof window.lintrk !== "function") return;
+  window.lintrk("track", { conversion_id: Number(id) });
 }
 
 /** Enhanced conversions: give Google the submitted email/phone (hashed by gtag) before a lead conversion fires. */
@@ -236,6 +248,11 @@ export function track(event: StandardEvent, params: TrackParams = {}, opts: { ev
   }
   try {
     sendMicrosoft(event, payload);
+  } catch {
+    /* tracking must never break the page */
+  }
+  try {
+    sendLinkedIn(event);
   } catch {
     /* tracking must never break the page */
   }

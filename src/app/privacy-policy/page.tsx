@@ -12,7 +12,8 @@ export const metadata = pageMeta({
  * Must reflect the systems actually in use (Antony's reviews, 26 Nov and 2 Dec 2026). Verified 2 Dec 2026 against
  * production: GA4, Google Ads tag, Meta Pixel and Microsoft Clarity are ACTIVE. Meta Conversions API (no
  * META_CAPI_TOKEN), Microsoft Advertising UET (no ID) and Stripe (no key) are NOT active, so they are not listed.
- * If any of them is switched on, add it back here first. Legal text: Antony approves before publication.
+ * If any of them is switched on, add it back here first. The LinkedIn Insight Tag is listed automatically
+ * once NEXT_PUBLIC_LINKEDIN_PARTNER_ID is set. Legal text: Antony approves before publication.
  */
 export default function Privacy() {
   return (
@@ -56,8 +57,11 @@ export default function Privacy() {
         <li><b>Google Analytics</b> and the <b>Google Ads</b> tag (including conversion measurement and enhanced conversions).</li>
         <li><b>Meta Pixel</b> (Facebook and Instagram advertising measurement).</li>
         <li><b>Microsoft Clarity</b>, which records how visitors scroll and click (session replays and heatmaps) so we can improve the site. Clarity masks form entries.</li>
+        {site.linkedin.partnerId ? (
+          <li><b>LinkedIn Insight Tag</b> (LinkedIn advertising measurement and audiences of site visitors, for example people who viewed our careers pages).</li>
+        ) : null}
       </ul>
-      <p>When you submit a form, the Google tag may send your email address and phone number to Google in hashed form to measure ad performance (Google Ads enhanced conversions). Hashing converts the value into a fixed code with a one-way function (SHA-256); it is not encryption and the code cannot be converted back into the original value. These accounts are owned and controlled by Prime 1. You can control cookies in your browser, opt out of personalized Google ads at adssettings.google.com, and adjust ad preferences in your Meta account settings.</p>
+      <p>When you submit a form, the Google tag may send your email address and phone number to Google in hashed form to measure ad performance (Google Ads enhanced conversions). Hashing converts the value into a fixed code with a one-way function (SHA-256); it is not encryption and the code cannot be converted back into the original value. These accounts are owned and controlled by Prime 1. You can control cookies in your browser, opt out of personalized Google ads at adssettings.google.com, and adjust ad preferences in your Meta account settings{site.linkedin.partnerId ? " and in your LinkedIn advertising settings" : ""}.</p>
 
       <h2>6. Data security and retention</h2>
       <p>We use reasonable administrative, technical and physical safeguards. No method of transmission or storage is completely secure. We keep information as long as needed for the purpose it was collected and for legal and recordkeeping requirements. Employment applications and résumés are kept on file for future employment consideration.</p>
