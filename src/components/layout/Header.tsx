@@ -33,7 +33,8 @@ export function Header() {
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:text-ink">
         Skip to content
       </a>
-      <div className="container-x flex h-[68px] items-center gap-3 sm:gap-4 lg:h-[76px]">
+      {/* Wider than page content (1200px): the full desktop bar (nav, language, login, phone, Join, Get started) needs ~1330px. */}
+      <div className="container-x flex h-[68px] items-center gap-3 sm:gap-4 lg:h-[76px] lg:max-w-[1400px]">
         <Link href="/" className="shrink-0" aria-label="Prime 1 Realty home">
           <Image src="/images/brand/prime1-realty-logo.png" alt="Prime 1 Realty & Property Management" width={365} height={171} priority className="h-11 w-auto lg:h-[52px]" />
         </Link>

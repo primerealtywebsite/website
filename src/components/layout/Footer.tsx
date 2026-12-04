@@ -22,8 +22,8 @@ export function Footer() {
   const year = process.env.BUILD_YEAR;
   return (
     <footer data-site-chrome="footer" className="bg-ink text-white/75">
-      <div className="container-x grid gap-10 py-14 md:grid-cols-12">
-        <div className="md:col-span-4">
+      <div className="container-x grid gap-10 py-14 lg:grid-cols-12">
+        <div className="lg:col-span-4">
           <Image src="/images/brand/prime1-realty-logo.png" alt="Prime 1 Realty & Property Management" width={365} height={171} className="h-14 w-auto" />
           <p className="mt-4 max-w-sm text-sm leading-relaxed">
             Prime 1 Realty is a licensed Florida real estate brokerage. Prime 1 Property Management is a licensed Florida community association management firm. Both serve clients throughout Florida.
@@ -62,7 +62,7 @@ export function Footer() {
           </ul>
         </div>
 
-        <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:grid-cols-4 md:col-span-8">
+        <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-8">
           {NAV.slice(0, 4).map((g) => (
             <div key={g.label}>
               <p className="mb-3 text-xs font-bold uppercase tracking-[.14em] text-white">{g.label}</p>

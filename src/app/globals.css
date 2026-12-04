@@ -58,6 +58,12 @@ p { text-wrap: pretty; }
 
 [id] { scroll-margin-top: 96px; }
 
+/* Unlayered so it beats the py-16/md:py-24 utilities: two sections with the same background back to back get no doubled gap (was 192px on desktop). */
+section[data-tone="paper"] + section[data-tone="paper"],
+section[data-tone="white"] + section[data-tone="white"],
+section[data-tone="sand"] + section[data-tone="sand"],
+section[data-tone="ink"] + section[data-tone="ink"] { padding-top: 0; }
+
 @layer components {
   .container-x { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 1rem; }
   @media (min-width: 768px) { .container-x { padding-inline: 1.5rem; } }

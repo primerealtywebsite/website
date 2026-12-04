@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 export function Section({ id, className, children, tone = "paper" }: { id?: string; className?: string; children: ReactNode; tone?: "paper" | "white" | "ink" | "sand" }) {
   const bg = { paper: "bg-paper", white: "bg-white", ink: "bg-ink text-white", sand: "bg-sand" }[tone];
   return (
-    <section id={id} className={cn(bg, "py-16 md:py-24", className)}>
+    <section id={id} data-tone={tone} className={cn(bg, "py-16 md:py-24", className)}>
       <div className="container-x">{children}</div>
     </section>
   );
