@@ -45,9 +45,16 @@ async function post(body: Email) {
   return { ok: r.ok, status: r.status, text };
 }
 
+/** Antony (Dec 2026): admin@ must see every submission the website receives. Always copied on office notices, whatever the env settings. */
+export const ALWAYS_CC = "admin@prime1realty.net";
+
 /** Returns true only when the email reached the intended recipients (or the office fallback, for office notices). */
 export async function sendEmail(email: Email, opts: { officeNotice?: boolean; tag?: string } = {}) {
   const tag = opts.tag ?? "[email]";
+  if (opts.officeNotice) {
+    const all = [...email.to, ...(email.cc ?? [])].map((e) => e.toLowerCase());
+    if (!all.includes(ALWAYS_CC)) email = { ...email, cc: [...(email.cc ?? []), ALWAYS_CC] };
+  }
   if (process.env.EMAIL_OUTBOX && process.env.VERCEL_ENV !== "production") return toOutbox(email);
   if (!process.env.RESEND_API_KEY) return false;
   try {
