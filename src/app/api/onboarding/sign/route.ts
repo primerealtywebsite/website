@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requestContext } from "@/lib/meta-capi";
 import { packetLinks, signingOpen } from "@/lib/onboarding-docs";
-import { HANDBOOK_ACKS, signHashes } from "@/lib/recruiting/steps";
+import { HANDBOOK_ACKS, paymentMode, requestPaymentLink, signHashes } from "@/lib/recruiting/steps";
 import { agentToken, readAgent } from "@/lib/recruiting/token";
 import { logRecord, mailSigned, mailSignedOffice, send } from "@/lib/recruiting/workflow";
 
@@ -39,8 +39,10 @@ export async function POST(req: Request) {
   const origin = new URL(req.url).origin;
   const onboardingUrl = `${origin}/join/onboarding?t=${encodeURIComponent(signedToken)}`;
   const hashes = await signHashes();
+  const officePay = paymentMode() === "office";
   const [agentMailed] = await Promise.all([
-    send(mailSigned(a, sig, onboardingUrl, packetLinks(origin, signedToken), hashes), "[onboarding:signed]"),
+    send(mailSigned(a, sig, onboardingUrl, packetLinks(origin, signedToken), hashes, officePay), "[onboarding:signed]"),
+    officePay ? requestPaymentLink({ ...tok, st: "signed", sig }, origin) : null,
     send(mailSignedOffice(a, sig, hashes), "[onboarding:signed-office]"),
     logRecord({ id: a.id, status: "Signed - awaiting payment", name: `${a.first} ${a.last}`, email: a.email, detail: { signedAt: sig.at, signedName: d.name, initials: d.initials, ip: ctx.ip ?? "", userAgent: req.headers.get("user-agent") ?? "", docs: hashes.map((h) => `${h.title}:${h.sha256}`).join(" | ") } }),
   ]);

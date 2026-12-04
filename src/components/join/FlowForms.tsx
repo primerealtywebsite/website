@@ -222,7 +222,7 @@ export function SignForm({ t, name, acks, docs }: { t: string; name: string; ack
 }
 
 /** Onboarding fee step: Stripe Checkout, or the sandbox (no real charge) outside production. */
-export function PayStep({ t, mode, amount }: { t: string; mode: "stripe" | "sandbox" | "unavailable"; amount: string }) {
+export function PayStep({ t, mode, amount, payUrl = "", broker = "", phone = "" }: { t: string; mode: "stripe" | "sandbox" | "office"; amount: string; payUrl?: string; broker?: string; phone?: string }) {
   const [err, setErr] = useState("");
   const router = useRouter();
   const [state, setState] = useState<"idle" | "sending">("idle");
@@ -236,7 +236,14 @@ export function PayStep({ t, mode, amount }: { t: string; mode: "stripe" | "sand
     if (j.failed && j.url) return void (window.location.href = j.url);
     setErr(j.error || "Payment could not start.");
   };
-  if (mode === "unavailable") return <p className="rounded-xl bg-paper p-4 text-[0.95rem]">Online payment is being set up. The office has your file and will contact you with a secure payment request.</p>;
+  if (mode === "office")
+    return (
+      <div className="rounded-xl bg-paper p-4 text-[0.95rem]">
+        <p>{broker} will email you a secure payment link for the {amount} onboarding fee, usually within one business day. Once the payment is received, this page moves to your license transfer step and you get an email.</p>
+        {payUrl && <a href={payUrl} target="_blank" rel="noopener" className="btn btn-red mt-4">Pay {amount} now <IconArrow size={18} /></a>}
+        <p className="mt-3 text-sm text-muted">Questions or no email after one business day? Call {phone}.</p>
+      </div>
+    );
   return (
     <div>
       {mode === "sandbox" ? (

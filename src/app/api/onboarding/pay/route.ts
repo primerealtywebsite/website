@@ -3,7 +3,8 @@ import { z } from "zod";
 import { OFFER } from "@/config/offer";
 import { completePayment, paymentMode } from "@/lib/recruiting/steps";
 import { brokerToken, readAgent, type AgentToken } from "@/lib/recruiting/token";
-import { logRecord, mailException, mailPaymentFailed, send } from "@/lib/recruiting/workflow";
+import { BROKER, logRecord, mailException, mailPaymentFailed, send } from "@/lib/recruiting/workflow";
+import { site } from "@/config/site";
 
 /**
  * $149 onboarding fee. Only a SIGNED link (which only an approved applicant can obtain) can start payment,
@@ -67,9 +68,8 @@ export async function POST(req: Request) {
   }
 
   if (mode === "sandbox") return NextResponse.json({ ok: true, sandbox: true });
-  if (mode === "unavailable") {
-    await send(mailException(tok.a, "Payment failed", [["Reason", "Online payment is not configured (STRIPE_SECRET_KEY missing)"], ["What to do", "Technical setup: configure Stripe. Until then the broker can record payment received another way from the paid-confirmation link."], ["Agent", `${tok.a.first} ${tok.a.last} · ${tok.a.email}`]]), "[onboarding:exception]");
-    return NextResponse.json({ ok: false, error: "Online payment is being set up. The office has been notified and will contact you." }, { status: 503 });
+  if (mode === "office") {
+    return NextResponse.json({ ok: false, error: `${BROKER.name} will email you a secure payment link. If you haven't received it within one business day, call ${site.phone.display}.` }, { status: 409 });
   }
 
   const back = (q: string) => `${origin}/api/onboarding/pay?${q}&t=${encodeURIComponent(parsed.data.t)}`;

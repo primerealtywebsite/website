@@ -49,7 +49,7 @@ export const NEXT: Record<Status, { action: string; owner: string }> = {
   "More information requested": { action: "Applicant to respond in writing", owner: "Applicant" },
   "Approved - awaiting signature": { action: "Applicant to e-sign the agreement and handbook acknowledgment", owner: "Applicant" },
   Declined: { action: "None (file closed)", owner: "-" },
-  "Signed - awaiting payment": { action: `Applicant to pay the ${usd(OFFER.fees.onboarding)} onboarding fee; onboarding paperwork support begins`, owner: `Applicant / ${OFFICE_NAME}` },
+  "Signed - awaiting payment": { action: `Collect the ${usd(OFFER.fees.onboarding)} onboarding fee (the broker sends the payment link while online card payment is off), then record it; onboarding paperwork support begins`, owner: `${BROKER.name} / ${OFFICE_NAME}` },
   "Payment failed": { action: "Follow up so the applicant can retry payment", owner: OFFICE_NAME },
   "Paid - license transfer in progress": { action: "Process the DBPR license transfer, then confirm affiliation from the record email", owner: BROKER.name },
   "Affiliated - Virtual Office active": { action: "Administrative onboarding; ADP, email and tools setup", owner: `${BROKER.name} / ${OFFICE_NAME}` },
@@ -248,7 +248,7 @@ ${note ? `<blockquote style="margin:0 0 14px;padding:10px 14px;border-left:4px s
   };
 }
 
-export function mailSigned(a: Applicant, sig: NonNullable<AgentToken["sig"]>, onboardingUrl: string, docs: { title: string; url: string }[], hashes: { title: string; sha256: string }[]) {
+export function mailSigned(a: Applicant, sig: NonNullable<AgentToken["sig"]>, onboardingUrl: string, docs: { title: string; url: string }[], hashes: { title: string; sha256: string }[], officePay = false) {
   return {
     to: [a.email],
     reply_to: REPLY_TO,
@@ -262,7 +262,11 @@ ${table([
       ["Record", a.id],
     ])}
 <p style="font-size:13px;color:#555">Documents signed (SHA-256 of each file as presented):</p>${list(hashes.map((h) => `${esc(h.title)}<br><span style="font-family:monospace;font-size:11px;color:#555">${h.sha256}</span>`))}
-<p><b>Next step:</b> pay the ${usd(OFFER.fees.onboarding)} onboarding fee from your onboarding page.</p><p>${btn(onboardingUrl, "Continue onboarding")}</p>
+<p><b>Next step:</b> ${
+      officePay
+        ? `${esc(BROKER.name)} will email you a secure payment link for the ${usd(OFFER.fees.onboarding)} onboarding fee, usually within one business day. Your onboarding page shows your progress.`
+        : `pay the ${usd(OFFER.fees.onboarding)} onboarding fee from your onboarding page.`
+    }</p><p>${btn(onboardingUrl, "Continue onboarding")}</p>
 <h3 style="margin:22px 0 8px">Your documents</h3>${list(docs.map((d) => `<a href="${esc(d.url)}">${esc(d.title)}</a>`))}${signoff}`),
   };
 }
@@ -398,6 +402,29 @@ ${table([
       ["Signed at", sig.at],
       ["IP", sig.ip ?? ""],
     ])}${list(hashes.map((h) => `${esc(h.title)}: <span style="font-family:monospace;font-size:11px">${h.sha256}</span>`))}`),
+  };
+}
+
+export function mailPaymentRequest(a: Applicant, confirmUrl: string, payUrl: string) {
+  const fee = usd(OFFER.fees.onboarding);
+  return {
+    to: [BROKER.email],
+    cc: officeInbox(),
+    office: true,
+    reply_to: a.email,
+    subject: `Send payment link: ${a.first} ${a.last} (${a.id}) signed, ${fee} onboarding fee due`,
+    html: wrap(`<h2 style="margin:0 0 6px">Signed agent needs a payment link</h2>${statusBar(a.id, "Signed - awaiting payment")}
+<p>${esc(a.first)} ${esc(a.last)} signed the agreement and handbook acknowledgment. Online card payment is not connected, so the agent was told you will send them a secure payment link for the ${fee} onboarding fee, usually within one business day.</p>
+${table([
+      ["Agent", `${a.first} ${a.last}`],
+      ["Email", a.email],
+      ["Phone", a.phone],
+      ["License", `${a.licenseType} ${a.license}`],
+      ["Amount", `${fee} (one time)`],
+    ])}
+<p><b>1.</b> Send ${esc(a.first)} a payment link for ${fee}${payUrl ? ` (the standing link the agent also sees on their onboarding page: <a href="${esc(payUrl)}">${esc(payUrl)}</a>)` : ""}. Replying to this email goes to the agent.</p>
+<p><b>2.</b> When the money arrives, record it. That emails ${esc(a.first)} the license transfer instructions and starts the next step:</p>
+<p>${btn(confirmUrl, "Record payment received")}</p>`),
   };
 }
 

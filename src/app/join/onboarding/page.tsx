@@ -5,8 +5,10 @@ import { FlowLoading, FlowShell, Notice, NotAvailable, StepCard } from "@/compon
 import { OFFER, usd } from "@/config/offer";
 import { TRANSITION } from "@/content/transition";
 import { packetLinks, signingOpen } from "@/lib/onboarding-docs";
-import { HANDBOOK_ACKS, paymentMode } from "@/lib/recruiting/steps";
+import { HANDBOOK_ACKS, paymentLinkUrl, paymentMode } from "@/lib/recruiting/steps";
 import { readAgent } from "@/lib/recruiting/token";
+import { BROKER } from "@/lib/recruiting/workflow";
+import { site } from "@/config/site";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({ title: "Onboarding | Prime 1 Realty", description: "Approved agent onboarding.", path: "/join/onboarding", noindex: true });
@@ -47,7 +49,7 @@ async function Onboarding({ searchParams }: Pick<PageProps<"/join/onboarding">, 
         {st === "signed" ? (
           <>
             {failed && <Notice tone="warn">Your last payment attempt did not go through and no charge was made. You can try again below. The office was notified and can help.</Notice>}
-            <div className={failed ? "mt-4" : ""}><PayStep t={token} mode={paymentMode()} amount={usd(OFFER.fees.onboarding)} /></div>
+            <div className={failed ? "mt-4" : ""}><PayStep t={token} mode={paymentMode()} amount={usd(OFFER.fees.onboarding)} payUrl={paymentLinkUrl()} broker={BROKER.name} phone={site.phone.display} /></div>
           </>
         ) : (
           <p className="text-[0.95rem] text-muted">Paid{tok.pay?.mode === "sandbox" ? " (sandbox test, no charge)" : ""}. Reference {tok.pay?.ref}.</p>
