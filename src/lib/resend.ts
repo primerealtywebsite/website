@@ -56,7 +56,7 @@ export const ALWAYS_CC = "admin@prime1realty.net";
 export const ADMIN_CC = "admin2@prime1realty.net";
 
 /** Returns true only when the email reached the intended recipients (or the office fallback, for office notices). */
-/** adminOnly: the office notice goes to admin@ alone (investor inquiries); admin2@ is not copied. */
+/** adminOnly: admin2@ is not copied on this office notice (investor inquiries go to admin@ with Jennifer copied). */
 export async function sendEmail(email: Email, opts: { officeNotice?: boolean; adminOnly?: boolean; tag?: string } = {}) {
   const tag = opts.tag ?? "[email]";
   // Every email the site sends reaches admin@: a visible copy on office notices, a hidden copy (bcc) on emails to

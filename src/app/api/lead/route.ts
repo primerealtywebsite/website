@@ -147,11 +147,11 @@ ${section("Contact", contactRows)}${section("Their answers", answerRows)}${secti
         {
           from: process.env.LEAD_EMAIL_FROM || "Prime 1 Website <leads@updates.prime1realty.net>",
           // Agent inquiries also go to Antony (recruiting / HR).
-          // Investor inquiries (/investor, 6 Dec 2026, the user's instruction): admin@ ONLY, nobody copied.
+          // Investor inquiries (/investor, 6 Dec 2026, the user's instruction): TO admin@ (Antony), cc Jennifer only.
           to: lead.leadType === "investor" ? [ALWAYS_CC] : lead.leadType === "management" ? [people.jennifer.email] : [process.env.LEAD_EMAIL_TO || site.email, ...(BROKER_TOO.has(lead.leadType) ? [site.recruiting.notify] : [])],
           // Management: admin@ copied. Support staff (LEAD_EMAIL_CC, comma-separated) copied on every inquiry except investors.
           ...(() => {
-            if (lead.leadType === "investor") return {};
+            if (lead.leadType === "investor") return { cc: [people.jennifer.email] };
             const cc = [...(lead.leadType === "management" ? [process.env.LEAD_EMAIL_TO || site.email] : []), ...(process.env.LEAD_EMAIL_CC ? process.env.LEAD_EMAIL_CC.split(",").map((x) => x.trim()).filter(Boolean) : [])];
             return cc.length ? { cc: [...new Set(cc)] } : {};
           })(),

@@ -721,7 +721,7 @@ export const SERVICES: Record<string, ServicePageData> = {
   /**
    * Investor services (6 Dec 2026, the user's request). Written as BROKERAGE + MANAGEMENT for investors who buy and own
    * property themselves. Prime 1 is not a fund: never add pooled investment, "safe money", projected returns or
-   * guaranteed income here without securities counsel and Antony's written approval. Inquiries go to admin@ only.
+   * guaranteed income here without securities counsel and Antony's written approval. Inquiries go to admin@ (Antony) with Jennifer copied.
    */
   investor: {
     path: "/investor",
