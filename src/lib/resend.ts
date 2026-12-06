@@ -56,7 +56,8 @@ export const ALWAYS_CC = "admin@prime1realty.net";
 export const ADMIN_CC = "admin2@prime1realty.net";
 
 /** Returns true only when the email reached the intended recipients (or the office fallback, for office notices). */
-export async function sendEmail(email: Email, opts: { officeNotice?: boolean; tag?: string } = {}) {
+/** adminOnly: the office notice goes to admin@ alone (investor inquiries); admin2@ is not copied. */
+export async function sendEmail(email: Email, opts: { officeNotice?: boolean; adminOnly?: boolean; tag?: string } = {}) {
   const tag = opts.tag ?? "[email]";
   // Every email the site sends reaches admin@: a visible copy on office notices, a hidden copy (bcc) on emails to
   // customers and agents so the office sees exactly what they received without exposing an internal address.
@@ -64,7 +65,7 @@ export async function sendEmail(email: Email, opts: { officeNotice?: boolean; ta
   if (!all.includes(ALWAYS_CC)) {
     email = opts.officeNotice ? { ...email, cc: [...(email.cc ?? []), ALWAYS_CC] } : { ...email, bcc: [...(email.bcc ?? []), ALWAYS_CC] };
   }
-  if (opts.officeNotice && !all.includes(ADMIN_CC)) email = { ...email, cc: [...(email.cc ?? []), ADMIN_CC] };
+  if (opts.officeNotice && !opts.adminOnly && !all.includes(ADMIN_CC)) email = { ...email, cc: [...(email.cc ?? []), ADMIN_CC] };
   if (process.env.EMAIL_OUTBOX && process.env.VERCEL_ENV !== "production") return toOutbox(email);
   if (!process.env.RESEND_API_KEY) return false;
   try {

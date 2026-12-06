@@ -718,4 +718,76 @@ export const SERVICES: Record<string, ServicePageData> = {
     related: [LINK.commercial, LINK.acq, LINK.cpm],
     cta: { title: "Find the right space for your business", body: "Tell us what you need. We'll handle the search and negotiation.", label: "Find my space" },
   },
+  /**
+   * Investor services (6 Dec 2026, the user's request). Written as BROKERAGE + MANAGEMENT for investors who buy and own
+   * property themselves. Prime 1 is not a fund: never add pooled investment, "safe money", projected returns or
+   * guaranteed income here without securities counsel and Antony's written approval. Inquiries go to admin@ only.
+   */
+  investor: {
+    path: "/investor",
+    category: "commercial",
+    leadType: "investor",
+    crumbs: [{ label: "Commercial real estate", href: "/commercial" }, { label: "Investors", href: "/investor" }],
+    meta: {
+      title: "Florida Multifamily & Commercial Investment Property | Prime 1",
+      description: "Buy income-producing apartment buildings and commercial property in Florida. Prime 1 handles the search, purchase, leasing and management after closing.",
+    },
+    schema: { name: "Real estate investor services in Florida", serviceType: "Investment property brokerage and property management" },
+    hero: {
+      eyebrow: "Prime 1 for investors",
+      h1: "Own income-producing Florida real estate while Prime 1 handles the work",
+      lede: "For investors who want apartment buildings and commercial property without running them day to day. Prime 1 Realty finds and negotiates the purchase, and after closing we arrange leasing and management with regular reporting to you.",
+      image: "/images/commercial/white-commercial-building.jpg",
+      imageAlt: "White multi-story commercial building",
+      bullets: ["Apartment buildings & commercial property", "Search, purchase, leasing & management", "You own the property, we handle the work"],
+      secondary: { label: "Browse commercial listings", href: "/commercial_properties" },
+      funnelTitle: "Investor inquiry",
+    },
+    answer: {
+      q: "How does Prime 1 help real estate investors in Florida?",
+      a: "Prime 1 Realty represents investors buying apartment buildings and commercial property such as retail centers, office, medical and industrial buildings throughout Florida. We search for properties that match your criteria, review the rent roll, leases and operating statements with you, negotiate the purchase and coordinate closing. After closing, Prime 1 Property Management can manage commercial property, collect rent and CAM charges from business tenants and send you regular owner reports. For apartment buildings, we review management with you property by property. You own the property in your own name or entity.",
+    },
+    includes: {
+      title: "From the first search to the owner report",
+      intro: "One team for buying, leasing and running the property, so the plan you bought on is the plan that gets carried out.",
+      items: [
+        "Property search for apartment buildings, retail, office, medical, industrial/flex and mixed-use property",
+        "Rent roll, lease and operating statement review before you make an offer",
+        "Offer negotiation, due diligence and closing coordination",
+        "Leasing to residents and business tenants",
+        "Management after closing: rent and CAM collection, vendors, maintenance and owner reporting",
+        "Sale of the property when you decide to sell",
+      ],
+      image: "/images/commercial/office-building-lobby-evening.jpg",
+      imageAlt: "Office building lobby in the evening",
+    },
+    audiences: {
+      title: "Who we work with",
+      items: [
+        { title: "Investors moving up to larger property", body: "Owners of rental homes or small multifamily ready for an apartment building or a commercial building." },
+        { title: "Hands-off and out-of-state owners", body: "Investors who live outside Florida, or outside the U.S., and want a local team to buy, lease and look after the property." },
+        { title: "Owners of buildings with business tenants", body: "Retail, office, medical and industrial buildings where leases, CAM charges and tenant relations need steady attention." },
+        { title: "Owners growing a portfolio", body: "Investors adding buildings who want acquisitions and management on one consistent plan." },
+      ],
+    },
+    steps: {
+      title: "How it works",
+      items: [
+        { title: "Tell us your criteria", body: "Property type, Florida markets, budget and how involved you want to be." },
+        { title: "Review properties and numbers", body: "We bring options and go through the rent roll, leases, expenses and condition with you." },
+        { title: "Buy with your advisers", body: "We negotiate and coordinate closing. Your attorney, lender, CPA and title company handle their parts." },
+        { title: "Hand over the day-to-day", body: "Leasing, rent collection, vendors and maintenance, with regular reports to you." },
+      ],
+    },
+    faqs: [
+      { q: "Does Prime 1 take or pool investors' money?", a: "No. Prime 1 Realty is a licensed real estate brokerage, not an investment fund. You buy and own the property in your own name or entity, and purchase funds go through a title company or closing attorney. Prime 1 does not offer securities or pool investor funds." },
+      { q: "Is the income from an apartment or commercial building guaranteed?", a: "No. Rents, vacancies, operating costs, insurance, interest rates and property values change, and real estate can lose value. We show you the numbers and the risks we see; you make each decision with your own financial, legal and tax advisers." },
+      { q: "What size of investment do you work with?", a: "Tell us your budget and goals. Each inquiry is reviewed individually." },
+      { q: "Can Prime 1 manage the property after I buy it?", a: "Prime 1 Property Management manages commercial property, including retail, office, medical, industrial and mixed-use buildings. For apartment buildings, tell us about the property and we will review management with you." },
+      { q: "Can I invest if I live outside Florida?", a: "Yes. The property needs to be in Florida; owners can live anywhere." },
+      { q: "What happens after I send an inquiry?", a: "Our office reviews your criteria and follows up, usually within one business day. Your information is kept confidential." },
+    ],
+    related: [LINK.acq, LINK.cpm, LINK.commercial],
+    cta: { title: "Tell us what you want to own", body: "Share your criteria and budget. Inquiries go to our office and are kept confidential.", label: "Start my investor inquiry" },
+  },
 };

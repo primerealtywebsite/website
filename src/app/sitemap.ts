@@ -21,6 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     u("/commercial_property_management", 0.75),
     u("/commercial", 0.85),
     u("/commercial_properties", 0.7),
+    u("/investor", 0.75),
     u("/sales_acquisitions", 0.75),
     u("/tenant_buyer_representation", 0.75),
     u("/owners-representation", 0.7),

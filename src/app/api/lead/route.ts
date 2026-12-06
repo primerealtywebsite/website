@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { people, site } from "@/config/site";
 import { requestContext, sendCapiEvent } from "@/lib/meta-capi";
-import { sendEmail } from "@/lib/resend";
+import { ALWAYS_CC, sendEmail } from "@/lib/resend";
 
 /**
  * Routing (2 Dec 2026): property/association management inquiries go TO Jennifer M. Rivera (LCAM, responsible
@@ -20,12 +20,13 @@ const ACK: Record<string, string> = {
   rent: "We will review your criteria and follow up with available rentals, usually within one business day.",
   management: "Our management team will review your association or property details and follow up, usually within one business day.",
   commercial: "Your request was sent to our commercial brokerage team. We will follow up, usually within one business day.",
+  investor: "Your investor inquiry was sent to our office. We will review your criteria and follow up, usually within one business day.",
   contact: "We received your message and will reply, usually within one business day.",
   careers: "Agent affiliation runs through prime1realty.net/join, where you can review the complete offer and apply.",
 };
 
 const LeadSchema = z.object({
-  leadType: z.enum(["sell", "valuation", "buy", "rent", "management", "commercial", "careers", "contact"]),
+  leadType: z.enum(["sell", "valuation", "buy", "rent", "management", "commercial", "investor", "careers", "contact"]),
   name: z.string().trim().min(2).max(120),
   phone: z.string().trim().min(7).max(30),
   email: z.union([z.string().trim().email().max(160), z.literal("")]).optional(),
@@ -45,6 +46,7 @@ const LABELS: Record<string, string> = {
   rent: "Rental search",
   management: "Property / association management proposal",
   commercial: "Commercial real estate",
+  investor: "Investor inquiry (multifamily & commercial)",
   careers: "Agent affiliation inquiry",
   contact: "General inquiry",
 };
@@ -145,9 +147,11 @@ ${section("Contact", contactRows)}${section("Their answers", answerRows)}${secti
         {
           from: process.env.LEAD_EMAIL_FROM || "Prime 1 Website <leads@updates.prime1realty.net>",
           // Agent inquiries also go to Antony (recruiting / HR).
-          to: lead.leadType === "management" ? [people.jennifer.email] : [process.env.LEAD_EMAIL_TO || site.email, ...(BROKER_TOO.has(lead.leadType) ? [site.recruiting.notify] : [])],
-          // Management: admin@ copied. Support staff (LEAD_EMAIL_CC, comma-separated) copied on every inquiry.
+          // Investor inquiries (/investor, 6 Dec 2026, the user's instruction): admin@ ONLY, nobody copied.
+          to: lead.leadType === "investor" ? [ALWAYS_CC] : lead.leadType === "management" ? [people.jennifer.email] : [process.env.LEAD_EMAIL_TO || site.email, ...(BROKER_TOO.has(lead.leadType) ? [site.recruiting.notify] : [])],
+          // Management: admin@ copied. Support staff (LEAD_EMAIL_CC, comma-separated) copied on every inquiry except investors.
           ...(() => {
+            if (lead.leadType === "investor") return {};
             const cc = [...(lead.leadType === "management" ? [process.env.LEAD_EMAIL_TO || site.email] : []), ...(process.env.LEAD_EMAIL_CC ? process.env.LEAD_EMAIL_CC.split(",").map((x) => x.trim()).filter(Boolean) : [])];
             return cc.length ? { cc: [...new Set(cc)] } : {};
           })(),
@@ -156,7 +160,7 @@ ${section("Contact", contactRows)}${section("Their answers", answerRows)}${secti
           html,
           text,
         },
-        { officeNotice: true, tag: "[lead]" },
+        { officeNotice: true, tag: "[lead]", adminOnly: lead.leadType === "investor" },
       ),
     );
     if (lead.email) {

@@ -50,6 +50,7 @@ export const NAV: NavGroup[] = [
       { label: "Sales & acquisitions", href: "/sales_acquisitions", desc: "Buy or sell investment property" },
       { label: "Leasing & tenant rep", href: "/tenant_buyer_representation", desc: "Find space for your business" },
       { label: "Owner's representation", href: "/owners-representation", desc: "Advisory for property owners" },
+      { label: "Investors", href: "/investor", desc: "Apartment & commercial investment property" },
     ],
   },
   {
@@ -86,6 +87,7 @@ export const PAGE_CTA: { prefix: string; label: string; href: string; leadType: 
   { prefix: "/commercial_property_management", label: "Get a proposal", href: "#start", leadType: "management" },
   { prefix: "/owners-representation", label: "Discuss my project", href: "#start", leadType: "commercial" },
   { prefix: "/commercial", label: "Talk to a broker", href: "#start", leadType: "commercial" },
+  { prefix: "/investor", label: "Start my inquiry", href: "#start", leadType: "investor" },
   { prefix: "/sales_acquisitions", label: "Talk to a broker", href: "#start", leadType: "commercial" },
   { prefix: "/tenant_buyer_representation", label: "Find my space", href: "#start", leadType: "commercial" },
   { prefix: "/join", label: "Apply", href: "#apply", leadType: "careers" },

@@ -136,6 +136,20 @@ export const FLOWS: Record<FlowKey, Flow> = {
       { id: "timeline", kind: "choice", question: "What's your timeline?", options: timeline },
     ],
   },
+  investor: {
+    id: "investor",
+    leadType: "investor",
+    contactTitle: "Who should our office contact?",
+    contactNote: "Confidential. Our office reviews your criteria and follows up, usually within one business day.",
+    submitLabel: "Send my investor inquiry",
+    steps: [
+      { id: "goal", kind: "choice", question: "What are you looking to do?", options: [{ label: "Buy an apartment building" }, { label: "Buy commercial property" }, { label: "Grow an existing portfolio" }, { label: "Have a building I own managed" }] },
+      { id: "assetType", kind: "choice", question: "What type of property?", options: [{ label: "Apartment building (5+ units)" }, { label: "Small multifamily (2–4 units)" }, { label: "Retail / shopping center" }, { label: "Office or medical office" }, { label: "Industrial / flex" }, { label: "Open to options" }] },
+      { id: "budget", kind: "choice", question: "What's your approximate purchase budget?", options: [{ label: "Under $1 million" }, { label: "$1–3 million" }, { label: "$3–10 million" }, { label: "Over $10 million" }, { label: "Not sure yet" }] },
+      { id: "location", kind: "text", question: "Which parts of Florida?", help: "Cities, counties or regions. Anywhere in Florida.", placeholder: "e.g. Tampa Bay, Orlando, South Florida" },
+      { id: "timeline", kind: "choice", question: "What's your timeline?", options: timeline },
+    ],
+  },
   careers: {
     id: "careers",
     leadType: "careers",

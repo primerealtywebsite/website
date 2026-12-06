@@ -25,6 +25,7 @@ export type LeadType =
   | "rent"
   | "management"
   | "commercial"
+  | "investor"
   | "careers"
   | "contact";
 
@@ -67,13 +68,13 @@ const SERVICE_PATHS: [RegExp, ServiceLine][] = [
   [/^\/(sell-your-home|home-valuation)/, "sell"],
   [/^\/(residential|financing)/, "buy"],
   [/^\/(rent|resident_services)/, "rent"],
-  [/^\/(commercial|commercial_properties|sales_acquisitions|tenant_buyer_representation|owners-representation)/, "commercial"],
+  [/^\/(commercial|commercial_properties|sales_acquisitions|tenant_buyer_representation|owners-representation|investor)/, "commercial"],
   [/^\/(careers|join)/, "careers"],
 ];
 export function serviceLineFor(path: string): ServiceLine {
   return SERVICE_PATHS.find(([re]) => re.test(path))?.[1] ?? "general";
 }
-const LEAD_TO_SERVICE: Record<string, ServiceLine> = { management: "management", sell: "sell", valuation: "sell", buy: "buy", rent: "rent", commercial: "commercial", careers: "careers" };
+const LEAD_TO_SERVICE: Record<string, ServiceLine> = { management: "management", sell: "sell", valuation: "sell", buy: "buy", rent: "rent", commercial: "commercial", investor: "commercial", careers: "careers" };
 
 /** service_line (what this action is about) + landing_service (what the ad/first page of the visit was about). */
 function serviceParams(params: TrackParams) {
