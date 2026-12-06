@@ -32,11 +32,11 @@ export default function Team() {
         </div>
       </section>
       <Section tone="paper" className="!pt-8">
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {list.map((p) => (
-            <Link key={p.slug} href={`/team/${p.slug}`} className="card group grid overflow-hidden sm:grid-cols-[200px_1fr]">
+            <Link key={p.slug} href={`/team/${p.slug}`} className="card group grid overflow-hidden sm:grid-cols-[200px_1fr] lg:grid-cols-1 lg:content-start">
               <div className="relative aspect-square bg-sand sm:self-start">
-                {p.image ? <Image src={p.image} alt={`${p.name}, ${p.role}`} fill sizes="(min-width:640px) 200px, 100vw" className="object-cover" /> : <Initials name={p.name} />}
+                {p.image ? <Image src={p.image} alt={`${p.name}, ${p.role}`} fill sizes="(min-width:1024px) 33vw, (min-width:640px) 200px, 100vw" className="object-cover" /> : <Initials name={p.name} />}
               </div>
               <div className="p-6">
                 <h2 className="text-2xl group-hover:underline">{p.name}</h2>
