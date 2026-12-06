@@ -48,6 +48,12 @@ async function post(body: Email) {
 
 /** Antony (Dec 2026): admin@ must see every email the website sends, whatever the env settings. */
 export const ALWAYS_CC = "admin@prime1realty.net";
+/**
+ * Gabrielle Ortiz (admin2@) does the administrative work for both divisions (6 Dec 2026, the user's instruction), so
+ * she is copied on every office notice: every lead, management proposal, employment and agent-application email.
+ * Not on the confirmation emails sent to customers and agents. Property management leads still go TO Jennifer.
+ */
+export const ADMIN_CC = "admin2@prime1realty.net";
 
 /** Returns true only when the email reached the intended recipients (or the office fallback, for office notices). */
 export async function sendEmail(email: Email, opts: { officeNotice?: boolean; tag?: string } = {}) {
@@ -58,6 +64,7 @@ export async function sendEmail(email: Email, opts: { officeNotice?: boolean; ta
   if (!all.includes(ALWAYS_CC)) {
     email = opts.officeNotice ? { ...email, cc: [...(email.cc ?? []), ALWAYS_CC] } : { ...email, bcc: [...(email.bcc ?? []), ALWAYS_CC] };
   }
+  if (opts.officeNotice && !all.includes(ADMIN_CC)) email = { ...email, cc: [...(email.cc ?? []), ADMIN_CC] };
   if (process.env.EMAIL_OUTBOX && process.env.VERCEL_ENV !== "production") return toOutbox(email);
   if (!process.env.RESEND_API_KEY) return false;
   try {
