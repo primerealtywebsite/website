@@ -137,11 +137,11 @@ export function personSchema(key: keyof typeof people) {
     name: p.name,
     jobTitle: p.role,
     email: p.email,
-    telephone: site.phone.e164,
+    telephone: "phone" in p ? p.phone.e164 : site.phone.e164,
     image: p.image ? abs(p.image) : undefined,
     url: abs(`/team/${p.slug}`),
     worksFor: { "@id": ORG_ID },
-    address: { "@type": "PostalAddress", addressLocality: "Tampa", addressRegion: "FL", addressCountry: "US" },
+    address: { "@type": "PostalAddress", addressLocality: "city" in p ? p.city : site.address.city, addressRegion: "FL", addressCountry: "US" },
     description: p.bio[0],
   };
 }
