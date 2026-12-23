@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { TAMPA_COMMERCIAL_CAM_PATH } from "@/content/lead-qualification";
 import { FunnelHero } from "@/components/sections/ServicePage";
 import { BrokerCard, CheckList, CtaBand, FaqList, Heading, Photo, Section, Steps } from "@/components/sections/Blocks";
 import { Reveal } from "@/components/sections/Reveal";
@@ -31,7 +32,7 @@ export default function Home() {
         image="/images/blog/modern-florida-luxury-home-pool.jpg"
         imageAlt="Modern Florida home with a pool and palm trees"
         bullets={HOME.bullets}
-        secondary={{ label: "Request a management proposal", href: "/property_management#start" }}
+        secondary={{ label: "Tampa Bay commercial association proposal", href: `${TAMPA_COMMERCIAL_CAM_PATH}#start` }}
         funnelTitle="How can we help?"
       />
 

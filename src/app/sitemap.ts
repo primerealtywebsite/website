@@ -3,6 +3,7 @@ import { site, people } from "@/config/site";
 import { AREAS } from "@/content/areas";
 import { COUNTIES } from "@/content/counties";
 import { POSTS } from "@/content/blog";
+import { TAMPA_COMMERCIAL_CAM_PATH } from "@/content/lead-qualification";
 
 const UPDATED = "2026-12-03";
 
@@ -18,6 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     u("/home-search", 0.85),
     u("/rent", 0.8),
     u("/property_management", 0.9),
+    u(TAMPA_COMMERCIAL_CAM_PATH, 0.9, "2026-12-23"),
     u("/commercial_property_management", 0.75),
     u("/commercial", 0.85),
     u("/commercial_properties", 0.7),
