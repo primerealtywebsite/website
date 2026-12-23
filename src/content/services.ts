@@ -1,3 +1,4 @@
+import { LISTING_COVERAGE, LISTING_REQUIREMENT, MANAGEMENT_REQUIREMENT, SELLER_MINIMUM, TAMPA_COMMERCIAL_CAM_PATH } from "@/content/lead-qualification";
 import { idx, site } from "@/config/site";
 import type { LeadType, StandardEvent } from "@/lib/meta";
 import type { FlowKey } from "@/components/funnel/flows";
@@ -38,10 +39,11 @@ const LINK = {
   buy: { label: "Buy a home in Florida", href: "/residential", desc: "Buyer representation" },
   rent: { label: "Find a rental", href: "/rent", desc: "Homes and condos for rent" },
   pm: { label: "HOA & property management", href: "/property_management", desc: "Licensed CAM firm" },
+  tampaCommercialCAM: { label: "Tampa Bay commercial association management", href: TAMPA_COMMERCIAL_CAM_PATH, desc: "Commercial condominium and property owners’ associations" },
   cpm: { label: "Commercial property management", href: "/commercial_property_management", desc: "Operations and reporting" },
   owner: { label: "Owner's representation", href: "/owners-representation", desc: "Protect your project" },
-  commercial: { label: "Commercial real estate", href: "/commercial", desc: "Buy, sell, lease and manage" },
-  acq: { label: "Sales & acquisitions", href: "/sales_acquisitions", desc: "Investment property" },
+  commercial: { label: "Commercial real estate", href: "/commercial", desc: "Commercial sales and property management" },
+  acq: { label: "Sell commercial property", href: "/sales_acquisitions", desc: "Commercial seller representation" },
   lease: { label: "Leasing & tenant representation", href: "/tenant_buyer_representation", desc: "Find space for your business" },
   fin: { label: "Mortgage calculator", href: "/financing", desc: "Estimate a monthly payment" },
   resident: { label: "Resident services", href: "/resident_services", desc: "Rent, maintenance, move-out" },
@@ -55,18 +57,17 @@ export const SERVICES: Record<string, ServicePageData> = {
     leadType: "sell",
     crumbs: [{ label: "Sell your home", href: "/sell-your-home" }],
     meta: {
-      title: "Sell Your Florida Home | Free Property Analysis | Prime 1",
-      description: "Selling a home anywhere in Florida? Get a free broker property analysis with comparable sales, a pricing range and a marketing plan. No obligation to list.",
+      title: "Sell a South Florida Luxury Home | Prime 1 Realty",
+      description: "Seller representation for South Florida homes valued at $1,000,000 or more. Request a pricing and listing consultation.",
     },
     schema: { name: "Home seller representation in Florida", serviceType: "Real estate listing and seller representation" },
     hero: {
       eyebrow: "Sell with Prime 1",
-      h1: "Seller representation for Florida homes",
-      lede: "Know your number before you list. Answer four quick questions and a licensed broker prepares a property analysis with recent comparable sales, current competition and a pricing range.",
-      image: "/images/sell/tampa-bay-brick-home-for-sale.jpg",
-      imageAlt: "Two-story Florida home with palm trees and a front lawn",
-      bullets: ["No obligation to list", "Prepared by a licensed broker", "Homes anywhere in Florida"],
-      secondary: { label: "Estimate my home value first", href: "/home-valuation" },
+      h1: "Seller representation for South Florida luxury homes",
+      lede: `${LISTING_REQUIREMENT} Request a pricing and listing consultation for your South Florida home.`,
+      image: "/images/buy/florida-pool-home-at-dusk.jpg",
+      imageAlt: "Modern Florida home with a pool at dusk",
+      bullets: ["No obligation to list", "Prepared by a licensed broker", `Homes valued at ${SELLER_MINIMUM} or more`],
       funnelTitle: "Free property analysis",
     },
     answer: {
@@ -101,16 +102,17 @@ export const SERVICES: Record<string, ServicePageData> = {
     steps: {
       title: "How selling with Prime 1 works",
       items: [
-        { title: "Tell us about the home", body: "Answer four questions or call. We learn your goals, timing and any repairs you already know about." },
+        { title: "Tell us about the home", body: "Share your address, estimated sale price and timing so we can assess the listing." },
         { title: "Review your analysis", body: "We walk you through comparable sales, competition and a pricing range, in person or by phone." },
         { title: "Launch and negotiate", body: "Your home goes live with a marketing plan. We review every offer with you on price and terms." },
         { title: "Transaction oversight", body: "We coordinate inspection, appraisal, title and closing deadlines." },
       ],
     },
     faqs: [
+      { q: "What is the minimum property value for a listing?", a: LISTING_REQUIREMENT },
       { q: "Is a property analysis the same as an appraisal?", a: "No. A broker property analysis is a professional opinion of market position based on comparable sales and current competition. An appraisal is a formal valuation, usually ordered by a lender." },
       { q: "Do I need to be ready to sell before contacting you?", a: "No. Many owners start a few months early so they can plan repairs, timing and their next move. There is no obligation to list." },
-      { q: "What areas do you serve?", a: "Prime 1 Realty serves clients throughout Florida. Tell us where your property is; requests are welcome for any Florida location." },
+      { q: "What areas do you serve?", a: `${LISTING_COVERAGE} Real estate advisor Delilah Goodman is based in Fort Lauderdale.` },
       { q: "What details help you price my home?", a: "The address, bedrooms and bathrooms, major updates and their years (roof, HVAC, kitchen), any known issues, and whether the home is occupied or rented." },
       { q: "What happens after I submit the form?", a: "A licensed professional reviews your details, prepares your analysis and contacts you, usually within one business day." },
     ],
@@ -307,7 +309,7 @@ export const SERVICES: Record<string, ServicePageData> = {
     hero: {
       eyebrow: "Prime 1 Property Management",
       h1: "Community association management throughout Florida",
-      lede: "Prime 1 Property Management is a licensed Florida community association management firm serving homeowners associations, condominium associations, commercial property owners' associations and commercial property owners throughout Florida.",
+      lede: "Prime 1 Property Management is a licensed Florida community association management firm serving homeowners associations, condominium associations, commercial property owners' associations and commercial property owners throughout Florida. New management agreements start at $10,000 per month in base fees.",
       image: "/images/blog/florida-condo-association-marina.jpg",
       imageAlt: "Condominium towers with palm trees in Tampa",
       bullets: ["Licensed Florida CAM firm", "Financial reporting, budgeting and inspections", "24/7 live telephone answering for community association emergencies"],
@@ -352,6 +354,7 @@ export const SERVICES: Record<string, ServicePageData> = {
       ],
     },
     faqs: [
+      { q: "What is the minimum monthly management fee?", a: MANAGEMENT_REQUIREMENT },
       { q: "Is Prime 1 Property Management licensed?", a: "Yes. Prime 1 Property Management is a licensed Florida community association management firm, and Antony Oseitutu serves as its designated community association manager. Licenses can be verified at myfloridalicense.com." },
       { q: "Is our association required to hire a manager?", a: "No. Florida law does not require an association board to hire a manager. Under Chapter 468, Part VIII, Florida Statutes, the licensing requirement applies to individuals and firms that provide community association management for compensation when the association has more than 10 units or an annual budget over $100,000. An association that hires a manager in those circumstances should hire a licensed one." },
       { q: "Which associations and properties do you accept?", a: "We review each association and property against our account acceptance criteria before preparing a proposal. Share the details in the proposal form and our management team will follow up." },
@@ -362,8 +365,62 @@ export const SERVICES: Record<string, ServicePageData> = {
       { q: "Do you perform milestone inspections or reserve studies?", a: "No. Milestone inspections and structural integrity reserve studies must be performed by independently qualified professionals, such as licensed engineers or architects, engaged by the association. We help the board schedule them, track deadlines and follow up on the findings the board approves." },
       { q: "What is your emergency service?", a: "24/7 live telephone answering for community association emergencies at (813) 295-8215. Routine requests are handled during office hours, Monday to Friday, 9 AM to 5 PM ET." },
     ],
-    related: [LINK.cpm, LINK.owner, LINK.resident],
+    related: [LINK.tampaCommercialCAM, LINK.cpm, LINK.owner, LINK.resident],
     cta: { title: "Request a management proposal", body: "Our management team reviews every request and follows up, usually within one business day.", label: "Request a proposal" },
+  },
+
+  tampaCommercialCAM: {
+    path: TAMPA_COMMERCIAL_CAM_PATH,
+    category: "commercial_association_management",
+    leadType: "management",
+    crumbs: [{ label: "Property management", href: "/property_management" }, { label: "Tampa Bay commercial associations", href: TAMPA_COMMERCIAL_CAM_PATH }],
+    meta: {
+      title: "Tampa Bay Commercial Association Management | Prime 1",
+      description: "Management proposals for Tampa Bay commercial condominium and property owners’ associations, medical office campuses, office parks and shared commercial developments. Base fees start at $10,000 per month.",
+    },
+    schema: { name: "Tampa Bay commercial association management", serviceType: "Medical office condominium and commercial property owners’ association management" },
+    hero: {
+      eyebrow: "Prime 1 Property Management",
+      h1: "Commercial association management in Tampa Bay",
+      lede: "Prime 1 works with boards of commercial condominiums and property owners’ associations that oversee medical office condominiums, healthcare campuses with shared facilities, office parks and commercial developments. Base management fees start at $10,000 per month.",
+      image: "/images/commercial/white-commercial-building.jpg",
+      imageAlt: "Landscaped courtyard between commercial office buildings",
+      bullets: ["Budget and financial reporting", "Common-area inspections and vendor oversight", "Management transitions and RFP responses"],
+      funnelTitle: "Commercial association management proposal",
+    },
+    answer: {
+      q: "Who manages commercial property owners’ associations in Tampa Bay?",
+      a: "Prime 1 Property Management is a Tampa-based Florida CAM firm that prepares management proposals for commercial association boards. Its work can include shared expense budgets, board reporting, assessments, vendor oversight and common-area operations. Jennifer Rivera, LCAM, reviews proposals with the office.",
+    },
+    includes: {
+      title: "What a commercial association proposal covers",
+      intro: "We build the scope around the assets, the board’s responsibilities and the work the association needs handled.",
+      items: [
+        "Board and owner reporting, budgets and assessment administration",
+        "Common-area maintenance, inspections and vendor oversight",
+        "Current contract dates, records transfer and open-item review",
+        "Reporting schedules, staffing arrangements and transition costs",
+      ],
+      image: "/images/commercial/glass-office-interior.jpg",
+      imageAlt: "Interior of a commercial office building",
+    },
+    steps: {
+      title: "How to request a proposal",
+      items: [
+        { title: "Send the property details", body: "Share the location, association type, scope and current budget. Attach your RFP if you have one." },
+        { title: "Set the timeline", body: "Tell us when your board needs a response and when the current agreement renews." },
+        { title: "Review the scope", body: "We confirm site coverage, reporting needs and staffing before providing written fees and transition terms." },
+      ],
+    },
+    faqs: [
+      { q: "Which commercial associations are a fit?", a: "Commercial property owners’ associations and commercial condominiums with shared operating and reporting needs in Tampa Bay, including medical office condominiums, healthcare campuses with shared facilities, office parks and mixed commercial developments." },
+      { q: "Who reviews a medical office association proposal?", a: "Jennifer Rivera, LCAM, reviews the board’s scope and financial requirements. Her background includes onsite and portfolio association management and accounting for industrial and commercial properties." },
+      { q: "Can Prime 1 respond to a management RFP before our current contract expires?", a: "Boards can attach an RFP and provide the proposal deadline, current contract renewal date and planned transition date. We use those dates to confirm whether we can fit the board’s timetable." },
+      { q: "What fees should the board budget for?", a: MANAGEMENT_REQUIREMENT },
+      { q: "What should we send for a useful proposal?", a: "Send the property address, unit or building count, operating budget, current scope, staffing needs and decision deadline. A current RFP or scope of work helps us prepare an accurate response." },
+    ],
+    related: [LINK.pm, LINK.cpm],
+    cta: { title: "Request a commercial association proposal", body: "Include the board’s deadline, the scope and the planned transition date.", label: "Request a proposal" },
   },
 
   commercialPM: {
@@ -383,7 +440,7 @@ export const SERVICES: Record<string, ServicePageData> = {
     hero: {
       eyebrow: "Commercial property management",
       h1: "Commercial property management that keeps owners in control",
-      lede: "Keep ownership priorities connected to daily operations. We handle tenants, collections, vendors and maintenance, with agreed spending approvals and regular financial reporting.",
+      lede: "Keep ownership priorities connected to daily operations. We handle tenants, collections, vendors and maintenance, with agreed spending approvals and regular financial reporting. New engagements start at $10,000 per month in base fees.",
       image: "/images/commercial/white-commercial-building.jpg",
       imageAlt: "Landscaped courtyard between modern office buildings",
       bullets: ["Agreed spending approvals", "Regular financial reporting", "Coordinated with leasing"],
@@ -418,6 +475,7 @@ export const SERVICES: Record<string, ServicePageData> = {
       ],
     },
     faqs: [
+      { q: "What is the minimum monthly management fee?", a: MANAGEMENT_REQUIREMENT },
       { q: "What property types do you manage?", a: "Office, retail, flex and mixed-use properties, plus commercial property owners associations and office parks." },
       { q: "Do I approve expenses?", a: "Yes. Spending approval thresholds are set in the management agreement." },
       { q: "Is commercial property management the same as community association management?", a: "No. Commercial property management serves the owner of an income-producing property and its tenants. Community association management serves an association and its board. In commercial leases, \"CAM\" usually means Common Area Maintenance charges, which are unrelated to a community association manager license." },
@@ -501,29 +559,28 @@ export const SERVICES: Record<string, ServicePageData> = {
     crumbs: [{ label: "Commercial real estate", href: "/commercial" }],
     meta: {
       title: "Florida Commercial Real Estate Brokerage | Prime 1 Realty",
-      description: "Commercial real estate throughout Florida: acquisitions, dispositions, leasing, tenant representation, owner's representation and property management.",
+      description: "Commercial seller representation for South Florida properties valued at $1,000,000 or more, plus commercial property management.",
     },
     schema: { name: "Commercial real estate brokerage in Florida", serviceType: "Commercial real estate brokerage" },
     hero: {
       eyebrow: "Prime 1 Commercial",
-      h1: "Commercial real estate throughout Florida, focused on your objectives",
-      lede: "Investment and advisory representation for investors, developers, property owners and business owners: acquisitions, dispositions, investment sales, leasing, tenant representation and owner's representation.",
-      image: "/images/areas/tampa-downtown-skyline.jpg",
-      imageAlt: "Downtown Tampa skyline with office towers",
-      bullets: ["Acquisitions, dispositions & investment sales", "Commercial leasing & tenant representation", "Owner's representation & property management"],
+      h1: "Commercial real estate for South Florida property owners",
+      lede: `${LISTING_REQUIREMENT} We help South Florida owners price and market investment property, evaluate offers and negotiate the sale.`,
+      image: "/images/commercial/white-commercial-building.jpg",
+      imageAlt: "Commercial office buildings",
+      bullets: ["Commercial seller representation", "Pricing and marketing", "Property management"],
       secondary: { label: "Browse commercial listings", href: "/commercial_properties" },
       funnelTitle: "Commercial consultation",
     },
     answer: {
       q: "What commercial real estate services does Prime 1 offer?",
-      a: "Prime 1 Realty represents buyers and sellers of investment property, landlords and tenants in commercial leasing, and owners on defined advisory assignments. Prime 1 Property Management provides commercial property and commercial association management, so acquisition, leasing and operating plans stay connected.",
+      a: "Prime 1 Realty represents owners selling South Florida commercial properties. Prime 1 Property Management provides commercial property and commercial association management.",
     },
     includes: {
       title: "Representation for every stage of ownership",
       intro: "Pick the service you need now. We stay with you for the next stage.",
       items: [
-        "Sales & acquisitions: investment sales, buyer representation, underwriting support and negotiation",
-        "Leasing & tenant representation: landlord leasing, space requirements and lease negotiation",
+        "Commercial sales: pricing, marketing, offer review and negotiation",
         "Owner's representation: advisory management of due diligence and capital projects",
         "Commercial property management: tenant relations, lease administration and reporting",
       ],
@@ -533,18 +590,18 @@ export const SERVICES: Record<string, ServicePageData> = {
     steps: {
       title: "How we work with commercial clients",
       items: [
-        { title: "Clarify objectives", body: "Investment goals, space needs or disposition timing." },
+        { title: "Clarify objectives", body: "Sale timing, asset details and the owner’s goals." },
         { title: "Build the strategy", body: "Market data, comparable deals and a clear plan." },
         { title: "Execute and close", body: "Negotiation, due diligence and closing coordination." },
       ],
     },
     faqs: [
-      { q: "What areas do you cover for commercial real estate?", a: "Throughout Florida." },
-      { q: "Where do your commercial listings come from?", a: "Our commercial listings are published through our Buildout platform and show properties that Prime 1 Realty represents. They are not a complete inventory of Florida commercial property, so we also search beyond our own listings for clients." },
+      { q: "What areas do you cover for commercial listings?", a: LISTING_COVERAGE },
+      { q: "Where do your commercial listings come from?", a: "Our commercial listings are published through our Buildout platform and show properties that Prime 1 Realty represents. Property inquiries can be directed to the listing contact." },
       { q: "Which property types do you work with?", a: "Office, retail, industrial and flex, multifamily, mixed-use, hospitality and land." },
-      { q: "Can you manage the property after we buy it?", a: "Yes. Prime 1 Property Management offers commercial property management, so operations can start the day you close." },
+      { q: "What is the minimum commercial listing value?", a: LISTING_REQUIREMENT },
     ],
-    related: [LINK.acq, LINK.lease, LINK.owner],
+    related: [LINK.acq, LINK.cpm, LINK.owner],
     cta: { title: "Discuss a commercial assignment", body: "A confidential conversation about your objectives.", label: "Start the conversation" },
   },
 
@@ -607,28 +664,27 @@ export const SERVICES: Record<string, ServicePageData> = {
       { label: "Sales & acquisitions", href: "/sales_acquisitions" },
     ],
     meta: {
-      title: "Florida Investment Property Sales & Acquisitions | Prime 1",
-      description: "Buy or sell investment property in Florida with a disciplined process: criteria, comps, rent roll review, pricing, negotiation and due diligence.",
+      title: "Sell South Florida Commercial Property | Prime 1 Realty",
+      description: "Seller representation for South Florida commercial and investment properties valued at $1,000,000 or more.",
     },
-    schema: { name: "Investment property sales and acquisitions", serviceType: "Commercial real estate sales and acquisitions" },
+    schema: { name: "Commercial property seller representation", serviceType: "Commercial real estate seller representation" },
     hero: {
-      eyebrow: "Sales & acquisitions",
-      h1: "A disciplined approach to buying and selling investment property",
-      lede: "Brokerage for the purchase and sale of investment property: investment sales for owners disposing of assets, and buyer representation for investors acquiring them.",
+      eyebrow: "Commercial seller representation",
+      h1: "Sell your South Florida commercial property",
+      lede: `${LISTING_REQUIREMENT} We handle pricing, marketing, offer review and closing for South Florida commercial property owners.`,
       image: "/images/rent/apartment-building-balconies.jpg",
       imageAlt: "Apartment building with balconies at sunset",
       bullets: ["Rent roll & operating statement review", "Pricing with comparable sales", "Due diligence & closing coordination"],
-      funnelTitle: "Acquisition or sale",
+      funnelTitle: "Commercial seller consultation",
     },
     answer: {
       q: "How do you price a commercial or investment property?",
-      a: "Pricing starts with income: the rent roll, operating expenses and the resulting net operating income. That is compared with recent sales of similar properties and current market cap rates, then adjusted for condition, lease terms and upside. Buyers use the same analysis to decide what to offer.",
+      a: "Pricing starts with income: the rent roll, operating expenses and the resulting net operating income. That is compared with recent sales of similar properties and current market cap rates, then adjusted for condition, lease terms and upside.",
     },
     includes: {
       title: "Services include",
-      intro: "For buyers and sellers of commercial and investment real estate.",
+      intro: "For owners selling commercial and investment real estate.",
       items: [
-        "Acquisition criteria and property searches",
         "Comparable sales and market analysis",
         "Rent roll and operating statement review",
         "Pricing strategy",
@@ -640,26 +696,28 @@ export const SERVICES: Record<string, ServicePageData> = {
       imageAlt: "Curved glass office building",
     },
     audiences: {
-      title: "Buyers and sellers",
+      title: "Who we represent",
       items: [
-        { title: "For buyers", body: "Clear criteria, disciplined underwriting and negotiation that protects your returns." },
+        { title: "Commercial owners", body: "Prepare the rent roll, financials and property records for a more informed pricing and marketing process." },
         { title: "For sellers", body: "Positioning, documentation and marketing that bring qualified buyers and strong terms." },
       ],
     },
     steps: {
       title: "Our process",
       items: [
-        { title: "Define the objective", body: "Return targets, hold period or exit timing." },
+        { title: "Define the objective", body: "Sale timing, pricing goals and transaction priorities." },
         { title: "Analyze", body: "Income, expenses, comparable sales and risk." },
         { title: "Transact", body: "Negotiate, complete due diligence and close." },
       ],
     },
     faqs: [
-      { q: "Do you work with 1031 exchange buyers?", a: "Yes. We can help identify replacement properties within your timeline. Your qualified intermediary and tax advisor handle the exchange itself." },
+      { q: "What is the minimum commercial listing value?", a: LISTING_REQUIREMENT },
+      { q: "Where does Prime 1 represent commercial sellers?", a: LISTING_COVERAGE },
+      { q: "Can Prime 1 list a medical office or an industrial property in South Florida?", a: "Owners of medical office, office, retail, industrial, mixed-use and other commercial assets expected to sell for $1,000,000 or more can request a seller consultation. We review the address, property records, timing and market before proposing a listing strategy." },
       { q: "What documents should a seller prepare?", a: "A current rent roll, 12–24 months of operating statements, leases, service contracts and any recent inspection or capital improvement records." },
     ],
-    related: [LINK.commercial, LINK.cpm, LINK.lease],
-    cta: { title: "Discuss an acquisition or sale", body: "Confidential, data-driven and focused on your objectives.", label: "Talk to a commercial broker" },
+    related: [LINK.commercial, LINK.cpm],
+    cta: { title: "Discuss selling your property", body: "Confidential, data-driven and focused on your objectives.", label: "Talk to a commercial broker" },
   },
 
   tenantRep: {
