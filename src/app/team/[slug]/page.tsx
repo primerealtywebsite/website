@@ -8,6 +8,7 @@ import { IconMail, IconPhone } from "@/components/icons";
 import { people, site, type PersonKey } from "@/config/site";
 import { personSchema } from "@/lib/schema";
 import { pageMeta } from "@/lib/seo";
+import { RealtorMark } from "../RealtorMark";
 
 const bySlug = (slug: string) => (Object.keys(people) as PersonKey[]).find((k) => people[k].slug === slug);
 
@@ -37,6 +38,7 @@ export default async function Person({ params }: PageProps<"/team/[slug]">) {
   const key = bySlug(slug);
   if (!key) notFound();
   const p = people[key];
+  const phone = "phone" in p ? p.phone : site.phone;
   return (
     <>
       <JsonLd data={personSchema(key)} />
@@ -52,7 +54,10 @@ export default async function Person({ params }: PageProps<"/team/[slug]">) {
               )}
             </div>
             <div>
-              <h1 className="text-[2.4rem] leading-tight md:text-5xl">{p.name}</h1>
+              <h1 className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[2.4rem] leading-tight md:text-5xl">
+                <span>{p.name}</span>
+                {"realtorMember" in p && p.realtorMember && <RealtorMark />}
+              </h1>
               <ul className="mt-3 space-y-1 font-semibold text-red">
                 {p.titles.map((t) => <li key={t}>{t}</li>)}
               </ul>
@@ -60,8 +65,8 @@ export default async function Person({ params }: PageProps<"/team/[slug]">) {
                 {p.bio.map((b) => <p key={b}>{b}</p>)}
               </div>
               <div className="mt-6 flex flex-wrap gap-3">
-                <TrackedLink href={site.phone.href} event="Contact" params={{ method: "phone", cta_location: `profile_${p.slug}` }} className="btn btn-red">
-                  <IconPhone size={18} /> {site.phone.display}
+                <TrackedLink href={`tel:${phone.e164}`} event="Contact" params={{ method: "phone", cta_location: `profile_${p.slug}` }} className="btn btn-red">
+                  <IconPhone size={18} /> {phone.display}
                 </TrackedLink>
                 <TrackedLink href={`mailto:${p.email}`} event="Contact" params={{ method: "email", cta_location: `profile_${p.slug}` }} className="btn btn-ghost">
                   <IconMail size={18} /> Email {p.name.split(" ")[0]}
