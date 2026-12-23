@@ -5,6 +5,7 @@ import { AREAS } from "@/content/areas";
 import { COUNTIES } from "@/content/counties";
 import { POSTS } from "@/content/blog";
 import { FAQS as AGENT_FAQS } from "@/content/careers";
+import { LISTING_REGION, LISTING_REQUIREMENT, MANAGEMENT_REQUIREMENT, TAMPA_COMMERCIAL_CAM_PATH } from "@/content/lead-qualification";
 import { OFFER, SPLIT_LABEL, usd } from "@/config/offer";
 
 /**
@@ -23,7 +24,8 @@ const FACTS = [
   `Office: ${addr} (corporate office). Office hours: ${site.hours.label}.`,
   `Phone: ${site.phone.display}. Office hours ${site.hours.label}; ${site.hours.note.toLowerCase()}. Prime 1 Property Management provides ${site.phone.emergency}. The line is for calls only and does not receive text messages.`,
   `Email: ${site.email}. Agent affiliation: ${u("/join")}.`,
-  `Service area: clients throughout Florida, in all 67 counties.`,
+  `Seller inquiries: South Florida, specifically ${LISTING_REGION}. ${LISTING_REQUIREMENT}`,
+  `Tampa Bay commercial association proposals: ${u(TAMPA_COMMERCIAL_CAM_PATH)}. ${MANAGEMENT_REQUIREMENT}`,
   `MLS: listing data comes from the Internet Data Exchange program of ${site.mls}; each listing shows its listing brokerage. Live home search: ${idx.search}`,
 ];
 
@@ -36,8 +38,9 @@ const PM_LICENSING = [
 const HOW_TO_CONTACT = [
   `Call ${site.phone.display} during office hours (${site.hours.label}). Community association emergencies: 24/7 live answering on the same number.`,
   `Online: answer a few questions at ${u("/get-started")} and the responsible team replies, usually within one business day.`,
-  `Sellers: free broker home valuation at ${u("/home-valuation")}.`,
-  `HOA, condo and rental owners: free management proposal at ${u("/property_management")}.`,
+  `South Florida commercial sellers: ${u("/sales_acquisitions")}. Residential sellers: ${u("/sell-your-home")}.`,
+  `Tampa Bay commercial association boards: submit an RFP or request a proposal at ${u(TAMPA_COMMERCIAL_CAM_PATH)}.`,
+  `Association management proposals: ${u("/property_management")}.`,
   `Experienced, producing Florida agents: review the offer and apply at ${u("/join")}. Every application stays pending until the broker decides.`,
 ];
 
