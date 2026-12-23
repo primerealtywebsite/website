@@ -11,6 +11,7 @@ export const NAV: NavGroup[] = [
     items: [
       { label: "Buy a home", href: "/residential", desc: "Buyer representation throughout Florida" },
       { label: "Search homes for sale", href: idx.search, desc: "Live MLS listings", custom: "HomeSearchClick", params: { search_type: "buy" } },
+      { label: "South Florida MLS search", href: "/south-florida-listings", desc: "Homes, rentals and commercial listings" },
       { label: "Mortgage calculator", href: "/financing", desc: "Estimate your monthly payment" },
     ],
   },
@@ -47,6 +48,7 @@ export const NAV: NavGroup[] = [
     items: [
       { label: "Commercial real estate", href: "/commercial", desc: "All commercial services" },
       { label: "Commercial properties", href: "/commercial_properties", desc: "Sale, lease & investment" },
+      { label: "South Florida MLS search", href: "/south-florida-listings", desc: "Commercial and land listings" },
       { label: "Sales & acquisitions", href: "/sales_acquisitions", desc: "Buy or sell investment property" },
       { label: "Leasing & tenant rep", href: "/tenant_buyer_representation", desc: "Find space for your business" },
       { label: "Owner's representation", href: "/owners-representation", desc: "Advisory for property owners" },
