@@ -64,7 +64,7 @@ const GOOGLE_MAP: Record<Exclude<StandardEvent, "PageView">, { name: string; lab
  */
 export type ServiceLine = "management" | "sell" | "buy" | "rent" | "commercial" | "careers" | "general";
 const SERVICE_PATHS: [RegExp, ServiceLine][] = [
-  [/^\/(property_management|commercial_property_management)|^\/blog\/florida-designated-cam/, "management"],
+  [/^\/(property_management|commercial_property_management|tampa-bay-commercial-association-management)|^\/blog\/florida-designated-cam/, "management"],
   [/^\/(sell-your-home|home-valuation)/, "sell"],
   [/^\/(residential|financing)/, "buy"],
   [/^\/(rent|resident_services)/, "rent"],

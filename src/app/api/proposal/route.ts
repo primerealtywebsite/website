@@ -4,6 +4,7 @@ import { people, site } from "@/config/site";
 import { requestContext, sendCapiEvent } from "@/lib/meta-capi";
 import { esc, officeInbox, send, toText } from "@/lib/recruiting/workflow";
 import { sendEmail } from "@/lib/resend";
+import { MANAGEMENT_FEE_FIELD, MANAGEMENT_FEES, MANAGEMENT_REQUIREMENT } from "@/content/lead-qualification";
 
 /**
  * Request an Association Management Proposal (multipart form, optional RFP attachment up to 3 MB).
@@ -11,7 +12,7 @@ import { sendEmail } from "@/lib/resend";
  * Antony (Designated CAM) and Jennifer M. Rivera (LCAM). The office inbox is copied so Gabrielle Ortiz can
  * provide administrative support (logging, acknowledgment, outstanding information). Every activity that
  * requires a Florida CAM license stays with Antony and Jennifer.
- * No minimums are enforced (Antony, 2 Dec 2026). Units and budget go to the management team for preliminary assessment; final approval stays with the Designated CAM.
+ * The annual operating budget is collected separately from the minimum base management fee.
  */
 const Fields = z.object({
   associationName: z.string().trim().min(2).max(160),
@@ -26,6 +27,9 @@ const Fields = z.object({
   email: z.string().trim().email().max(160),
   phone: z.string().trim().min(10).max(30),
 
+  proposalDeadline: z.string().trim().max(40).optional().default(""),
+  renewalDate: z.string().trim().max(40).optional().default(""),
+  monthlyManagementFee: z.string().optional(),
   transitionDate: z.string().trim().max(40).optional().default(""),
   currentManagement: z.string().trim().max(120).optional().default(""),
   onSite: z.string().trim().max(60).optional().default(""),
@@ -53,6 +57,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: `Please check: ${f.replace(/([A-Z])/g, " $1").toLowerCase()}.`, field: f }, { status: 400 });
   }
   const d = parsed.data;
+  if (d.monthlyManagementFee !== MANAGEMENT_FEES[1]) {
+    return NextResponse.json({ ok: false, error: MANAGEMENT_REQUIREMENT }, { status: 422 });
+  }
   if (d.company_website) return NextResponse.json({ ok: true });
 
   const file = form.get("rfp");
@@ -74,6 +81,9 @@ export async function POST(req: Request) {
     ["Property / association type", d.propertyType],
     ["Homes / units / tenant spaces", d.units],
     ["Annual operating budget", d.budget],
+    [MANAGEMENT_FEE_FIELD, d.monthlyManagementFee],
+    ["Proposal response deadline", d.proposalDeadline],
+    ["Current contract renewal date", d.renewalDate],
     ["Contact", d.contactName],
     ["Role", d.boardRole],
     ["Email", d.email],

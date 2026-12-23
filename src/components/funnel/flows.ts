@@ -1,11 +1,12 @@
 import type { LeadType } from "@/lib/meta";
+import { LISTING_COUNTIES, LISTING_COUNTY_FIELD, LISTING_COVERAGE, LISTING_VALUE_FIELD, LISTING_VALUES, LISTING_REQUIREMENT, MANAGEMENT_FEE_FIELD, MANAGEMENT_FEES, MANAGEMENT_REQUIREMENT, SELLER_MINIMUM } from "@/content/lead-qualification";
 
 export type IconName = "sell" | "buy" | "rent" | "management" | "commercial" | "careers" | "valuation";
 
 export type Option = { label: string; hint?: string; icon?: IconName; value?: string; next?: FlowKey };
 
 export type Step =
-  | { id: string; kind: "choice"; question: string; help?: string; options: Option[] }
+  | { id: string; kind: "choice"; question: string; help?: string; options: Option[]; belowMinimumMessage?: string }
   | { id: string; kind: "text"; question: string; help?: string; placeholder: string; inputMode?: "text" | "numeric"; autoComplete?: string; optional?: boolean };
 
 /** A question flow. Most map 1:1 to a lead type; commercialPM is its own flow that submits as a management lead. */
@@ -29,18 +30,36 @@ const timeline: Option[] = [
   { label: "Just exploring" },
 ];
 
+const listingValue: Step = {
+  id: "listingValue", kind: "choice", question: LISTING_VALUE_FIELD,
+  help: LISTING_REQUIREMENT, options: LISTING_VALUES.map((label) => ({ label })),
+  belowMinimumMessage: LISTING_REQUIREMENT,
+};
+const managementFee: Step = {
+  id: "managementFee", kind: "choice", question: MANAGEMENT_FEE_FIELD,
+  help: MANAGEMENT_REQUIREMENT, options: MANAGEMENT_FEES.map((label) => ({ label })),
+  belowMinimumMessage: MANAGEMENT_REQUIREMENT,
+};
+const listingCounty: Step = {
+  id: "listingCounty", kind: "choice", question: LISTING_COUNTY_FIELD,
+  help: LISTING_COVERAGE,
+  options: [...LISTING_COUNTIES, "Another county"].map((label) => ({ label })),
+};
+const ownerRole: Step = {
+  id: "ownerRole", kind: "choice", question: "What is your role?",
+  options: [{ label: "Property owner" }, { label: "Authorized representative" }, { label: "Listing agent or referral partner" }],
+};
+
 export const START: Step = {
   id: "goal",
   kind: "choice",
   question: "What can we help you with?",
   help: "Pick one. Takes about 60 seconds.",
   options: [
-    { label: "Sell my home", hint: "Free property analysis", icon: "sell", next: "sell" },
-    { label: "Buy a home", hint: "Florida home search", icon: "buy", next: "buy" },
-    { label: "Rent a home", hint: "Rentals & applications", icon: "rent", next: "rent" },
+    { label: "Sell commercial property", hint: `South Florida sales from ${SELLER_MINIMUM}`, icon: "commercial", next: "commercial" },
+    { label: "Sell my home", hint: `South Florida homes from ${SELLER_MINIMUM}`, icon: "sell", next: "sell" },
     { label: "Association management", hint: "HOA & condo associations", icon: "management", next: "management" },
     { label: "Commercial property management", hint: "Office, retail, industrial & medical buildings", icon: "management", next: "commercialPM" },
-    { label: "Commercial real estate", hint: "Buy, sell or lease space", icon: "commercial", next: "commercial" },
   ],
 };
 
@@ -52,10 +71,12 @@ export const FLOWS: Record<FlowKey, Flow> = {
     contactNote: "No obligation to list. Prepared by a licensed Prime 1 professional.",
     submitLabel: "Get my property analysis",
     steps: [
-      { id: "address", kind: "text", question: "What's the property address?", help: "Anywhere in Florida. We use it to pull recent comparable sales nearby.", placeholder: "Street address, city", autoComplete: "street-address" },
+      listingValue,
+      listingCounty,
+      ownerRole,
+      { id: "address", kind: "text", question: "What's the property address?", help: "We use the address to review recent comparable sales nearby.", placeholder: "Street address, city", autoComplete: "street-address" },
       { id: "propertyType", kind: "choice", question: "What type of property is it?", options: [{ label: "Single-family home" }, { label: "Condo or townhome" }, { label: "Multifamily (2–4 units)" }, { label: "Land or other" }] },
       { id: "timeline", kind: "choice", question: "When would you like to sell?", options: timeline },
-      { id: "situation", kind: "choice", question: "Which best describes you?", options: [{ label: "Moving within Florida" }, { label: "Relocating out of the area" }, { label: "Selling a rental or inherited home" }, { label: "Just want to know the value" }] },
     ],
   },
   valuation: {
@@ -65,6 +86,9 @@ export const FLOWS: Record<FlowKey, Flow> = {
     contactNote: "A broker-prepared value range, not an automated guess. No obligation.",
     submitLabel: "Send my home value",
     steps: [
+      listingValue,
+      listingCounty,
+      ownerRole,
       { id: "address", kind: "text", question: "What's your home's address?", help: "Your report compares it with recent nearby sales.", placeholder: "Street address, city", autoComplete: "street-address" },
       { id: "beds", kind: "choice", question: "How many bedrooms?", options: [{ label: "1–2" }, { label: "3" }, { label: "4" }, { label: "5+" }] },
       { id: "condition", kind: "choice", question: "How would you describe its condition?", options: [{ label: "Move-in ready / updated" }, { label: "Good, some dated areas" }, { label: "Needs work" }, { label: "Not sure" }] },
@@ -104,6 +128,7 @@ export const FLOWS: Record<FlowKey, Flow> = {
     contactNote: "Our management team reviews your property details and replies, usually within one business day.",
     submitLabel: "Request my proposal",
     steps: [
+      managementFee,
       { id: "propertyType", kind: "choice", question: "What do you need managed?", options: [{ label: "HOA / homeowners association" }, { label: "Condo association" }, { label: "Commercial owners' association / office park" }, { label: "Rental portfolio" }] },
       { id: "size", kind: "choice", question: "How many units or doors?", options: [{ label: "Under 10" }, { label: "10–49" }, { label: "50–149" }, { label: "150+" }] },
       { id: "situation", kind: "choice", question: "What's your current situation?", options: [{ label: "Self-managing, need help" }, { label: "Unhappy with current manager" }, { label: "New property or new board" }, { label: "Comparing options" }] },
@@ -117,22 +142,26 @@ export const FLOWS: Record<FlowKey, Flow> = {
     contactNote: "Our property management team reviews your building details and replies, usually within one business day.",
     submitLabel: "Request my proposal",
     steps: [
+      managementFee,
       { id: "propertyType", kind: "choice", question: "What type of commercial property needs management?", options: [{ label: "Office" }, { label: "Retail / shopping center" }, { label: "Industrial / flex / warehouse" }, { label: "Medical office" }, { label: "Mixed-use" }, { label: "Commercial owners' or condo association" }] },
-      { id: "size", kind: "choice", question: "How large is the property?", options: [{ label: "1–5 tenant spaces" }, { label: "6–20 tenant spaces" }, { label: "21+ tenant spaces" }, { label: "Single-tenant building" }, { label: "Portfolio of buildings" }] },
+      { id: "size", kind: "text", question: "What is the size of the property or portfolio?", help: "Include the number of buildings and approximate total square footage.", placeholder: "e.g. 4 buildings and 280,000 sq. ft." },
       { id: "situation", kind: "choice", question: "What's your current situation?", options: [{ label: "Self-managing, need help" }, { label: "Changing management companies" }, { label: "Recently acquired / new building" }, { label: "Comparing options" }] },
       { id: "location", kind: "text", question: "Where in Florida is the property?", help: "City, county or address.", placeholder: "e.g. Tampa or 123 Main St" },
+      { id: "renewal", kind: "text", question: "When do you need new management to start?", help: "If you’re changing firms, include the current contract renewal date.", placeholder: "e.g. April 2027", optional: true },
     ],
   },
   commercial: {
     id: "commercial",
     leadType: "commercial",
-    contactTitle: "Who should our commercial broker contact?",
-    contactNote: "Confidential. We'll follow up to understand your objectives.",
-    submitLabel: "Talk to a commercial broker",
+    contactTitle: "Who should we contact about the sale?",
+    contactNote: "We review the property and your timing before discussing a listing.",
+    submitLabel: "Request a seller consultation",
     steps: [
-      { id: "goal", kind: "choice", question: "What are you looking to do?", options: [{ label: "Buy or invest" }, { label: "Sell a property" }, { label: "Lease space for my business" }, { label: "Owner's representation" }] },
-      { id: "location", kind: "text", question: "Where in Florida?", help: "City, county or region. Anywhere in Florida.", placeholder: "e.g. Orlando, Miami-Dade" },
-      { id: "assetType", kind: "choice", question: "What type of property?", options: [{ label: "Office" }, { label: "Retail" }, { label: "Industrial / flex" }, { label: "Multifamily / mixed-use" }] },
+      listingValue,
+      listingCounty,
+      ownerRole,
+      { id: "location", kind: "text", question: "What's the property address?", placeholder: "Street address, city", autoComplete: "street-address" },
+      { id: "assetType", kind: "choice", question: "What type of property?", options: [{ label: "Office" }, { label: "Medical office" }, { label: "Retail" }, { label: "Industrial / flex" }, { label: "Multifamily / mixed-use" }, { label: "Land" }, { label: "Portfolio or other commercial property" }] },
       { id: "timeline", kind: "choice", question: "What's your timeline?", options: timeline },
     ],
   },

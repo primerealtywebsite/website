@@ -5,17 +5,18 @@ import { getAttribution, newEventId, setGoogleUserData, track } from "@/lib/meta
 import { cn } from "@/lib/utils";
 import { IconArrow, IconCheck, IconDoc, IconLock } from "@/components/icons";
 import { ASSOCIATION_TYPES } from "@/content/management";
+import { MANAGEMENT_FEE_FIELD, MANAGEMENT_FEES, MANAGEMENT_REQUIREMENT } from "@/content/lead-qualification";
 
 const inputCls = "h-12 w-full rounded-xl border-[1.5px] border-line bg-white px-4 text-base text-ink outline-none placeholder:text-muted/60 focus:border-ink";
 const ROLES = ["Board president", "Board member / director", "Treasurer", "Secretary", "Community manager", "Developer / declarant", "Owner (not on the board)", "Commercial property owner / asset manager", "Other"];
 /** Requested management services (multi-select). */
 const SERVICES = ["Full-service association management", "Commercial property management (tenants, rent collection, CAM reconciliations)", "Financial management and reporting", "Assessment collections", "Vendor and maintenance oversight", "Inspections and Florida compliance (milestone, SIRS)", "Board meeting support", "Covenant enforcement and architectural review", "Developer turnover / new association", "Other"];
 const ARRANGEMENTS = ["Self-managed", "Professionally managed (changing companies)", "Developer controlled", "New association", "Other"];
-/** No published or enforced minimums (Antony, 2 Dec 2026): units and budget are collected for the management team's preliminary assessment only. */
+/** Annual operating budget is separate from the proposed monthly management fee. */
 export const BUDGETS = ["Under $100,000", "$100,000 to $249,999", "$250,000 to $499,999", "$500,000 to $999,999", "$1,000,000 or more"] as const;
 
 /** "Request an Association Management Proposal" (homepage + /property_management). */
-export function ProposalForm({ variant = "card", id = "start" }: { variant?: "card" | "plain"; id?: string }) {
+export function ProposalForm({ variant = "card", id = "start", associationTypes = ASSOCIATION_TYPES }: { variant?: "card" | "plain"; id?: string; associationTypes?: readonly string[] }) {
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [err, setErr] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -42,6 +43,7 @@ export function ProposalForm({ variant = "card", id = "start" }: { variant?: "ca
         e.preventDefault();
         setErr("");
         const fd = new FormData(e.currentTarget);
+        if (fd.get("monthlyManagementFee") !== MANAGEMENT_FEES[1]) return setErr(MANAGEMENT_REQUIREMENT);
         const need: [string, string][] = [["associationName", "association or property name"], ["location", "property address"], ["propertyType", "property or association type"], ["units", "number of homes, units or tenant spaces"], ["budget", "annual operating budget"], ["contactName", "name"], ["boardRole", "role"], ["email", "email"], ["phone", "phone"], ["arrangement", "current management arrangement"]];
         for (const [k, l] of need) if (!String(fd.get(k) ?? "").trim()) return setErr(`Please add the ${l}.`);
         const services = fd.getAll("services").map(String);
@@ -71,11 +73,18 @@ export function ProposalForm({ variant = "card", id = "start" }: { variant?: "ca
     >
       <h2 className="font-display text-[1.6rem] leading-tight sm:text-[1.8rem]">Request a Management Proposal</h2>
       <p className="mt-1.5 text-[0.95rem] text-muted">Homeowners, condominium and commercial property owners&apos; associations and commercial properties throughout Florida.</p>
+      <p className="mt-2 text-sm font-semibold">{MANAGEMENT_REQUIREMENT}</p>
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
+        <F label={MANAGEMENT_FEE_FIELD} id="p-fee" className="sm:col-span-2">
+          <select id="p-fee" name="monthlyManagementFee" className={inputCls} defaultValue="" required>
+            <option value="">Choose…</option>
+            {MANAGEMENT_FEES.map((fee) => <option key={fee}>{fee}</option>)}
+          </select>
+        </F>
         <F label="Association or property name" id="p-name" className="sm:col-span-2"><input id="p-name" name="associationName" className={inputCls} /></F>
         <F label="Property address" id="p-loc" className="sm:col-span-2"><input id="p-loc" name="location" autoComplete="street-address" placeholder="Street, city, ZIP" className={inputCls} /></F>
         <F label="Property or association type" id="p-type">
-          <select id="p-type" name="propertyType" className={inputCls} defaultValue=""><option value="">Choose…</option>{ASSOCIATION_TYPES.map((t) => <option key={t}>{t}</option>)}</select>
+          <select id="p-type" name="propertyType" className={inputCls} defaultValue=""><option value="">Choose…</option>{associationTypes.map((t) => <option key={t}>{t}</option>)}</select>
         </F>
         <F label="Homes, units or tenant spaces" id="p-units"><input id="p-units" name="units" inputMode="numeric" placeholder="e.g. 120" className={inputCls} /></F>
         <F label="Annual operating budget" id="p-budget">
@@ -90,6 +99,13 @@ export function ProposalForm({ variant = "card", id = "start" }: { variant?: "ca
         <F label="Phone" id="p-phone"><input id="p-phone" name="phone" type="tel" autoComplete="tel" className={inputCls} /></F>
         <F label="Current management arrangement" id="p-arr">
           <select id="p-arr" name="arrangement" className={inputCls} defaultValue=""><option value="">Choose…</option>{ARRANGEMENTS.map((t) => <option key={t}>{t}</option>)}</select>
+        </F>
+        <F label="Proposal response deadline" id="p-deadline" optional><input id="p-deadline" name="proposalDeadline" type="date" className={inputCls} /></F>
+        <F label="Current contract renewal date" id="p-renew" optional><input id="p-renew" name="renewalDate" type="date" className={inputCls} /></F>
+        <F label="Onsite staffing needed" id="p-staff" optional>
+          <select id="p-staff" name="onSite" className={inputCls} defaultValue="">
+            <option value="">Choose…</option><option>Full time</option><option>Part time</option><option>Offsite</option><option>To be determined</option>
+          </select>
         </F>
         <F label="Current management company" id="p-cur" optional><input id="p-cur" name="currentManagement" placeholder="If professionally managed" className={inputCls} /></F>
         <fieldset className="sm:col-span-2">

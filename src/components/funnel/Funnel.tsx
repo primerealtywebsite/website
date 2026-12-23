@@ -42,7 +42,7 @@ type Props = {
 };
 
 type Saved = { flow: FlowKey | null; index: number; answers: Record<string, string> };
-const STORE = "p1-funnel-v1";
+const STORE = "p1-funnel-v3";
 
 function formatPhone(v: string) {
   const d = v.replace(/\D/g, "").replace(/^1/, "").slice(0, 10);
@@ -124,6 +124,11 @@ export function Funnel({ flow: preset, className, variant = "card", title }: Pro
   };
 
   const answer = (s: Step, value: string, nextFlow?: FlowKey) => {
+    setError("");
+    if (s.kind === "choice" && s.belowMinimumMessage && value === s.options[0]?.label) {
+      setError(s.belowMinimumMessage);
+      return;
+    }
     const branch = nextFlow ?? flowId ?? "start";
     markStart(branch);
     // Never send free text (addresses, names) to Meta; only the fixed option labels.
@@ -292,6 +297,7 @@ export function Funnel({ flow: preset, className, variant = "card", title }: Pro
                     );
                   })}
                 </div>
+                {error && <p role="alert" className="mt-3 text-sm font-semibold text-red-deep">{error}</p>}
               </fieldset>
             )}
 
