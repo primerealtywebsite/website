@@ -155,6 +155,7 @@ export const people = {
     slug: "antony-oseitutu",
     name: "Antony Oseitutu",
     role: "Owner, Broker of Record & Designated CAM",
+    realtorMember: true,
     /** Short label for page titles. */
     short: "Broker & Designated CAM",
     titles: ["Owner | Broker of Record, Prime 1 Realty", "Designated CAM, Prime 1 Property Management", "REALTOR®"],
@@ -204,6 +205,24 @@ export const people = {
       "Working under the direction of Prime 1 leadership, Gabrielle contributes to the efficient operation of both business divisions, supporting affiliated real estate professionals and licensed community association management personnel.",
     ],
   },
+  delilah: {
+    slug: "delilah-goodman",
+    name: "Delilah Goodman",
+    role: "Real Estate Advisor",
+    short: "Real Estate Advisor",
+    realtorMember: true,
+    titles: ["Real Estate Advisor"],
+    email: "delilah@prime1realty.net",
+    city: "Fort Lauderdale",
+    phone: { display: "(786) 431-8139", e164: "+17864318139" },
+    image: "/images/team/delilah-goodman.webp",
+    cutout: null,
+    bio: [
+      "Based in Fort Lauderdale, Delilah represents sellers of residential and commercial properties across South Florida and the Treasure Coast. She is a member of MIAMI REALTORS® and RWorld.",
+    ],
+  },
 } as const;
 
 export type PersonKey = keyof typeof people;
+
+export const realEstateAdvisors = [people.delilah];
