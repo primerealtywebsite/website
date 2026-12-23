@@ -218,7 +218,7 @@ export const people = {
     image: "/images/team/delilah-goodman.webp",
     cutout: null,
     bio: [
-      "Based in Fort Lauderdale, Delilah represents sellers of residential and commercial properties across South Florida and the Treasure Coast. She is a member of MIAMI REALTORS® and RWorld.",
+      "Based in Fort Lauderdale, Delilah represents residential and commercial sellers across South Florida, from Miami-Dade to St. Lucie. She is a member of MIAMI REALTORS® + RWorld.",
     ],
   },
 } as const;
