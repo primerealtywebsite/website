@@ -3,11 +3,13 @@ import { z } from "zod";
 import { people, site } from "@/config/site";
 import { requestContext, sendCapiEvent } from "@/lib/meta-capi";
 import { ALWAYS_CC, sendEmail } from "@/lib/resend";
+import { LISTING_COUNTIES, LISTING_COUNTY_FIELD, LISTING_VALUE_FIELD, LISTING_VALUES, LISTING_REQUIREMENT, MANAGEMENT_FEE_FIELD, MANAGEMENT_FEES, MANAGEMENT_REQUIREMENT } from "@/content/lead-qualification";
 
 /**
  * Routing (2 Dec 2026): property/association management inquiries go TO Jennifer M. Rivera (LCAM, responsible
  * for management accounts) with the office inbox (admin@) copied. Every other inquiry goes to the office inbox
  * (LEAD_EMAIL_TO, admin@); commercial and agent-careers inquiries also go to the broker (antony@). LEAD_EMAIL_CC is copied on all.
+ * Seller and valuation inquiries within the five-county South Florida market also go to Delilah.
  * Full agent applications use their own workflow at /join (to antony@, cc admin@).
  */
 const BROKER_TOO = new Set(["commercial", "careers"]);
@@ -80,6 +82,14 @@ export async function POST(req: Request) {
   // Honeypot tripped: pretend success, do nothing.
   if (lead.company_website) return NextResponse.json({ ok: true });
 
+  const callback = lead.answers.request === "Call me back";
+  const sellerInquiry = !callback && ["sell", "valuation", "commercial"].includes(lead.leadType);
+  if (sellerInquiry && !LISTING_VALUES.slice(1).includes(lead.answers[LISTING_VALUE_FIELD])) {
+    return NextResponse.json({ ok: false, error: LISTING_REQUIREMENT }, { status: 422 });
+  }
+  if (!callback && lead.leadType === "management" && lead.answers[MANAGEMENT_FEE_FIELD] !== MANAGEMENT_FEES[1]) {
+    return NextResponse.json({ ok: false, error: MANAGEMENT_REQUIREMENT }, { status: 422 });
+  }
   const [firstName, ...rest] = lead.name.split(/\s+/);
   // Commercial property management leads share leadType "management"; name them so they stand out in the inbox.
   const leadLabel = lead.answers["Service requested"] === "Commercial property management" ? "Commercial property management" : LABELS[lead.leadType];
@@ -142,6 +152,7 @@ ${section("Contact", contactRows)}${section("Their answers", answerRows)}${secti
       return lines.length ? `${title.toUpperCase()}\n${lines.join("\n")}\n` : "";
     };
     const text = `${LABELS[lead.leadType]}\n${when}\n\n${block("Contact", contactRows)}\n${block("Their answers", answerRows)}\n${block("Source", sourceRows)}`;
+    const southFloridaSeller = sellerInquiry && LISTING_COUNTIES.some((county) => county === lead.answers[LISTING_COUNTY_FIELD]);
     deliveries.push(
       sendEmail(
         {
@@ -152,7 +163,11 @@ ${section("Contact", contactRows)}${section("Their answers", answerRows)}${secti
           // Management: admin@ copied. Support staff (LEAD_EMAIL_CC, comma-separated) copied on every inquiry except investors.
           ...(() => {
             if (lead.leadType === "investor") return { cc: [people.jennifer.email] };
-            const cc = [...(lead.leadType === "management" ? [process.env.LEAD_EMAIL_TO || site.email] : []), ...(process.env.LEAD_EMAIL_CC ? process.env.LEAD_EMAIL_CC.split(",").map((x) => x.trim()).filter(Boolean) : [])];
+            const cc = [
+              ...(lead.leadType === "management" ? [process.env.LEAD_EMAIL_TO || site.email] : []),
+              ...(southFloridaSeller ? [people.delilah.email] : []),
+              ...(process.env.LEAD_EMAIL_CC ? process.env.LEAD_EMAIL_CC.split(",").map((x) => x.trim()).filter(Boolean) : []),
+            ];
             return cc.length ? { cc: [...new Set(cc)] } : {};
           })(),
           ...(lead.email ? { reply_to: lead.email } : {}),
