@@ -19,6 +19,7 @@ const TOOLS = [
   { name: "Company email (Google Workspace)", href: "https://mail.google.com/", how: "Sign in with your @prime1realty.net address and the temporary password the office gives you." },
   { name: "ADP (commission payments)", href: "https://my.adp.com/", how: "Activate your account from the ADP invitation, then complete your commission payment and direct deposit forms." },
   { name: "Buildout (commercial agents)", href: "https://buildout.com/login", how: "Commercial agents: accept the Buildout invitation for the brokerage account to manage listings, marketing and inquiries." },
+  { name: "Prime 1 Store", href: "https://www.markful.com/prime-1-realty", how: "Order Prime 1 business cards, name badges and branded apparel through Markful." },
 ];
 
 export default function Page(props: PageProps<"/virtual-office">) {
