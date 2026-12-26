@@ -107,7 +107,7 @@ ${table}<p style="color:#777;font-size:12px;margin-top:18px">Reply to this email
   const office = await sendEmail(
     {
       from: process.env.LEAD_EMAIL_FROM || "Prime 1 Website <leads@updates.prime1realty.net>",
-      to: [people.jennifer.email],
+      to: [people.antony.email, people.jennifer.email],
       cc: officeInbox(),
       reply_to: d.email,
       subject: `Management proposal request: ${d.associationName} (${d.units} units, ${d.budget})`,
