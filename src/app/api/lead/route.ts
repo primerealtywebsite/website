@@ -8,11 +8,11 @@ import { LISTING_COUNTIES, LISTING_COUNTY_FIELD, LISTING_VALUE_FIELD, LISTING_VA
 /**
  * Routing (2 Dec 2026): property/association management inquiries go TO Jennifer M. Rivera (LCAM, responsible
  * for management accounts) with the office inbox (admin@) copied. Every other inquiry goes to the office inbox
- * (LEAD_EMAIL_TO, admin@); commercial and agent-careers inquiries also go to the broker (antony@). LEAD_EMAIL_CC is copied on all.
+  * (LEAD_EMAIL_TO, admin@); commercial, agent-careers, seller and valuation inquiries also go to the broker (antony@). LEAD_EMAIL_CC is copied on all.
  * Seller and valuation inquiries within the five-county South Florida market also go to Delilah.
  * Full agent applications use their own workflow at /join (to antony@, cc admin@).
  */
-const BROKER_TOO = new Set(["commercial", "careers"]);
+const BROKER_TOO = new Set(["commercial", "careers", "sell", "valuation"]);
 
 /** Short acknowledgment to the person who submitted (only when they gave an email). */
 const ACK: Record<string, string> = {
