@@ -6,7 +6,7 @@ export const STATS = [
   { v: SPLIT_LABEL.residential, l: "Residential split", s: `Until the ${usd(OFFER.residential.cap)} anniversary-year cap, then 100%` },
   { v: SPLIT_LABEL.commercial, l: "Commercial split", s: `Through ${usd(OFFER.commercial.threshold)} qualifying GCI, then ${SPLIT_LABEL.commercialAbove}` },
   { v: `${usd(OFFER.fees.onboarding)} + ${usd(OFFER.fees.techMonthly)}/mo`, l: "Onboarding + technology", s: "No desk fee. No franchise fee." },
-  { v: "Anywhere in FL", l: "Live and work statewide", s: "Corporate office optional. Virtual Office for every agent." },
+  { v: "Tampa Bay & South Florida", l: "Current recruiting markets", s: "Tampa Bay REALTOR® association and MIAMI REALTORS® / RWorld markets." },
 ];
 
 export const JOIN_STATS = STATS;
@@ -14,7 +14,7 @@ export const JOIN_STATS = STATS;
 export const FAQS = [
   {
     q: "Who is Prime 1 looking for?",
-    a: `Experienced, producing Florida agents who want independent contractor affiliation: residential agents with ${STANDARDS.residentialLabel}, and commercial agents with ${STANDARDS.commercialLabel}. Prime 1 is not a training brokerage.`,
+    a: `Experienced, independently producing Real Estate Advisors in the Tampa Bay REALTOR® association and MIAMI REALTORS® / RWorld markets who want independent contractor affiliation: residential agents with ${STANDARDS.residentialLabel}, and commercial agents with ${STANDARDS.commercialLabel}. Prime 1 is not a training brokerage.`,
   },
   {
     q: "What is the residential split and cap?",
@@ -34,11 +34,11 @@ export const FAQS = [
   },
   {
     q: "How do I become eligible for company leads and listing appointments?",
-    a: `After affiliation you complete the ${OFFER.activationDays}-day Producer Activation Program. Completing it establishes eligibility for company-generated leads and qualified listing appointments. Earlier approval is at the broker's discretion. Assignments depend on availability, performance, responsiveness and client service, and are not guaranteed.`,
+    a: `After affiliation, the ${OFFER.activationDays}-day Producer Activation Program establishes administrative and operational readiness. Earlier approval is at the Broker of Record's discretion. Completion makes you eligible for consideration only. Advisors who demonstrate consistent production, professionalism and responsiveness may be considered for brokerage generated listing opportunities. Assignments are discretionary, subject to availability and approval by the Broker of Record. No minimum number of leads or listing appointments is guaranteed.`,
   },
   {
     q: "Do I have to work from an office?",
-    a: "No. Qualified agents can live and work anywhere in Florida, and using the corporate office is optional. If you choose to use it, schedule your first visit for orientation and building access. After that you can use the office without scheduling each visit.",
+    a: "No. We currently recruit experienced agents in the Tampa Bay REALTOR® association and MIAMI REALTORS® / RWorld markets. Using the corporate office is optional. If you choose to use it, schedule your first visit for orientation and building access. After that you can use the office without scheduling each visit.",
   },
   {
     q: "What happens to my MLS, association, listings and pending deals?",

@@ -10,8 +10,8 @@ import { handbookReviewReady, reviewDocs } from "@/lib/onboarding-docs";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
-  title: "Join Prime 1 Realty | Florida Agent Offer, Splits & Fees",
-  description: `For experienced Florida agents: ${SPLIT_LABEL.residential} to a ${usd(OFFER.residential.cap)} cap, then 100%. Commercial ${SPLIT_LABEL.commercial}, then ${SPLIT_LABEL.commercialAbove}. See what you keep, every fee and how affiliation works.`,
+  title: "Join Prime 1 Realty | Tampa Bay & South Florida Real Estate Advisors",
+  description: `Independent contractor affiliation for experienced, independently producing Real Estate Advisors in the Tampa Bay REALTOR® association and MIAMI REALTORS® / RWorld markets. Review our offer and apply online.`,
   path: "/join",
   image: "/og/join.jpg",
 });
@@ -71,10 +71,10 @@ export default function Join() {
         <div className="container-x relative grid gap-8 py-8 md:py-14 lg:grid-cols-[1fr_1fr] lg:items-start lg:gap-12">
           <div className="lg:pt-4">
             <Breadcrumbs items={[{ label: "Join Prime 1", href: "/join" }]} tone="dark" />
-            <p className="eyebrow mt-5 text-[#ff5a5a]">Join Prime 1 · Experienced Florida agents</p>
-            <h1 className="mt-3 text-[2.05rem] leading-[1.06] md:text-[3.2rem]">Independent contractor affiliation for producing Florida agents.</h1>
+            <p className="eyebrow mt-5 text-[#ff5a5a]">Join Prime 1 · Tampa Bay & South Florida</p>
+            <h1 className="mt-3 text-[2.05rem] leading-[1.06] md:text-[3.2rem]">Independent contractor affiliation for experienced Real Estate Advisors.</h1>
             <p className="mt-4 max-w-xl text-[1.02rem] text-white/80 md:text-lg">
-              Residential and commercial, anywhere in Florida. Review the complete offer, what you keep after splits, caps and fees, and how affiliation works, then apply. The broker reviews and approves every application before any agreement, payment or license transfer.
+              Prime 1 Realty is designed for experienced, independently producing Real Estate Advisors. We are currently recruiting residential and commercial professionals in the Tampa Bay REALTOR® association and MIAMI REALTORS® / RWorld markets. The Broker of Record reviews and approves every application before any agreement, payment or license transfer.
             </p>
             <dl className="mt-6 grid grid-cols-2 gap-2.5 md:max-w-lg">
               {STATS.map((s) => (
@@ -102,7 +102,7 @@ export default function Join() {
           {[
             ["Residential (you generate)", `${SPLIT_LABEL.residential} until the ${usd(OFFER.residential.cap)} anniversary-year cap, then 100% on qualifying commissions for the rest of that year.`],
             ["Commercial (you generate)", `${SPLIT_LABEL.commercial} through ${usd(OFFER.commercial.threshold)} in qualifying gross commission income, then ${SPLIT_LABEL.commercialAbove}.`],
-            ["Company-generated", `${SPLIT_LABEL.company}. Outside the residential cap. Eligibility after the ${OFFER.activationDays}-day Producer Activation Program.`],
+            ["Company-generated", `${SPLIT_LABEL.company}. Outside the residential cap. Assignments are discretionary and subject to Broker of Record approval, availability and demonstrated performance.`],
           ].map(([t, b]) => (
             <div key={t} className="card p-6">
               <h3 className="text-xl">{t}</h3>
@@ -146,21 +146,21 @@ export default function Join() {
         </div>
       </Section>
 
-      {/* Company leads after affiliation */}
+      {/* Producer activation and brokerage standards */}
       <Section tone="ink" id="activation">
         <div className="grid gap-10 lg:grid-cols-2">
-          <Heading tone="dark" eyebrow="After affiliation" title="Company leads and listing appointments" intro="Producing agents can become eligible for company-generated business once they complete the activation program." />
+          <Heading tone="dark" eyebrow="After affiliation" title="Producer activation and brokerage standards" intro="Prime 1 Realty is designed for experienced, independently producing Real Estate Advisors." />
           <div>
             <h3 className="text-2xl">{OFFER.activationDays}-day Producer Activation Program</h3>
-            <p className="mt-3 text-white/80">Completing the program after affiliation establishes eligibility for company-generated leads and qualified listing appointments. Earlier approval is at the broker&apos;s discretion.</p>
+            <p className="mt-3 text-white/80">The program establishes administrative and operational readiness after affiliation. Earlier approval is at the Broker of Record&apos;s discretion. Completion makes an Advisor eligible for consideration only.</p>
+            <p className="mt-3 text-white/80">Advisors who demonstrate consistent production, professionalism and responsiveness may be considered for brokerage generated listing opportunities. Assignments are discretionary, subject to availability and approval by the Broker of Record. No minimum number of leads or listing appointments is guaranteed.</p>
             <CheckList
               tone="dark"
               className="mt-5 text-white/90"
               items={[
-                "Company-generated buyer and seller leads and qualified listing appointments",
-                "Assignments depend on availability, performance, responsiveness and client service",
+                "Active licensing, required market access and company systems readiness",
+                "Documented production, responsiveness and client service",
                 `Company-generated business pays ${SPLIT_LABEL.company} and is outside the cap`,
-                "Leads and appointments are not guaranteed",
               ]}
             />
           </div>
@@ -189,8 +189,8 @@ export default function Join() {
             <p className="mt-2 text-muted">Commercial listings are marketed through the brokerage Buildout account: listing pages and flyers, the commercial listings feed on the Prime 1 website, and inquiries captured in Buildout. Affiliated commercial agents get a user on the brokerage account, set up during onboarding.</p>
           </div>
           <div className="card p-6">
-            <h3 className="text-xl">Anywhere in Florida. Office use is optional.</h3>
-            <p className="mt-2 text-muted">Live and work anywhere in Florida. If you choose to use the corporate office, schedule your first visit for orientation and building access. After that, use the office without scheduling each visit.</p>
+            <h3 className="text-xl">Current recruiting markets. Office use is optional.</h3>
+            <p className="mt-2 text-muted">We currently recruit in the Tampa Bay REALTOR® association and MIAMI REALTORS® / RWorld markets only. If you choose to use the corporate office, schedule your first visit for orientation and building access. After that, use the office without scheduling each visit.</p>
           </div>
         </div>
       </Section>
