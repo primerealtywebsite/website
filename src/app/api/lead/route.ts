@@ -3,16 +3,17 @@ import { z } from "zod";
 import { people, site } from "@/config/site";
 import { requestContext, sendCapiEvent } from "@/lib/meta-capi";
 import { ALWAYS_CC, sendEmail } from "@/lib/resend";
-import { LISTING_COUNTIES, LISTING_COUNTY_FIELD, LISTING_VALUE_FIELD, LISTING_VALUES, LISTING_REQUIREMENT, MANAGEMENT_FEE_FIELD, MANAGEMENT_FEES, MANAGEMENT_REQUIREMENT } from "@/content/lead-qualification";
+import { LISTING_VALUE_FIELD, LISTING_VALUES, LISTING_REQUIREMENT, MANAGEMENT_FEE_FIELD, MANAGEMENT_FEES, MANAGEMENT_REQUIREMENT } from "@/content/lead-qualification";
 
 /**
  * Routing (2 Dec 2026): property/association management inquiries go TO Jennifer M. Rivera (LCAM, responsible
  * for management accounts) with the office inbox (admin@) copied. Every other inquiry goes to the office inbox
-  * (LEAD_EMAIL_TO, admin@); commercial, agent-careers, seller and valuation inquiries also go to the broker (antony@). LEAD_EMAIL_CC is copied on all.
- * Seller and valuation inquiries within the five-county South Florida market also go to Delilah.
+ * (LEAD_EMAIL_TO, admin@); recruiting inquiries also go to the broker (antony@).
+ * Seller, valuation and commercial brokerage inquiries go only to the broker and office for review and manual assignment.
  * Full agent applications use their own workflow at /join (to antony@, cc admin@).
  */
-const BROKER_TOO = new Set(["commercial", "careers", "sell", "valuation"]);
+const BROKER_TOO = new Set(["careers"]);
+const BROKER_REVIEW_ONLY = new Set(["sell", "valuation", "commercial"]);
 
 /** Short acknowledgment to the person who submitted (only when they gave an email). */
 const ACK: Record<string, string> = {
@@ -152,20 +153,20 @@ ${section("Contact", contactRows)}${section("Their answers", answerRows)}${secti
       return lines.length ? `${title.toUpperCase()}\n${lines.join("\n")}\n` : "";
     };
     const text = `${LABELS[lead.leadType]}\n${when}\n\n${block("Contact", contactRows)}\n${block("Their answers", answerRows)}\n${block("Source", sourceRows)}`;
-    const southFloridaSeller = sellerInquiry && LISTING_COUNTIES.some((county) => county === lead.answers[LISTING_COUNTY_FIELD]);
+    const brokerReviewOnly = BROKER_REVIEW_ONLY.has(lead.leadType);
     deliveries.push(
       sendEmail(
         {
           from: process.env.LEAD_EMAIL_FROM || "Prime 1 Website <leads@updates.prime1realty.net>",
           // Agent inquiries also go to Antony (recruiting / HR).
           // Investor inquiries (/investor, 6 Dec 2026, the user's instruction): TO admin@ (Antony), cc Jennifer only.
-          to: lead.leadType === "investor" ? [ALWAYS_CC] : lead.leadType === "management" ? [people.jennifer.email] : [process.env.LEAD_EMAIL_TO || site.email, ...(BROKER_TOO.has(lead.leadType) ? [site.recruiting.notify] : [])],
-          // Management: admin@ copied. Support staff (LEAD_EMAIL_CC, comma-separated) copied on every inquiry except investors.
+          to: brokerReviewOnly ? [people.antony.email, ALWAYS_CC] : lead.leadType === "investor" ? [ALWAYS_CC] : lead.leadType === "management" ? [people.jennifer.email] : [process.env.LEAD_EMAIL_TO || site.email, ...(BROKER_TOO.has(lead.leadType) ? [site.recruiting.notify] : [])],
+          // Broker-review leads exclude configured support/advisor CCs; the officeNotice transport keeps the office copy.
           ...(() => {
+            if (brokerReviewOnly) return {};
             if (lead.leadType === "investor") return { cc: [people.jennifer.email] };
             const cc = [
               ...(lead.leadType === "management" ? [process.env.LEAD_EMAIL_TO || site.email] : []),
-              ...(southFloridaSeller ? [people.delilah.email] : []),
               ...(process.env.LEAD_EMAIL_CC ? process.env.LEAD_EMAIL_CC.split(",").map((x) => x.trim()).filter(Boolean) : []),
             ];
             return cc.length ? { cc: [...new Set(cc)] } : {};
