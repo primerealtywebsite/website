@@ -1,5 +1,5 @@
 import type { LeadType } from "@/lib/meta";
-import { LISTING_COUNTIES, LISTING_COUNTY_FIELD, LISTING_COVERAGE, LISTING_VALUE_FIELD, LISTING_VALUES, LISTING_REQUIREMENT, MANAGEMENT_FEE_FIELD, MANAGEMENT_FEES, MANAGEMENT_REQUIREMENT, SELLER_MINIMUM } from "@/content/lead-qualification";
+import { LISTING_COUNTIES, LISTING_COUNTY_FIELD, LISTING_COVERAGE, RESIDENTIAL_LISTING_COUNTIES, RESIDENTIAL_LISTING_COVERAGE, LISTING_VALUE_FIELD, LISTING_VALUES, LISTING_REQUIREMENT, MANAGEMENT_FEE_FIELD, MANAGEMENT_FEES, MANAGEMENT_REQUIREMENT, SELLER_MINIMUM } from "@/content/lead-qualification";
 
 export type IconName = "sell" | "buy" | "rent" | "management" | "commercial" | "careers" | "valuation";
 
@@ -45,6 +45,11 @@ const listingCounty: Step = {
   help: LISTING_COVERAGE,
   options: [...LISTING_COUNTIES, "Another county"].map((label) => ({ label })),
 };
+const residentialListingCounty: Step = {
+  ...listingCounty,
+  help: RESIDENTIAL_LISTING_COVERAGE,
+  options: [...RESIDENTIAL_LISTING_COUNTIES, "Another county"].map((label) => ({ label })),
+};
 const ownerRole: Step = {
   id: "ownerRole", kind: "choice", question: "What is your role?",
   options: [{ label: "Property owner" }, { label: "Authorized representative" }, { label: "Listing agent or referral partner" }],
@@ -57,7 +62,7 @@ export const START: Step = {
   help: "Pick one. Takes about 60 seconds.",
   options: [
     { label: "Sell commercial property", hint: `South Florida sales from ${SELLER_MINIMUM}`, icon: "commercial", next: "commercial" },
-    { label: "Sell my home", hint: `South Florida homes from ${SELLER_MINIMUM}`, icon: "sell", next: "sell" },
+    { label: "Sell my home", hint: `Tampa Bay and South Florida homes from ${SELLER_MINIMUM}`, icon: "sell", next: "sell" },
     { label: "Association management", hint: "HOA & condo associations", icon: "management", next: "management" },
     { label: "Commercial property management", hint: "Office, retail, industrial & medical buildings", icon: "management", next: "commercialPM" },
   ],
@@ -72,7 +77,7 @@ export const FLOWS: Record<FlowKey, Flow> = {
     submitLabel: "Get my property analysis",
     steps: [
       listingValue,
-      listingCounty,
+      residentialListingCounty,
       ownerRole,
       { id: "address", kind: "text", question: "What's the property address?", help: "We use the address to review recent comparable sales nearby.", placeholder: "Street address, city", autoComplete: "street-address" },
       { id: "propertyType", kind: "choice", question: "What type of property is it?", options: [{ label: "Single-family home" }, { label: "Condo or townhome" }, { label: "Multifamily (2–4 units)" }, { label: "Land or other" }] },
@@ -87,7 +92,7 @@ export const FLOWS: Record<FlowKey, Flow> = {
     submitLabel: "Send my home value",
     steps: [
       listingValue,
-      listingCounty,
+      residentialListingCounty,
       ownerRole,
       { id: "address", kind: "text", question: "What's your home's address?", help: "Your report compares it with recent nearby sales.", placeholder: "Street address, city", autoComplete: "street-address" },
       { id: "beds", kind: "choice", question: "How many bedrooms?", options: [{ label: "1–2" }, { label: "3" }, { label: "4" }, { label: "5+" }] },

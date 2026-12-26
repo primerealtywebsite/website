@@ -7,6 +7,9 @@ export const LISTING_COUNTY_FIELD = "Property county";
 export const LISTING_REGION = "Miami-Dade, Broward, Palm Beach, Martin and St. Lucie counties";
 export const LISTING_COVERAGE = `Our South Florida listing team serves ${LISTING_REGION}.`;
 
+export const RESIDENTIAL_LISTING_COUNTIES = ["Hillsborough", "Pinellas", "Pasco", ...LISTING_COUNTIES] as const;
+export const RESIDENTIAL_LISTING_COVERAGE = `Our residential listing team serves Hillsborough, Pinellas and Pasco counties in Tampa Bay, and ${LISTING_REGION} in South Florida.`;
+
 export const LISTING_VALUE_FIELD = "Estimated sale price";
 export const LISTING_VALUES = ["Under $1,000,000", "$1,000,000 to $1,999,999", "$2,000,000 to $4,999,999", "$5,000,000 or more"];
 export const MANAGEMENT_FEE_FIELD = "Monthly base management fee";

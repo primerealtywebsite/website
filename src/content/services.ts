@@ -1,4 +1,4 @@
-import { LISTING_COVERAGE, LISTING_REQUIREMENT, MANAGEMENT_REQUIREMENT, SELLER_MINIMUM, TAMPA_COMMERCIAL_CAM_PATH } from "@/content/lead-qualification";
+import { LISTING_COVERAGE, RESIDENTIAL_LISTING_COVERAGE, LISTING_REQUIREMENT, MANAGEMENT_REQUIREMENT, SELLER_MINIMUM, TAMPA_COMMERCIAL_CAM_PATH } from "@/content/lead-qualification";
 import { idx, site } from "@/config/site";
 import type { LeadType, StandardEvent } from "@/lib/meta";
 import type { FlowKey } from "@/components/funnel/flows";
@@ -57,14 +57,14 @@ export const SERVICES: Record<string, ServicePageData> = {
     leadType: "sell",
     crumbs: [{ label: "Sell your home", href: "/sell-your-home" }],
     meta: {
-      title: "Sell a South Florida Luxury Home | Prime 1 Realty",
-      description: "Seller representation for South Florida homes valued at $1,000,000 or more. Request a pricing and listing consultation.",
+      title: "Sell a Luxury Home in Tampa Bay or South Florida | Prime 1 Realty",
+      description: "Seller representation for Tampa Bay and South Florida homes valued at $1,000,000 or more. Request a pricing and listing consultation.",
     },
     schema: { name: "Home seller representation in Florida", serviceType: "Real estate listing and seller representation" },
     hero: {
       eyebrow: "Sell with Prime 1",
-      h1: "Seller representation for South Florida luxury homes",
-      lede: `${LISTING_REQUIREMENT} Request a pricing and listing consultation for your South Florida home.`,
+      h1: "Luxury home seller representation in Tampa Bay and South Florida",
+      lede: `${LISTING_REQUIREMENT} Request a pricing and listing consultation for your Tampa Bay or South Florida home.`,
       image: "/images/buy/florida-pool-home-at-dusk.jpg",
       imageAlt: "Modern Florida home with a pool at dusk",
       bullets: ["No obligation to list", "Prepared by a licensed broker", `Homes valued at ${SELLER_MINIMUM} or more`],
@@ -112,9 +112,9 @@ export const SERVICES: Record<string, ServicePageData> = {
       { q: "What is the minimum property value for a listing?", a: LISTING_REQUIREMENT },
       { q: "Is a property analysis the same as an appraisal?", a: "No. A broker property analysis is a professional opinion of market position based on comparable sales and current competition. An appraisal is a formal valuation, usually ordered by a lender." },
       { q: "Do I need to be ready to sell before contacting you?", a: "No. Many owners start a few months early so they can plan repairs, timing and their next move. There is no obligation to list." },
-      { q: "What areas do you serve?", a: `${LISTING_COVERAGE} Real estate advisor Delilah Goodman is based in Fort Lauderdale.` },
+      { q: "What areas do you serve?", a: RESIDENTIAL_LISTING_COVERAGE },
       { q: "What details help you price my home?", a: "The address, bedrooms and bathrooms, major updates and their years (roof, HVAC, kitchen), any known issues, and whether the home is occupied or rented." },
-      { q: "What happens after I submit the form?", a: "A licensed professional reviews your details, prepares your analysis and contacts you, usually within one business day." },
+      { q: "What happens after I submit the form?", a: "The brokerage reviews your request and assigns it for follow-up, usually within one business day." },
     ],
     related: [LINK.value, LINK.buy, LINK.fin],
     cta: { title: "Find out what your home could sell for", body: "A broker-prepared analysis, free and with no obligation.", label: "Get my property analysis" },
