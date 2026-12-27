@@ -14,12 +14,10 @@ import { studioMode } from "@/lib/listing-studio/store";
 export const metadata = pageMeta({ title: "Agent Login · Virtual Office | Prime 1 Realty", description: "Virtual Office for affiliated Prime 1 Realty agents.", path: "/virtual-office", noindex: true });
 
 const TOOLS = [
-  { name: "Prime 1 Agent Portal", href: site.portals.agentPortal, how: "Sign in with the credentials from your welcome email. Links to brokerage forms and resources." },
   { name: "MoxiWorks (CRM, website, marketing)", href: "https://sso.moxiworks.com/", how: "Accept the MoxiWorks invitation sent to your company email, then sign in with that email." },
   { name: "SkySlope (transactions) & DigiSign", href: "https://app.skyslope.com/", how: "Accept the SkySlope invitation sent to your company email. Submit every contract here for transaction coordination." },
   { name: "Company email (Google Workspace)", href: "https://mail.google.com/", how: "Sign in with your @prime1realty.net address and the temporary password the office gives you." },
   { name: "ADP (commission payments)", href: "https://my.adp.com/", how: "Activate your account from the ADP invitation, then complete your commission payment and direct deposit forms." },
-  { name: "Buildout (commercial agents)", href: "https://buildout.com/login", how: "Commercial agents: accept the Buildout invitation for the brokerage account to manage listings, marketing and inquiries." },
   { name: "Prime 1 Store", href: "https://www.markful.com/prime-1-realty", how: "Order Prime 1 business cards, name badges and branded apparel through Markful." },
 ];
 
@@ -95,9 +93,10 @@ async function Office({ searchParams }: Pick<PageProps<"/virtual-office">, "sear
       <div className="card p-5 md:p-6">
         <h2 className="font-sans text-lg font-bold">Brokerage tools: how to get access</h2>
         <ul className="mt-3 space-y-3">
-          {TOOLS.filter((t) => showCommercial || !t.name.startsWith("Buildout")).map((t) => (
+          {TOOLS.map((t) => (
             <li key={t.name}><a href={t.href} target="_blank" rel="noopener" className="font-semibold text-red underline">{t.name}</a><p className="text-sm text-muted">{t.how}</p></li>
           ))}
+          {showCommercial && <li><p className="font-semibold">Buildout commercial marketing</p><p className="text-sm text-muted">Prime 1 Realty maintains a centralized Buildout platform for commercial property marketing. Individual platform access is considered based on demonstrated production, business requirements and Broker approval, subject to vendor-authorized availability. Individual access is not included in the monthly platform fee. Submit listing information to the broker. Do not share broker credentials; only individually authorized users sign in.</p></li>}
         </ul>
       </div>
 

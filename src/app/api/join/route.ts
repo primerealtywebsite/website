@@ -94,7 +94,7 @@ export async function POST(req: Request) {
     const parsed = Body.safeParse(await req.json());
     if (!parsed.success) {
       const field = parsed.error.issues[0]?.path.at(-1);
-      return NextResponse.json({ ok: false, error: field === "reviewedMaterials" ? "Please confirm you reviewed the offer, FAQ, agreement and affiliation steps." : `Please check the ${String(field ?? "form")} field.`, field }, { status: 400 });
+      return NextResponse.json({ ok: false, error: field === "reviewedMaterials" ? "Please confirm you reviewed the offer, FAQ and affiliation steps." : `Please check the ${String(field ?? "form")} field.`, field }, { status: 400 });
     }
     body = parsed.data;
   } catch {

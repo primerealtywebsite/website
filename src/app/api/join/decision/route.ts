@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { documentReleaseHold } from "@/lib/onboarding-docs";
 import { agentToken, readBroker } from "@/lib/recruiting/token";
 import { logRecord, mailApproved, mailDeclined, mailDecisionLog, mailInfoRequested, send } from "@/lib/recruiting/workflow";
 
@@ -37,6 +38,7 @@ export async function POST(req: Request) {
   const origin = new URL(req.url).origin;
 
   if (d.decision === "approve") {
+    if (documentReleaseHold()) return NextResponse.json({ ok: false, error: "The replacement document packet is awaiting final release. The application remains pending; no agreement or payment request has been sent." }, { status: 409 });
     const url = `${origin}/join/onboarding?t=${encodeURIComponent(agentToken(a, "approved"))}`;
     const sent = await send(mailApproved(a, url, d.note), "[join:approved]");
     await Promise.all([

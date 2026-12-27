@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { fileFor, handbookReviewReady, isPacketSlug, isReviewSlug, readDocFile } from "@/lib/onboarding-docs";
+import { documentReleaseHold, fileFor, handbookReviewReady, isPacketSlug, isReviewSlug, readDocFile } from "@/lib/onboarding-docs";
 import { readAgent } from "@/lib/recruiting/token";
 
 /**
@@ -15,14 +15,16 @@ export async function GET(req: Request) {
     new Response(msg, { status, headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": "noindex, nofollow", "Cache-Control": "no-store" } });
 
   let allowed = false;
-  if (isReviewSlug(f)) allowed = true;
+  if (isReviewSlug(f)) allowed = !documentReleaseHold();
   else if (f === "review-handbook") allowed = handbookReviewReady();
-  else if (isPacketSlug(f)) allowed = Boolean(readAgent(u.searchParams.get("t"), ["approved", "signed", "paid", "affiliated"]));
+  else if (isPacketSlug(f)) allowed = Boolean(readAgent(u.searchParams.get("t"), documentReleaseHold() ? ["signed", "paid", "affiliated"] : ["approved", "signed", "paid", "affiliated"]));
   else return deny("Not found", 404);
 
   if (!allowed) {
     return deny(
-      "This document is not available from this link. Prime 1 issues the agreement packet only after the broker approves an application. Review copies are on https://www.prime1realty.net/join#materials.",
+      documentReleaseHold()
+        ? "The current review and signing packet is being finalized. Existing signed records retain authorized access. You can still apply at https://www.prime1realty.net/join."
+        : "This document is not available from this link. Prime 1 issues the agreement packet only after the broker approves an application. Review copies are on https://www.prime1realty.net/join#materials.",
     );
   }
   const meta = fileFor(f!)!;

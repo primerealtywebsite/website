@@ -20,15 +20,13 @@ export const REVIEW_DOCS = [
   { slug: "review-onboarding-checklist", file: "review/onboarding-checklist.pdf", title: "Agent Onboarding Checklist" },
 ] as const;
 
-/**
- * Agent Handbook review and signing: OPEN (the user approved the current handbook on 4 Dec 2026). Its fee page
- * lists $200 onboarding, $70/month and an exit recovery fee, unlike the $149/$59 offer. Set HANDBOOK_REVIEW_READY=0
- * to close review and signing again.
+/** The identified legacy packet must not be issued to new applicants. A subsequent
+ * broker-approved, immutable replacement release must explicitly remove this hold.
+ * Existing signed, paid and affiliated records retain their historical document access.
  */
-export const handbookReviewReady = () => process.env.HANDBOOK_REVIEW_READY !== "0" && docsAvailable();
-
-/** Signing opens in production only once the corrected handbook is in place (tests and previews are not blocked). */
-export const signingOpen = () => handbookReviewReady() || process.env.VERCEL_ENV !== "production";
+export const documentReleaseHold = () => true;
+export const handbookReviewReady = () => !documentReleaseHold() && process.env.HANDBOOK_REVIEW_READY !== "0" && docsAvailable();
+export const signingOpen = () => !documentReleaseHold() && (handbookReviewReady() || process.env.VERCEL_ENV !== "production");
 
 export const PACKET_DOCS = [
   { slug: "independent-contractor-agreement", title: "Independent Contractor Agreement (broker-executed)", sign: true },
@@ -52,6 +50,7 @@ export const isReviewSlug = (s: string | null): s is ReviewSlug => !!s && REVIEW
 export const isPacketSlug = (s: string | null): s is PacketSlug => !!s && PACKET_DOCS.some((d) => d.slug === s);
 
 export function reviewDocs() {
+  if (documentReleaseHold()) return [];
   const docs: { slug: string; title: string; url: string }[] = REVIEW_DOCS.map((d) => ({ slug: d.slug, title: d.title, url: `/api/agent-docs?f=${d.slug}` }));
   if (handbookReviewReady()) docs.splice(1, 0, { slug: "review-handbook", title: "Agent Handbook", url: "/api/agent-docs?f=review-handbook" });
   return docs;

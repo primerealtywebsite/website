@@ -194,9 +194,8 @@ export function mailReceived(a: Applicant, opts: { statusUrl: string; reviewDocs
 ${opts.speakRequest ? `<p style="padding:10px 12px;background:#f4f4f2;border-radius:8px">Your written request to speak with the broker was attached to your application: <i>"${esc(opts.speakRequest)}"</i>. The broker may reply in writing, offer a call or meeting, or make a decision from your file.</p>` : ""}
 <p>You can check your status, respond to a request for information, or submit a written request to speak with the broker here:</p>
 <p>${btn(opts.statusUrl, "View my application status", "#111")}</p>
-<h3 style="margin:22px 0 8px">Materials you reviewed</h3>
-${list(opts.reviewDocs.map((d) => `<a href="${esc(opts.origin + d.url)}">${esc(d.title)}</a>`))}
-<p style="font-size:13px;color:#555">These are review copies. The agreement for signature and the onboarding packet are issued only after approval. No payment is collected before approval.</p>
+${opts.reviewDocs.length ? `<h3 style="margin:22px 0 8px">Review materials</h3>${list(opts.reviewDocs.map((d) => `<a href="${esc(opts.origin + d.url)}">${esc(d.title)}</a>`))}` : `<p>The current approved agreement and handbook will be provided before any signature, payment or license transfer.</p>`}
+<p style="font-size:13px;color:#555">The agreement for signature and onboarding packet are issued only after approval. No payment is collected before approval.</p>
 ${signoff}`),
   };
 }
@@ -296,7 +295,7 @@ export function mailAffiliated(a: Applicant, voUrl: string) {
     reply_to: BROKER.email,
     subject: `Welcome to Prime 1 Realty: your Virtual Office is active`,
     html: wrap(`<p>Hi ${esc(a.first)},</p><p>Your license is now affiliated with <b>Prime 1 Realty</b>. Welcome.</p>
-<p>Your <b>Virtual Office</b> is the one place for your executed documents, onboarding checklist, approved resources and instructions for the brokerage tools (Agent Portal, MoxiWorks, SkySlope, company email, ADP payment setup${a.track !== "residential" ? ", Buildout for commercial" : ""}).</p>
+<p>Your <b>Virtual Office</b> is the one place for your executed documents, onboarding checklist, approved resources and instructions for the brokerage tools (MoxiWorks, SkySlope, company email, ADP payment setup${a.track !== "residential" ? ", brokerage-managed Buildout marketing for commercial listings; individual access requires Broker approval" : ""}).</p>
 <p>${btn(voUrl, "Open my Virtual Office")}</p>
 <p>Our administrative team will contact you to complete onboarding. Brokerage matters are handled under the oversight of ${esc(BROKER.name)}, Broker of Record; the office is reachable at ${esc(site.email)} or ${site.phone.display}.</p>
 <p style="font-size:13px;color:#555">Bookmark the Virtual Office. On a new device, use Agent Login on prime1realty.net.</p>${signoff}`),
@@ -328,7 +327,7 @@ export function mailRecord(opts: { a: Applicant; app: Application; flags: string
     ["REALTOR® association", app.association],
     ["MLS needs", app.mls.join(", ")],
     ["Complaints / restrictions / discipline", app.discipline + (app.disciplineDetail ? `: ${app.disciplineDetail}` : "")],
-    ["Reviewed offer, FAQ, agreement and steps", app.reviewedMaterials ? "Yes (confirmed)" : "No"],
+    ["Reviewed offer, FAQ and affiliation steps", app.reviewedMaterials ? "Yes (confirmed)" : "No"],
     ["Heard about Prime 1", app.heardFrom],
     ["Introduced / referred by", app.referredBy],
     ["Message", app.message],
@@ -460,7 +459,7 @@ export function mailAffiliatedOffice(a: Applicant, voUrl: string) {
     office: true,
     subject: `Affiliated: ${a.first} ${a.last} (${a.id}): Virtual Office active`,
     html: wrap(`<h2 style="margin:0 0 6px">Agent affiliated</h2>${statusBar(a.id, "Affiliated - Virtual Office active")}
-<p>Set up: company email, Agent Portal, MoxiWorks, SkySlope / DigiSign, ADP payment setup${a.track !== "residential" ? ", Buildout user (commercial)" : ""}, MLS / association per the agent's market. Administrative onboarding by the office.</p>
+<p>Set up: company email, MoxiWorks, SkySlope / DigiSign, ADP payment setup${a.track !== "residential" ? ", brokerage-managed Buildout marketing (commercial); no additional seat without Broker approval" : ""}, MLS / association per the agent's market. Administrative onboarding by the office.</p>
 <p>If the agent loses their Virtual Office link, forward this one (it is personal to the agent): <a href="${esc(voUrl)}">${esc(voUrl.slice(0, 60))}…</a></p>`),
   };
 }
