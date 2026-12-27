@@ -6,7 +6,7 @@ import { site } from "@/config/site";
 
 export const metadata = pageMeta({
   title: "Get Started with Prime 1 Realty | Florida Real Estate",
-  description: "Request a seller consultation for a $1,000,000 or higher South Florida property, or a management proposal for an association or commercial property.",
+  description: "Request a private residential or commercial seller consultation, or a management proposal for an association or commercial property.",
   path: "/get-started",
 });
 
@@ -23,7 +23,7 @@ export default function GetStarted() {
             <p className="mt-2 text-center text-sm text-muted">Office {site.phone.answered}. Or answer a few questions below.</p>
           </div>
           <ul className="mt-6 hidden gap-3 lg:grid">
-            {["South Florida listings from $1,000,000", "Association and commercial management from $10,000 per month"].map((t) => (
+            {["Residential and commercial seller consultations", "Customized association and commercial management proposals"].map((t) => (
               <li key={t} className="flex items-center gap-3">
                 <span className="grid size-6 place-items-center rounded-full bg-red text-white"><IconCheck size={14} /></span>
                 {t}
