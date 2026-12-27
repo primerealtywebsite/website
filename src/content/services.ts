@@ -1,4 +1,4 @@
-import { LISTING_COVERAGE, RESIDENTIAL_LISTING_COVERAGE, LISTING_REQUIREMENT, MANAGEMENT_REQUIREMENT, SELLER_MINIMUM, TAMPA_COMMERCIAL_CAM_PATH } from "@/content/lead-qualification";
+import { LISTING_COVERAGE, RESIDENTIAL_LISTING_COVERAGE, LISTING_REQUIREMENT, MANAGEMENT_REQUIREMENT, TAMPA_COMMERCIAL_CAM_PATH } from "@/content/lead-qualification";
 import { idx, site } from "@/config/site";
 import type { LeadType, StandardEvent } from "@/lib/meta";
 import type { FlowKey } from "@/components/funnel/flows";
@@ -58,16 +58,16 @@ export const SERVICES: Record<string, ServicePageData> = {
     crumbs: [{ label: "Sell your home", href: "/sell-your-home" }],
     meta: {
       title: "Sell a Luxury Home in Tampa Bay or South Florida | Prime 1 Realty",
-      description: "Seller representation for Tampa Bay and South Florida homes valued at $1,000,000 or more. Request a pricing and listing consultation.",
+      description: "Seller representation for Tampa Bay and South Florida homes. Request a pricing and listing consultation.",
     },
     schema: { name: "Home seller representation in Florida", serviceType: "Real estate listing and seller representation" },
     hero: {
       eyebrow: "Sell with Prime 1",
       h1: "Luxury home seller representation in Tampa Bay and South Florida",
-      lede: `${LISTING_REQUIREMENT} Request a pricing and listing consultation for your Tampa Bay or South Florida home.`,
+      lede: "Your home deserves a considered strategy. Prime 1 Realty offers private listing consultations, pricing guidance, cinematic property presentation and sophisticated marketing in Tampa Bay and South Florida, including Palm Beach and the Treasure Coast.",
       image: "/images/buy/florida-pool-home-at-dusk.jpg",
       imageAlt: "Modern Florida home with a pool at dusk",
-      bullets: ["No obligation to list", "Prepared by a licensed broker", `Homes valued at ${SELLER_MINIMUM} or more`],
+      bullets: ["No obligation to list", "Prepared by a licensed broker", "Individual listing review"],
       funnelTitle: "Free property analysis",
     },
     answer: {
@@ -80,8 +80,9 @@ export const SERVICES: Record<string, ServicePageData> = {
       items: [
         "Comparable sales and active competition review",
         "Pricing strategy with a clear range and reasoning",
-        "Preparation and presentation advice before photos",
-        "MLS listing with syndication to major home search sites",
+        "Property preparation, professional photography, cinematic film and drone imagery",
+        "Refined digital marketing, MLS exposure and targeted buyer outreach",
+        "Curated broker previews, catered property events and premium signage where community rules permit",
         "Showing coordination and buyer feedback",
         "Offer review, negotiation and counteroffers",
         "Inspection, appraisal and closing coordination",
@@ -109,7 +110,7 @@ export const SERVICES: Record<string, ServicePageData> = {
       ],
     },
     faqs: [
-      { q: "What is the minimum property value for a listing?", a: LISTING_REQUIREMENT },
+      { q: "How are residential listing opportunities evaluated?", a: LISTING_REQUIREMENT },
       { q: "Is a property analysis the same as an appraisal?", a: "No. A broker property analysis is a professional opinion of market position based on comparable sales and current competition. An appraisal is a formal valuation, usually ordered by a lender." },
       { q: "Do I need to be ready to sell before contacting you?", a: "No. Many owners start a few months early so they can plan repairs, timing and their next move. There is no obligation to list." },
       { q: "What areas do you serve?", a: RESIDENTIAL_LISTING_COVERAGE },
@@ -309,7 +310,7 @@ export const SERVICES: Record<string, ServicePageData> = {
     hero: {
       eyebrow: "Prime 1 Property Management",
       h1: "Community association management throughout Florida",
-      lede: "Prime 1 Property Management is a licensed Florida community association management firm serving homeowners associations, condominium associations, commercial property owners' associations and commercial property owners throughout Florida. New management agreements start at $10,000 per month in base fees.",
+      lede: "Prime 1 Property Management is a licensed Florida community association management firm serving homeowners associations, condominium associations, commercial property owners' associations and commercial property owners throughout Florida. Management proposals are customized to the property and board’s requirements.",
       image: "/images/blog/florida-condo-association-marina.jpg",
       imageAlt: "Condominium towers with palm trees in Tampa",
       bullets: ["Licensed Florida CAM firm", "Financial reporting, budgeting and inspections", "24/7 live telephone answering for community association emergencies"],
@@ -354,7 +355,7 @@ export const SERVICES: Record<string, ServicePageData> = {
       ],
     },
     faqs: [
-      { q: "What is the minimum monthly management fee?", a: MANAGEMENT_REQUIREMENT },
+      { q: "How are management fees determined?", a: MANAGEMENT_REQUIREMENT },
       { q: "Is Prime 1 Property Management licensed?", a: "Yes. Prime 1 Property Management is a licensed Florida community association management firm, and Antony Oseitutu serves as its designated community association manager. Licenses can be verified at myfloridalicense.com." },
       { q: "Is our association required to hire a manager?", a: "No. Florida law does not require an association board to hire a manager. Under Chapter 468, Part VIII, Florida Statutes, the licensing requirement applies to individuals and firms that provide community association management for compensation when the association has more than 10 units or an annual budget over $100,000. An association that hires a manager in those circumstances should hire a licensed one." },
       { q: "Which associations and properties do you accept?", a: "We review each association and property against our account acceptance criteria before preparing a proposal. Share the details in the proposal form and our management team will follow up." },
@@ -376,13 +377,13 @@ export const SERVICES: Record<string, ServicePageData> = {
     crumbs: [{ label: "Property management", href: "/property_management" }, { label: "Tampa Bay commercial associations", href: TAMPA_COMMERCIAL_CAM_PATH }],
     meta: {
       title: "Tampa Bay Commercial Association Management | Prime 1",
-      description: "Management proposals for Tampa Bay commercial condominium and property owners’ associations, medical office campuses, office parks and shared commercial developments. Base fees start at $10,000 per month.",
+      description: "Customized proposals for large Tampa Bay commercial condominiums and owners’ associations, office and medical campuses, industrial parks and master associations.",
     },
     schema: { name: "Tampa Bay commercial association management", serviceType: "Medical office condominium and commercial property owners’ association management" },
     hero: {
       eyebrow: "Prime 1 Property Management",
-      h1: "Commercial association management in Tampa Bay",
-      lede: "Prime 1 works with boards of commercial condominiums and property owners’ associations that oversee medical office condominiums, healthcare campuses with shared facilities, office parks and commercial developments. Base management fees start at $10,000 per month.",
+      h1: "Management for large commercial associations in Tampa Bay",
+      lede: "Prime 1 Property Management focuses on large commercial condominiums and property owners’ associations with complex operations, including multiple building office and medical campuses, industrial and business parks, retail centers, mixed use developments and commercial master associations. Request a customized proposal based on your association’s requirements.",
       image: "/images/commercial/white-commercial-building.jpg",
       imageAlt: "Landscaped courtyard between commercial office buildings",
       bullets: ["Budget and financial reporting", "Common-area inspections and vendor oversight", "Management transitions and RFP responses"],
@@ -413,7 +414,7 @@ export const SERVICES: Record<string, ServicePageData> = {
       ],
     },
     faqs: [
-      { q: "Which commercial associations are a fit?", a: "Commercial property owners’ associations and commercial condominiums with shared operating and reporting needs in Tampa Bay, including medical office condominiums, healthcare campuses with shared facilities, office parks and mixed commercial developments." },
+      { q: "Which commercial associations are a fit?", a: "Large commercial owners’ associations and commercial condominiums in Tampa Bay with shared infrastructure, sophisticated financial reporting and significant operational responsibilities. These include office and medical campuses, industrial parks, retail and mixed use developments, and commercial master associations." },
       { q: "Who reviews a medical office association proposal?", a: "Jennifer Rivera, LCAM, reviews the board’s scope and financial requirements. Her background includes onsite and portfolio association management and accounting for industrial and commercial properties." },
       { q: "Can Prime 1 respond to a management RFP before our current contract expires?", a: "Boards can attach an RFP and provide the proposal deadline, current contract renewal date and planned transition date. We use those dates to confirm whether we can fit the board’s timetable." },
       { q: "What fees should the board budget for?", a: MANAGEMENT_REQUIREMENT },
@@ -440,7 +441,7 @@ export const SERVICES: Record<string, ServicePageData> = {
     hero: {
       eyebrow: "Commercial property management",
       h1: "Commercial property management that keeps owners in control",
-      lede: "Keep ownership priorities connected to daily operations. We handle tenants, collections, vendors and maintenance, with agreed spending approvals and regular financial reporting. New engagements start at $10,000 per month in base fees.",
+      lede: "Keep ownership priorities connected to daily operations. We handle tenants, collections, vendors and maintenance, with agreed spending approvals and regular financial reporting. Our management team prepares a customized proposal based on the property’s requirements.",
       image: "/images/commercial/white-commercial-building.jpg",
       imageAlt: "Landscaped courtyard between modern office buildings",
       bullets: ["Agreed spending approvals", "Regular financial reporting", "Coordinated with leasing"],
@@ -475,7 +476,7 @@ export const SERVICES: Record<string, ServicePageData> = {
       ],
     },
     faqs: [
-      { q: "What is the minimum monthly management fee?", a: MANAGEMENT_REQUIREMENT },
+      { q: "How are management fees determined?", a: MANAGEMENT_REQUIREMENT },
       { q: "What property types do you manage?", a: "Office, retail, flex and mixed-use properties, plus commercial property owners associations and office parks." },
       { q: "Do I approve expenses?", a: "Yes. Spending approval thresholds are set in the management agreement." },
       { q: "Is commercial property management the same as community association management?", a: "No. Commercial property management serves the owner of an income-producing property and its tenants. Community association management serves an association and its board. In commercial leases, \"CAM\" usually means Common Area Maintenance charges, which are unrelated to a community association manager license." },
@@ -559,7 +560,7 @@ export const SERVICES: Record<string, ServicePageData> = {
     crumbs: [{ label: "Commercial real estate", href: "/commercial" }],
     meta: {
       title: "Florida Commercial Real Estate Brokerage | Prime 1 Realty",
-      description: "Commercial seller representation for South Florida properties valued at $1,000,000 or more, plus commercial property management.",
+      description: "Commercial seller representation for South Florida properties, plus commercial property management.",
     },
     schema: { name: "Commercial real estate brokerage in Florida", serviceType: "Commercial real estate brokerage" },
     hero: {
@@ -599,7 +600,7 @@ export const SERVICES: Record<string, ServicePageData> = {
       { q: "What areas do you cover for commercial listings?", a: LISTING_COVERAGE },
       { q: "Where do your commercial listings come from?", a: "Our commercial listings are published through our Buildout platform and show properties that Prime 1 Realty represents. Property inquiries can be directed to the listing contact." },
       { q: "Which property types do you work with?", a: "Office, retail, industrial and flex, multifamily, mixed-use, hospitality and land." },
-      { q: "What is the minimum commercial listing value?", a: LISTING_REQUIREMENT },
+      { q: "How are commercial listing opportunities evaluated?", a: LISTING_REQUIREMENT },
     ],
     related: [LINK.acq, LINK.cpm, LINK.owner],
     cta: { title: "Discuss a commercial assignment", body: "A confidential conversation about your objectives.", label: "Start the conversation" },
@@ -665,13 +666,13 @@ export const SERVICES: Record<string, ServicePageData> = {
     ],
     meta: {
       title: "Sell South Florida Commercial Property | Prime 1 Realty",
-      description: "Seller representation for South Florida commercial and investment properties valued at $1,000,000 or more.",
+      description: "Seller representation for South Florida commercial and investment properties.",
     },
     schema: { name: "Commercial property seller representation", serviceType: "Commercial real estate seller representation" },
     hero: {
       eyebrow: "Commercial seller representation",
       h1: "Sell your South Florida commercial property",
-      lede: `${LISTING_REQUIREMENT} We handle pricing, marketing, offer review and closing for South Florida commercial property owners.`,
+      lede: "Prime 1 Realty represents commercial property owners throughout South Florida, including Miami-Dade, Broward, Palm Beach, Martin and St. Lucie counties, with a tailored disposition strategy, pricing guidance, professional presentation, qualified buyer outreach and transaction oversight.",
       image: "/images/rent/apartment-building-balconies.jpg",
       imageAlt: "Apartment building with balconies at sunset",
       bullets: ["Rent roll & operating statement review", "Pricing with comparable sales", "Due diligence & closing coordination"],
@@ -711,9 +712,9 @@ export const SERVICES: Record<string, ServicePageData> = {
       ],
     },
     faqs: [
-      { q: "What is the minimum commercial listing value?", a: LISTING_REQUIREMENT },
+      { q: "How are commercial listing opportunities evaluated?", a: LISTING_REQUIREMENT },
       { q: "Where does Prime 1 represent commercial sellers?", a: LISTING_COVERAGE },
-      { q: "Can Prime 1 list a medical office or an industrial property in South Florida?", a: "Owners of medical office, office, retail, industrial, mixed-use and other commercial assets expected to sell for $1,000,000 or more can request a seller consultation. We review the address, property records, timing and market before proposing a listing strategy." },
+      { q: "Can Prime 1 list a medical office or an industrial property in South Florida?", a: "Owners of medical office, office, retail, industrial, mixed-use and other commercial assets can request a seller consultation. We review the address, property records, timing and market before proposing a listing strategy." },
       { q: "What documents should a seller prepare?", a: "A current rent roll, 12–24 months of operating statements, leases, service contracts and any recent inspection or capital improvement records." },
     ],
     related: [LINK.commercial, LINK.cpm],

@@ -5,7 +5,7 @@ import { getAttribution, newEventId, setGoogleUserData, track } from "@/lib/meta
 import { cn } from "@/lib/utils";
 import { IconArrow, IconCheck, IconDoc, IconLock } from "@/components/icons";
 import { ASSOCIATION_TYPES } from "@/content/management";
-import { MANAGEMENT_FEE_FIELD, MANAGEMENT_FEES, MANAGEMENT_REQUIREMENT } from "@/content/lead-qualification";
+import { MANAGEMENT_FEE_FIELD, MANAGEMENT_REQUIREMENT } from "@/content/lead-qualification";
 
 const inputCls = "h-12 w-full rounded-xl border-[1.5px] border-line bg-white px-4 text-base text-ink outline-none placeholder:text-muted/60 focus:border-ink";
 const ROLES = ["Board president", "Board member / director", "Treasurer", "Secretary", "Community manager", "Developer / declarant", "Owner (not on the board)", "Commercial property owner / asset manager", "Other"];
@@ -43,7 +43,6 @@ export function ProposalForm({ variant = "card", id = "start", associationTypes 
         e.preventDefault();
         setErr("");
         const fd = new FormData(e.currentTarget);
-        if (fd.get("monthlyManagementFee") !== MANAGEMENT_FEES[1]) return setErr(MANAGEMENT_REQUIREMENT);
         const need: [string, string][] = [["associationName", "association or property name"], ["location", "property address"], ["propertyType", "property or association type"], ["units", "number of homes, units or tenant spaces"], ["budget", "annual operating budget"], ["contactName", "name"], ["boardRole", "role"], ["email", "email"], ["phone", "phone"], ["arrangement", "current management arrangement"]];
         for (const [k, l] of need) if (!String(fd.get(k) ?? "").trim()) return setErr(`Please add the ${l}.`);
         const services = fd.getAll("services").map(String);
@@ -75,12 +74,6 @@ export function ProposalForm({ variant = "card", id = "start", associationTypes 
       <p className="mt-1.5 text-[0.95rem] text-muted">Homeowners, condominium and commercial property owners&apos; associations and commercial properties throughout Florida.</p>
       <p className="mt-2 text-sm font-semibold">{MANAGEMENT_REQUIREMENT}</p>
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
-        <F label={MANAGEMENT_FEE_FIELD} id="p-fee" className="sm:col-span-2">
-          <select id="p-fee" name="monthlyManagementFee" className={inputCls} defaultValue="" required>
-            <option value="">Choose…</option>
-            {MANAGEMENT_FEES.map((fee) => <option key={fee}>{fee}</option>)}
-          </select>
-        </F>
         <F label="Association or property name" id="p-name" className="sm:col-span-2"><input id="p-name" name="associationName" className={inputCls} /></F>
         <F label="Property address" id="p-loc" className="sm:col-span-2"><input id="p-loc" name="location" autoComplete="street-address" placeholder="Street, city, ZIP" className={inputCls} /></F>
         <F label="Property or association type" id="p-type">
@@ -90,6 +83,7 @@ export function ProposalForm({ variant = "card", id = "start", associationTypes 
         <F label="Annual operating budget" id="p-budget">
           <select id="p-budget" name="budget" className={inputCls} defaultValue=""><option value="">Choose…</option>{BUDGETS.map((t) => <option key={t}>{t}</option>)}</select>
         </F>
+        <F label={MANAGEMENT_FEE_FIELD} id="p-fee" optional><input id="p-fee" name="monthlyManagementFee" maxLength={120} placeholder="If known" className={inputCls} /></F>
         <F label="Anticipated transition date" id="p-date" optional><input id="p-date" name="transitionDate" type="date" className={inputCls} /></F>
         <F label="Your name" id="p-contact"><input id="p-contact" name="contactName" autoComplete="name" className={inputCls} /></F>
         <F label="Your role (board position or owner)" id="p-role">

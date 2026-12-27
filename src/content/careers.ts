@@ -6,7 +6,7 @@ export const STATS = [
   { v: SPLIT_LABEL.residential, l: "Residential split", s: `Until the ${usd(OFFER.residential.cap)} anniversary-year cap, then 100%` },
   { v: SPLIT_LABEL.commercial, l: "Commercial split", s: `Through ${usd(OFFER.commercial.threshold)} qualifying GCI, then ${SPLIT_LABEL.commercialAbove}` },
   { v: `${usd(OFFER.fees.onboarding)} + ${usd(OFFER.fees.techMonthly)}/mo`, l: "Onboarding + technology", s: "No desk fee. No franchise fee." },
-  { v: "Tampa Bay & South Florida", l: "Current recruiting markets", s: "Tampa Bay REALTOR® association and MIAMI REALTORS® / RWorld markets." },
+  { v: "Tampa Bay & South Florida", l: "Initial recruiting markets", s: "Suncoast Tampa Association of REALTORS® (STAR) and MIAMI REALTORS® + RWorld markets, including Palm Beach and the Treasure Coast." },
 ];
 
 export const JOIN_STATS = STATS;
@@ -14,7 +14,7 @@ export const JOIN_STATS = STATS;
 export const FAQS = [
   {
     q: "Who is Prime 1 looking for?",
-    a: `Experienced, independently producing Real Estate Advisors in the Tampa Bay REALTOR® association and MIAMI REALTORS® / RWorld markets who want independent contractor affiliation: residential agents with ${STANDARDS.residentialLabel}, and commercial agents with ${STANDARDS.commercialLabel}. Prime 1 is not a training brokerage.`,
+    a: `Experienced, independently producing licensed Florida real estate agents who prioritize listings and want independent contractor affiliation: residential agents with ${STANDARDS.residentialLabel}, and commercial agents with ${STANDARDS.commercialLabel}. Each applicant is assessed individually; there is no fixed transaction count. Our initial recruiting campaigns focus on Tampa Bay and the MIAMI REALTORS® + RWorld markets of Miami-Dade, Broward, Palm Beach, Martin and St. Lucie; qualified Florida agents may apply statewide.`,
   },
   {
     q: "What is the residential split and cap?",
@@ -38,7 +38,7 @@ export const FAQS = [
   },
   {
     q: "Do I have to work from an office?",
-    a: "No. We currently recruit experienced agents in the Tampa Bay REALTOR® association and MIAMI REALTORS® / RWorld markets. Using the corporate office is optional. If you choose to use it, schedule your first visit for orientation and building access. After that you can use the office without scheduling each visit.",
+    a: "No. Our initial recruiting campaigns focus on Tampa Bay and the MIAMI REALTORS® + RWorld markets of Miami-Dade, Broward, Palm Beach, Martin and St. Lucie. Qualified Florida agents may apply from anywhere in the state. Using the corporate office is optional. If you choose to use it, schedule your first visit for orientation and building access. After that you can use the office without scheduling each visit.",
   },
   {
     q: "What happens to my MLS, association, listings and pending deals?",

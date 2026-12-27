@@ -13,11 +13,12 @@ const COMMERCIAL_DEALS = ["0", "1–3", "4–10", "11+"];
 const FOCUS = ["Residential", "Commercial", "Residential + commercial"] as const;
 const YEARS = ["Less than 2", "2–5", "5–10", "10+"];
 const ASSOC = [
-  "Greater Tampa REALTORS®",
-  "Pinellas REALTOR® Organization",
+  "Suncoast Tampa Association of REALTORS® (STAR)",
   "Orlando Regional REALTOR® Association",
-  "Miami REALTORS®",
-  "Broward, Palm Beaches & St. Lucie REALTORS®",
+  "MIAMI REALTORS® + RWorld (combined association)",
+  "Miami REALTORS® (legacy membership)",
+  "Broward, Palm Beaches & St. Lucie REALTORS® (legacy membership)",
+  "Martin County REALTORS® of the Treasure Coast (legacy membership)",
   "Naples Area Board of REALTORS®",
   "Northeast Florida Association of REALTORS®",
   "Other Florida association",

@@ -101,16 +101,13 @@ export function evaluate(a: Application) {
     const ok = typeLetter === prefix || (typeLetter === "BL" && prefix === "BK");
     if (!ok) flags.push(`Discrepancy: license type ${typeLetter} does not match number prefix ${prefix}`);
   }
-  if (track !== "commercial") {
-    const n = parseInt(a.closings, 10);
-    if (!(n >= STANDARDS.residentialMinClosings)) flags.push(`Below residential standard: reports ${a.closings || "no"} closings in 12 months (standard: ${STANDARDS.residentialLabel})`);
-  }
+  if (track !== "commercial" && (!a.closings || a.closings === "0")) flags.push("Recent residential production requires clarification; assess the full listing and sales history individually");
   if (track !== "residential" && !/sales and leasing/i.test(a.commercialExperience)) {
     flags.push(`Commercial: reports "${a.commercialExperience || "no"}" experience (standard: ${STANDARDS.commercialLabel})`);
   }
   if (/^yes/i.test(a.discipline)) flags.push("Applicant disclosed a complaint, restriction or discipline: review the DBPR record and decide whether a written explanation is needed");
   if (!a.currentBrokerage) flags.push("Current brokerage not provided");
-  return { flags, track, summary: flags.length ? `Flagged for review (${flags.length})` : "Meets the published standard (pending broker review)" };
+  return { flags, track, summary: flags.length ? `Flagged for review (${flags.length})` : "No automatic flags; license and production require broker review" };
 }
 
 export const dbprLink = () => "https://www.myfloridalicense.com/wl11.asp";
