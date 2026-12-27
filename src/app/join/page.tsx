@@ -173,7 +173,7 @@ export default function Join() {
         <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {[
             ["Transaction support", ["A designated transaction coordinator on every covered file", "Contract-to-close submission workflow", "SkySlope transaction management with DigiSign"]],
-            ["Technology", ["Virtual Office: documents, checklist, resources and tool access in one place", "MoxiWorks CRM, websites and marketing tools", "Company email and Agent Portal", "ADP for commission payments"]],
+            ["Technology", ["Virtual Office: documents, checklist, resources and tool access in one place", "MoxiWorks CRM, websites and marketing tools", "Company email", "ADP for commission payments"]],
             ["Marketing", ["Prime 1 brand standards and approved templates", "Listing marketing support", "Buildout for commercial listings, marketing and inquiries"]],
             ["Support", ["Broker of Record oversight of brokerage matters", "Administrative onboarding and transaction support", "Residential, commercial and association management under one firm"]],
           ].map(([t, items]) => (
@@ -186,7 +186,7 @@ export default function Join() {
         <div className="mt-6 grid gap-4 md:grid-cols-2">
           <div className="card p-6">
             <h3 className="text-xl">Commercial agents and Buildout</h3>
-            <p className="mt-2 text-muted">Commercial listings are marketed through the brokerage Buildout account: listing pages and flyers, the commercial listings feed on the Prime 1 website, and inquiries captured in Buildout. Affiliated commercial agents get a user on the brokerage account, set up during onboarding.</p>
+            <p className="mt-2 text-muted">Prime 1 Realty maintains a centralized Buildout platform for commercial property marketing. Individual platform access is considered based on demonstrated production, business requirements and Broker approval, subject to vendor-authorized availability. Individual access is not included in the monthly platform fee.</p>
           </div>
           <div className="card p-6">
             <h3 className="text-xl">Current recruiting markets. Office use is optional.</h3>
@@ -203,7 +203,7 @@ export default function Join() {
             ["Association & MLS", "We confirm what you need to keep or transfer your REALTOR® membership and get the MLS access you need through Prime 1 for your market. Any additional brokerage participation, agreement or fee is approved by the broker before you transfer."],
             ["Active listings", "Listing agreements belong to your current brokerage. Your instructions cover how to request a release or transfer with your current broker and seller, and when to update MLS and signage."],
             ["Pending transactions", "Pendings usually close where they were written. Your instructions cover how to confirm the split of earned commissions with your current broker before you move."],
-            ["Technology", "Company email, Agent Portal, MoxiWorks, SkySlope, ADP and (commercial) Buildout are set up after your license shows Prime 1."],
+            ["Technology", "Company email, Virtual Office, MoxiWorks, SkySlope and ADP are set up after your license shows Prime 1. Commercial marketing is managed by the brokerage; individual Buildout access requires approval."],
           ].map(([t, b]) => (
             <div key={t} className="card p-6">
               <h3 className="text-lg">{t}</h3>
