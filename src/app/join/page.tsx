@@ -10,8 +10,8 @@ import { handbookReviewReady, reviewDocs } from "@/lib/onboarding-docs";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
-  title: "Join Prime 1 Realty | Tampa Bay & South Florida Real Estate Advisors",
-  description: `Independent contractor affiliation for experienced, independently producing Real Estate Advisors in the Tampa Bay REALTOR® association and MIAMI REALTORS® / RWorld markets. Review our offer and apply online.`,
+  title: "Join Prime 1 Realty | Experienced Licensed Florida Real Estate Agents",
+  description: `Independent contractor affiliation for experienced, independently producing licensed Florida real estate agents. Initial recruiting campaigns focus on Tampa Bay and MIAMI REALTORS® + RWorld, including Palm Beach and the Treasure Coast. Review our offer and apply online.`,
   path: "/join",
   image: "/og/join.jpg",
 });
@@ -72,9 +72,9 @@ export default function Join() {
           <div className="lg:pt-4">
             <Breadcrumbs items={[{ label: "Join Prime 1", href: "/join" }]} tone="dark" />
             <p className="eyebrow mt-5 text-[#ff5a5a]">Join Prime 1 · Tampa Bay & South Florida</p>
-            <h1 className="mt-3 text-[2.05rem] leading-[1.06] md:text-[3.2rem]">Independent contractor affiliation for experienced Real Estate Advisors.</h1>
+            <h1 className="mt-3 text-[2.05rem] leading-[1.06] md:text-[3.2rem]">Elevate your listing business with Prime 1 Realty.</h1>
             <p className="mt-4 max-w-xl text-[1.02rem] text-white/80 md:text-lg">
-              Prime 1 Realty is designed for experienced, independently producing Real Estate Advisors. We are currently recruiting residential and commercial professionals in the Tampa Bay REALTOR® association and MIAMI REALTORS® / RWorld markets. The Broker of Record reviews and approves every application before any agreement, payment or license transfer.
+              Prime 1 Realty is a listing focused brokerage for experienced, independently producing licensed Florida real estate agents. Our initial recruiting campaigns focus on Tampa Bay and the MIAMI REALTORS® + RWorld markets of Miami-Dade, Broward, Palm Beach, Martin and St. Lucie. Qualified Florida agents may apply statewide. The Broker of Record reviews and approves every application before any agreement, payment or license transfer.
             </p>
             <dl className="mt-6 grid grid-cols-2 gap-2.5 md:max-w-lg">
               {STATS.map((s) => (
@@ -97,7 +97,7 @@ export default function Join() {
 
       {/* The offer */}
       <Section tone="paper" id="offer">
-        <Heading eyebrow="The offer" title="Your split, your cap and every fee" intro="Judge the offer on the business you already have." />
+        <Heading eyebrow="The offer" title="Your compensation and brokerage fees" intro="Judge the offer on the business you already have." />
         <div className="mt-8 grid gap-4 md:grid-cols-3">
           {[
             ["Residential (you generate)", `${SPLIT_LABEL.residential} until the ${usd(OFFER.residential.cap)} anniversary-year cap, then 100% on qualifying commissions for the rest of that year.`],
@@ -190,7 +190,7 @@ export default function Join() {
           </div>
           <div className="card p-6">
             <h3 className="text-xl">Current recruiting markets. Office use is optional.</h3>
-            <p className="mt-2 text-muted">We currently recruit in the Tampa Bay REALTOR® association and MIAMI REALTORS® / RWorld markets only. If you choose to use the corporate office, schedule your first visit for orientation and building access. After that, use the office without scheduling each visit.</p>
+            <p className="mt-2 text-muted">Our initial recruiting campaigns focus on Tampa Bay and the MIAMI REALTORS® + RWorld markets of Miami-Dade, Broward, Palm Beach, Martin and St. Lucie. Qualified Florida agents may apply statewide. If you choose to use the corporate office, schedule your first visit for orientation and building access. After that, use the office without scheduling each visit.</p>
           </div>
         </div>
       </Section>
