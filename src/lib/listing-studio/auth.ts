@@ -5,13 +5,20 @@ import {people,realEstateAdvisors,site} from "@/config/site";
 import {readAgent} from "@/lib/recruiting/token";
 import {ensureEnabled,studioMode,isStaging,read,write,hash,equal,StudioError} from "./store";
 import type {Profile} from "./schema";
+import {commercialWorkspaceAllowed} from "@/lib/commercial-workspace/access";
 const broker=people.antony,brokerEmail=broker.email, id="broker_challenge";
 const secret=()=>{const s=process.env.LISTING_STUDIO_KEY;if(!s||s.length<32)throw new StudioError(503,"Secure authentication not configured.");return s}
 const sign=(s:string)=>createHmac("sha256",secret()).update("listing-broker-v1:"+s).digest("base64url");
 const session=(at:number)=>{const p=Buffer.from(JSON.stringify({email:brokerEmail,exp:at+8*3600000})).toString("base64url");return p+"."+sign(p)};
 function brokerSession(t:string){try{const [p,s,...extra]=t.split(".");if(extra.length||!p||!s||!equal(sign(p),s))return false;const d=JSON.parse(Buffer.from(p,"base64url").toString());return d.email===brokerEmail&&d.exp>Date.now()}catch{return false}}
-export async function actor():Promise<Profile|null>{ensureEnabled();const jar=await cookies();if(brokerSession(jar.get("p1_listing_broker")?.value||""))return {id:"broker",name:broker.name,email:brokerEmail,phone:site.phone.display,license:"Broker of Record",photo:broker.image,bio:broker.bio[0],role:"broker"};
- const t=readAgent(jar.get("p1_vo")?.value,["affiliated"]);if(!t||t.a.track==="commercial")return null;
+export async function brokerAuthenticated():Promise<boolean>{
+ if(studioMode()==="disabled")return false;
+ const jar=await cookies();
+ return brokerSession(jar.get("p1_listing_broker")?.value||"");
+}
+export async function actor(kind:"residential"|"commercial"="residential"):Promise<Profile|null>{ensureEnabled();const jar=await cookies();if(brokerSession(jar.get("p1_listing_broker")?.value||""))return {id:"broker",name:broker.name,email:brokerEmail,phone:site.phone.display,license:"Broker of Record",photo:broker.image,bio:broker.bio[0],role:"broker"};
+ const t=readAgent(jar.get("p1_vo")?.value,["affiliated"]);if(!t)return null;
+ if(kind==="commercial"?!(process.env.COMMERCIAL_STUDIO_ACTIVATED==="true"&&commercialWorkspaceAllowed(t)):t.a.track==="commercial")return null;
  const p=studioMode()==="blob-preview"?undefined:realEstateAdvisors.find(x=>x.email.toLowerCase()===t.a.email.toLowerCase());
  if(p)return {id:t.a.id,name:p.name,email:p.email,phone:p.phone.display,license:t.a.license,photo:p.image,bio:p.bio[0],role:"advisor"};
  if(isStaging()&&t.a.email==="sample@fictional.invalid")return {id:t.a.id,name:"Sample Real Estate Advisor",email:"sample@fictional.invalid",phone:"(305) 555 0100",license:"Fictional staging profile",photo:null,bio:"Illustrative profile for review only. Broker oversight and direct seller representation.",role:"advisor"};

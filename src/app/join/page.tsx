@@ -6,7 +6,7 @@ import { JoinForm } from "@/components/join/JoinForm";
 import { IconArrow, IconCheck, IconDoc } from "@/components/icons";
 import { COMMERCIAL_SCENARIOS, FEE_TABLE, OFFER, RESIDENTIAL_SCENARIOS, SCENARIO_NOTE, SPLIT_LABEL, STANDARDS, usd, type Scenario } from "@/config/offer";
 import { FAQS, STATS } from "@/content/careers";
-import { handbookReviewReady, reviewDocs } from "@/lib/onboarding-docs";
+import { handbookReviewReady, reviewDocs, packetReleasePending } from "@/lib/onboarding-docs";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({
@@ -91,7 +91,7 @@ export default function Join() {
             </div>
             <p className="mt-4 text-sm text-white/60">For residential agents with {STANDARDS.residentialLabel}, and commercial agents with {STANDARDS.commercialLabel}.</p>
           </div>
-          <JoinForm />
+          <JoinForm releasePending={packetReleasePending()} />
         </div>
       </section>
 

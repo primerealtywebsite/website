@@ -22,8 +22,10 @@ const nextConfig: NextConfig = {
   // Agent onboarding PDFs live outside /public (never crawlable) and are read at runtime by these routes.
   outputFileTracingIncludes: {
     "/api/listing-studio": ["./public/images/brand/prime1-realty-logo.png", "./public/images/team/**/*"],
-    "/api/agent-docs": ["./private/onboarding/**/*", "./onboarding-encrypted/**/*"],
-    "/api/onboarding/sign": ["./private/onboarding/**/*", "./onboarding-encrypted/**/*"],
+    "/api/commercial-studio": ["./public/images/brand/prime1-realty-logo.png", "./public/images/team/**/*"],
+    "/api/agent-docs": ["./onboarding-encrypted/**/*"],
+    "/join/onboarding": ["./onboarding-encrypted/**/*"],
+    "/api/onboarding/sign": ["./onboarding-encrypted/**/*"],
   },
   images: {
     qualities: [70, 75, 85],
@@ -110,6 +112,16 @@ const nextConfig: NextConfig = {
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
         ],
       },
+      ...["/virtual-office", "/join/:flow(onboarding|review|status)"].map(source => ({
+        source,
+        headers: [
+          { key: "Cache-Control", value: "private, no-store" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" },
+        ],
+      })),
     ];
   },
 };

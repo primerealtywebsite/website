@@ -3,6 +3,8 @@
  * kept in the Virtual Office. Prime 1 keeps its existing REALTOR® association and MLS setup; any
  * additional brokerage participation, agreement or fee needs the broker's approval before the transfer.
  */
+import { COMMERCIAL_PLATFORM_POLICY, OFFER, usd } from "@/config/offer";
+
 export const TRANSITION = [
   {
     title: "1. License transfer (DBPR)",
@@ -17,7 +19,7 @@ export const TRANSITION = [
   {
     title: "2. REALTOR® association and MLS access",
     items: [
-      "Tell the Prime 1 office your current association and MLS. We confirm, for your market, whether you keep or transfer your membership and how you get MLS access through Prime 1.",
+      "Tell the Prime 1 office your current association, MLS and intended Florida market. We confirm whether you keep or transfer your membership and how you get MLS access through Prime 1. Additional associations are considered based on demand and approved affiliation.",
       "Complete the association's office-change (transfer) form and pay any association fees that apply to you.",
       "Request your MLS office change to Prime 1 Realty after your license shows Prime 1. Confirm your Supra eKEY / lockbox access is moved too.",
       "Do not assume saved searches, client portals or lockbox access transfer automatically. Export what you need before your old MLS office access ends.",
@@ -46,7 +48,7 @@ export const TRANSITION = [
       "Company email: set up by the office after affiliation.",
       "MoxiWorks (CRM, website, marketing) and SkySlope with DigiSign: activation invitations follow your Virtual Office access.",
       "ADP: activate your account when invited and complete your commission payment and direct deposit forms. ADP is how Prime 1 pays agents.",
-      "Prime 1 Realty maintains a centralized Buildout platform for commercial property marketing. Individual platform access is considered based on demonstrated production, business requirements and Broker approval, subject to vendor-authorized availability. Individual access is not included in the monthly platform fee.",
+      COMMERCIAL_PLATFORM_POLICY,
       "Update your email signature, business cards, social profiles and website to show Prime 1 Realty and follow Florida advertising rules.",
     ],
   },
@@ -55,9 +57,10 @@ export const TRANSITION = [
 /** Virtual Office onboarding checklist (mirrors the Agent Onboarding Checklist PDF). */
 export const VO_CHECKLIST = [
   { group: "License & association", items: ["License shows Prime 1 Realty on DBPR", "Association transfer form submitted and fees paid", "MLS office changed to Prime 1; Supra eKEY updated"] },
-  { group: "Accounts", items: ["Company email activated", "Virtual Office access confirmed", "MoxiWorks account activated and profile complete", "SkySlope and DigiSign activated", "ADP account activated; commission payment and direct deposit forms submitted"] },
-  { group: "Commercial (if applicable)", items: ["Brokerage-managed Buildout marketing process reviewed; individual access only if separately approved", "Commercial listing and inquiry routing confirmed with the broker"] },
+  { group: "Accounts", items: ["Company email activated", "Virtual Office access verified", "MoxiWorks account activated and profile complete", "SkySlope and DigiSign activated", "ADP account activated; commission payment and direct deposit forms submitted"] },
+  { group: "Commercial (if applicable)", items: ["Broker managed commercial marketing and any separately approved individual access confirmed", "Commercial listing and inquiry routing confirmed with the broker"] },
+  { group: "Payment setup", items: [`One-time ${usd(OFFER.fees.onboarding)} onboarding payment reconciled; no duplicate charge`, `${usd(OFFER.fees.techMonthly)} monthly platform payment authorization confirmed`, "Applicable insurance and separately authorized costs disclosed under the executed agreement"] },
   { group: "Policies", items: ["Handbook policies reviewed: Code of Conduct, Confidentiality, Ethics, Data Protection", "Transaction submission workflow reviewed"] },
-  { group: "Producer Activation", items: ["14-day Producer Activation Program started", "Broker onboarding session completed"] },
+  { group: "Producer Activation", items: [`${OFFER.activationDays}-day Producer Activation readiness review started`, "Broker readiness decision recorded; company opportunities are discretionary"] },
   { group: "Corporate office (optional)", items: ["First visit scheduled for orientation and building access (only if you plan to use the office)"] },
 ];

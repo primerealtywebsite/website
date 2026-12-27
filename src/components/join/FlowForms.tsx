@@ -54,15 +54,16 @@ export function MessageForm({ t, kind }: { t: string; kind: "speak" | "info" }) 
 }
 
 /** Broker decision form. Approval requires the DBPR result and the discipline review to be recorded. */
-export function DecisionForm({ t }: { t: string }) {
+export function DecisionForm({ t, requireNewBilling=false }: { t: string; requireNewBilling?:boolean }) {
   const [decision, setDecision] = useState<"approve" | "decline" | "info" | "">("");
   const [dbpr, setDbpr] = useState("");
   const [reviewed, setReviewed] = useState(false);
+  const [newBillingEnrollment,setNewBillingEnrollment]=useState(false);
   const [note, setNote] = useState("");
   const [state, setState] = useState<"idle" | "sending">("idle");
   const [result, setResult] = useState<{ status: string; emailed: boolean } | null>(null);
   const [err, setErr] = useState("");
-  const blocked = decision === "approve" && (dbpr !== "Current, Active" || !reviewed);
+  const blocked = decision === "approve" && (dbpr !== "Current, Active" || !reviewed || (requireNewBilling&&!newBillingEnrollment));
 
   if (result)
     return (
@@ -77,7 +78,7 @@ export function DecisionForm({ t }: { t: string }) {
         setErr("");
         if (!decision) return setErr("Choose a decision.");
         setState("sending");
-        const { ok, j } = await post("/api/join/decision", { t, decision, dbpr, disciplineReviewed: reviewed, note });
+        const { ok, j } = await post("/api/join/decision", { t, decision, dbpr, disciplineReviewed: reviewed, newBillingEnrollment, note });
         setState("idle");
         if (!ok) return setErr(j.error || "Could not record the decision.");
         setResult({ status: j.status, emailed: j.emailed });
@@ -88,11 +89,11 @@ export function DecisionForm({ t }: { t: string }) {
         <legend className="mb-2 text-sm font-semibold">1. What does DBPR show for this license?</legend>
         <select value={dbpr} onChange={(e) => setDbpr(e.target.value)} className={cn(inputCls, "h-12 py-0")}>
           <option value="">Choose after checking DBPR…</option>
-          {["Current, Active", "Inactive", "Delinquent / null and void", "Not found / number could not be verified", "Active with restrictions or discipline"].map((o) => <option key={o}>{o}</option>)}
+          {["Current, Active", "Inactive", "Delinquent / null and void", "Not found / number could not be verified", "DBPR unavailable / verification pending", "Active with restrictions or discipline"].map((o) => <option key={o}>{o}</option>)}
         </select>
         <label className="mt-2 flex items-start gap-2 text-sm">
           <input type="checkbox" checked={reviewed} onChange={(e) => setReviewed(e.target.checked)} className="mt-0.5 size-4 accent-red" />
-          I reviewed restrictions, disciplinary findings, complaints and any material discrepancies in the record.
+          I personally matched the applicant’s identity and license number and reviewed restrictions, disciplinary findings, complaints and any material discrepancies in the DBPR record.
         </label>
       </fieldset>
       <fieldset>
@@ -110,8 +111,9 @@ export function DecisionForm({ t }: { t: string }) {
             </button>
           ))}
         </div>
-        {decision === "approve" && dbpr && dbpr !== "Current, Active" && <p className="mt-2 text-sm font-semibold text-red-deep">Approval is blocked: the license must show Current, Active on DBPR. Request more information or decline.</p>}
+        {decision === "approve" && dbpr && dbpr !== "Current, Active" && <p className="mt-2 text-sm font-semibold text-red-deep">Approval is blocked until DBPR verification is complete and the license is Current, Active. Leave pending, request more information, or decline.</p>}
       </fieldset>
+      {requireNewBilling && decision==="approve" && <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={newBillingEnrollment} onChange={e=>setNewBillingEnrollment(e.target.checked)} className="mt-1 size-4 accent-red"/>I have checked the existing billing records and confirm this is a new applicant who has not already paid the onboarding fee or started a platform subscription.</label>}
       <label className="block">
         <span className="mb-1 block text-sm font-semibold">3. Message to the applicant {decision === "info" ? "(required)" : "(optional)"}</span>
         <textarea rows={4} value={note} onChange={(e) => setNote(e.target.value)} className={inputCls} placeholder={decision === "info" ? "e.g. Please provide a written explanation of the 2023 complaint shown on DBPR." : decision === "decline" ? "Optional. Leave blank to send the standard neutral decline." : "Optional welcome note"} />
@@ -155,7 +157,7 @@ export function BrokerConfirmForm({ t, act }: { t: string; act: "affiliate" | "p
 }
 
 /** Agent e-signature. */
-export function SignForm({ t, name, acks, docs }: { t: string; name: string; acks: string[]; docs: { title: string; url: string }[] }) {
+export function SignForm({ t, name, acks, docs, packetVersion, reviewedDigest }: { packetVersion: string; reviewedDigest: string; t: string; name: string; acks: string[]; docs: { title: string; url: string }[] }) {
   const [typed, setTyped] = useState("");
   const [initials, setInitials] = useState("");
   const [checked, setChecked] = useState<string[]>([]);
@@ -171,7 +173,7 @@ export function SignForm({ t, name, acks, docs }: { t: string; name: string; ack
         setErr("");
         if (checked.length !== acks.length) return setErr("Please initial every handbook acknowledgment.");
         setState("sending");
-        const { ok, j } = await post("/api/onboarding/sign", { t, name: typed, initials, acks: checked, consent, reviewed });
+        const { ok, j } = await post("/api/onboarding/sign", { t, name: typed, initials, acks: checked, consent, reviewed, packetVersion, reviewedDigest });
         if (!ok) {
           setState("idle");
           return setErr(j.error || "Could not record your signature.");
@@ -182,6 +184,7 @@ export function SignForm({ t, name, acks, docs }: { t: string; name: string; ack
     >
       <div>
         <p className="text-sm font-semibold">Documents you are signing</p>
+        <p className="text-xs text-muted">Document version: {packetVersion}</p>
         <ul className="mt-2 space-y-1.5">
           {docs.map((d) => (
             <li key={d.url}><a href={d.url} target="_blank" rel="noopener" className="font-semibold text-red underline">{d.title}</a></li>
@@ -222,20 +225,23 @@ export function SignForm({ t, name, acks, docs }: { t: string; name: string; ack
 }
 
 /** Onboarding fee step: Stripe Checkout, or the sandbox (no real charge) outside production. */
-export function PayStep({ t, mode, amount, payUrl = "", broker = "", phone = "" }: { t: string; mode: "stripe" | "sandbox" | "office"; amount: string; payUrl?: string; broker?: string; phone?: string }) {
+export function PayStep({ t, mode, amount, payUrl = "", broker = "", phone = "", returned=false, testOnly=true }: { t: string; mode: "stripe" | "sandbox" | "office" | "review"; amount: string; payUrl?: string; broker?: string; phone?: string; returned?:boolean; testOnly?:boolean }) {
   const [err, setErr] = useState("");
   const router = useRouter();
   const [state, setState] = useState<"idle" | "sending">("idle");
-  const go = async (simulate?: "success" | "fail") => {
+  const [pending,setPending]=useState(returned);
+  const go = async (simulate?: "success" | "fail",poll=false) => {
     setErr("");
     setState("sending");
-    const { ok, j } = await post("/api/onboarding/pay", { t, simulate });
+    const { ok, j } = await post("/api/onboarding/pay", { t, simulate, poll });
     if (ok && j.url) return void (window.location.href = j.url);
     if (ok && j.t) return void router.push(`/join/onboarding?t=${encodeURIComponent(j.t)}`);
     setState("idle");
+    if(j.pending)setPending(true);
     if (j.failed && j.url) return void (window.location.href = j.url);
     setErr(j.error || "Payment could not start.");
   };
+  if (mode === "review") return <div className="rounded-xl bg-paper p-4 text-sm">The broker is verifying the existing onboarding payment record. Do not make a second payment. Contact the broker for confirmation.</div>;
   if (mode === "office")
     return (
       <div className="rounded-xl bg-paper p-4 text-[0.95rem]">
@@ -255,7 +261,7 @@ export function PayStep({ t, mode, amount, payUrl = "", broker = "", phone = "" 
           </div>
         </>
       ) : (
-        <button onClick={() => go()} disabled={state === "sending"} className="btn btn-red">{state === "sending" ? "Opening secure checkout…" : `Pay ${amount} securely`} <IconArrow size={18} /></button>
+        <div><p className="mb-3 text-sm">{testOnly?"Sandbox checkout only. Card or ACH. No real charge.":"Pay securely by card or ACH bank payment."}</p>{pending&&<p className="mb-3 text-sm">Verify the existing payment before attempting anything again.</p>}<button onClick={() => go(undefined,pending)} disabled={state === "sending"} className="btn btn-red">{state === "sending" ? "Checking secure payment…" : pending ? "Check payment status" : `Pay ${amount} securely`} <IconArrow size={18} /></button></div>
       )}
       <Err msg={err} />
     </div>
@@ -282,4 +288,26 @@ export function LostLinkForm() {
       <button className="btn btn-ink">Request my link</button>
     </form>
   );
+}
+
+/** Separate, explicit recurring authorization after broker-confirmed affiliation. */
+export function MonthlyPaymentForm({t,returned=false,testOnly=true}:{t:string;returned?:boolean;testOnly?:boolean}){
+ const [consent,setConsent]=useState(false),[pending,setPending]=useState(returned),[complete,setComplete]=useState(false),[busy,setBusy]=useState(false),[err,setErr]=useState("");
+ async function act(poll:boolean){
+  setBusy(true);setErr("");
+  try{
+   const {ok,j}=await post("/api/onboarding/monthly",{t,consent:!poll&&consent,poll});
+   if(ok&&j.url){window.location.href=j.url;return;}
+   if(ok&&j.complete){setComplete(true);return;}
+   if(j.pending)setPending(true);
+   setErr(j.error||"Billing requires review. Do not pay again.");
+  }catch{setErr("Could not verify billing. Check again before attempting another payment.");}finally{setBusy(false);}
+ }
+ if(complete)return <Done>{testOnly?"Stripe sandbox confirmed the $59 monthly subscription and first payment. No actual charge.":"Your $59 monthly subscription and first payment are confirmed."}</Done>;
+ return <div className="space-y-3"><p className="text-sm">The $59 monthly technology and platform fee is separate from the one-time onboarding fee. {testOnly?" This checkout is test mode only.":""}</p>
+ {!pending&&<label className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-1 size-4 accent-red" checked={consent} onChange={e=>setConsent(e.target.checked)}/>I authorize the $59 recurring monthly fee, beginning upon completion of the subscription checkout and continuing monthly under the agreement.</label>}
+ {pending&&<p className="text-sm">Check the existing payment status before attempting any additional payment.</p>}
+ <button type="button" className="btn btn-red" disabled={busy||(!pending&&!consent)} onClick={()=>act(pending)}>{busy?"Checking…":pending?"Check subscription status":"Continue to secure monthly checkout"}</button>
+ {!pending&&<button type="button" className="btn btn-ghost ml-2" disabled={busy} onClick={()=>act(true)}>Check existing subscription</button>}
+ <Err msg={err}/></div>;
 }
