@@ -9,6 +9,7 @@ import { TRANSITION, VO_CHECKLIST } from "@/content/transition";
 import { packetLinks } from "@/lib/onboarding-docs";
 import { readAgent } from "@/lib/recruiting/token";
 import { pageMeta } from "@/lib/seo";
+import { studioMode } from "@/lib/listing-studio/store";
 
 export const metadata = pageMeta({ title: "Agent Login · Virtual Office | Prime 1 Realty", description: "Virtual Office for affiliated Prime 1 Realty agents.", path: "/virtual-office", noindex: true });
 
@@ -68,6 +69,7 @@ async function Office({ searchParams }: Pick<PageProps<"/virtual-office">, "sear
         <p className="mt-2 text-sm text-muted">Administrative questions (records, accounts, paperwork): <a href={`mailto:${site.email}`} className="underline">{site.email}</a>, {site.hours.label}.</p>
       </div>
 
+      {studioMode() !== "disabled" && a.track !== "commercial" && <div className="card p-5 md:p-6"><h2 className="font-sans text-lg font-bold">Residential listing presentations</h2><p className="mt-1 text-muted">Prepare and submit an approved Prime 1 presentation for broker review. No seller delivery or marketing expense is authorized by a draft.</p><a href="/virtual-office/listing-studio" className="mt-3 inline-block font-semibold text-red underline">Open Listing Presentation Studio</a></div>}
       <div className="card p-5 md:p-6">
         <h2 className="font-sans text-lg font-bold">Executed documents</h2>
         <p className="mt-1 text-sm text-muted">Signed electronically by {tok.sig?.name ?? `${a.first} ${a.last}`}{tok.sig ? ` on ${new Date(tok.sig.at).toLocaleDateString("en-US", { dateStyle: "long" })}` : ""}. Affiliated {tok.aff ? new Date(tok.aff.at).toLocaleDateString("en-US", { dateStyle: "long" }) : ""}.</p>
