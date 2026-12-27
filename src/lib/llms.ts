@@ -24,7 +24,7 @@ const FACTS = [
   `Office: ${addr} (corporate office). Office hours: ${site.hours.label}.`,
   `Phone: ${site.phone.display}. Office hours ${site.hours.label}; ${site.hours.note.toLowerCase()}. Prime 1 Property Management provides ${site.phone.emergency}. The line is for calls only and does not receive text messages.`,
   `Email: ${site.email}. Agent affiliation: ${u("/join")}.`,
-  `Seller inquiries: South Florida, specifically ${LISTING_REGION}. ${LISTING_REQUIREMENT}`,
+  `Seller inquiries: residential in Tampa Bay and South Florida; commercial in South Florida, specifically ${LISTING_REGION}. ${LISTING_REQUIREMENT}`,
   `Tampa Bay commercial association proposals: ${u(TAMPA_COMMERCIAL_CAM_PATH)}. ${MANAGEMENT_REQUIREMENT}`,
   `MLS: listing data comes from the Internet Data Exchange program of ${site.mls}; each listing shows its listing brokerage. Live home search: ${idx.search}`,
 ];
@@ -41,7 +41,7 @@ const HOW_TO_CONTACT = [
   `South Florida commercial sellers: ${u("/sales_acquisitions")}. Residential sellers: ${u("/sell-your-home")}.`,
   `Tampa Bay commercial association boards: submit an RFP or request a proposal at ${u(TAMPA_COMMERCIAL_CAM_PATH)}.`,
   `Association management proposals: ${u("/property_management")}.`,
-  `Experienced, producing Florida agents: review the offer and apply at ${u("/join")}. Every application stays pending until the broker decides.`,
+  `Experienced licensed Florida real estate agents: review the offer and apply at ${u("/join")}. Every application stays pending until the broker decides.`,
 ];
 
 export function llmsTxt() {
@@ -106,7 +106,7 @@ export function llmsFullTxt() {
     out.push("### FAQ", ...s.faqs.flatMap((f) => [`**Q: ${f.q}**`, `A: ${f.a}`, ""]));
   }
 
-  out.push("## Join Prime 1 (experienced Florida agents)", `URL: ${u("/join")}`, "", ...AGENT_FAQS.flatMap((f) => [`**Q: ${f.q}**`, `A: ${f.a}`, ""]));
+  out.push("## Join Prime 1 (experienced Florida advisors)", `URL: ${u("/join")}`, "", ...AGENT_FAQS.flatMap((f) => [`**Q: ${f.q}**`, `A: ${f.a}`, ""]));
 
   for (const a of AREAS) {
     out.push(`## Living in ${a.name} (${a.county})`, `URL: ${u(`/areas/${a.slug}`)}`, "", a.answer, "");
