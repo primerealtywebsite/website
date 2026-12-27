@@ -1,0 +1,46 @@
+name: One-time Prime 1 R3 branch import
+on:
+  push:
+    branches: [release/virtual-office-r3-20261227]
+    paths: [prime1-r3-release.zip]
+permissions:
+  contents: write
+jobs:
+  import:
+    if: github.repository == 'primerealtywebsite/website' && github.ref == 'refs/heads/release/virtual-office-r3-20261227'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: release/virtual-office-r3-20261227
+      - name: Verify and import approved release archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/release/virtual-office-r3-20261227
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          echo '4c30fa3a7ee2ce083c1f30c64465f3ac6ed57b67105af466e5b4bf593dcedc28  prime1-r3-release.zip' | sha256sum -c -
+          python3 - <<'PY'
+          from pathlib import Path, PurePosixPath
+          import zipfile
+          root = Path.cwd()
+          with zipfile.ZipFile('prime1-r3-release.zip') as z:
+              files = z.infolist()
+              assert len(files) == 85 and z.testzip() is None
+              for f in files:
+                  p = PurePosixPath(f.filename)
+                  assert not f.is_dir() and not p.is_absolute() and '..' not in p.parts
+                  assert p.parts[0] in ('src', 'scripts', 'onboarding-encrypted') or str(p) in ('.vercelignore', 'next.config.ts')
+                  assert not str(p).endswith('.pdf') and not any(part in ('private', '.env', 'node_modules', '.next') for part in p.parts)
+                  out = root.joinpath(*p.parts)
+                  out.parent.mkdir(parents=True, exist_ok=True)
+                  out.write_bytes(z.read(f))
+          PY
+          git add -- .vercelignore next.config.ts src scripts onboarding-encrypted
+          git rm -- prime1-r3-release.zip .github/workflows/prime1-r3-import.yml
+          git diff --cached --check
+          git config user.name 'Prime 1 release automation'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Prepare reviewed R3 Virtual Office release without activation'
+          git push origin HEAD:refs/heads/release/virtual-office-r3-20261227
