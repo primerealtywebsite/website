@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { BrokerConfirmForm, DecisionForm } from "@/components/join/FlowForms";
 import { FlowLoading, FlowShell, Notice, NotAvailable } from "@/components/join/Shell";
+import { documentReleaseHold } from "@/lib/onboarding-docs";
 import { readBroker } from "@/lib/recruiting/token";
 import { dbprLink } from "@/lib/recruiting/workflow";
 import { pageMeta } from "@/lib/seo";
@@ -58,6 +59,7 @@ async function Review({ searchParams }: Pick<PageProps<"/join/review">, "searchP
         <p className="mt-2 text-xs text-muted">Search {a.license} or the applicant&apos;s name. DBPR does not allow automated lookups, so the result you record below is the verification of record.</p>
       </div>
       <div className="card p-5 md:p-6"><DecisionForm t={token} /></div>
+      {documentReleaseHold() && <Notice>The current agreement packet is awaiting final release. Applications remain available for review and follow-up, but approval and new agreement issuance are held until the replacement packet is ready.</Notice>}
       <Notice>Approving sends the agent their personal onboarding link (sign, pay, transfer). Declining sends a neutral decline; no agreement was issued and nothing was charged. If you approve and later need to withdraw, ask for {a.id} to be added to REVOKED_APPLICANTS.</Notice>
     </FlowShell>
   );
