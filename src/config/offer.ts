@@ -17,8 +17,7 @@ export const OFFER = {
 
 /** Approved review standards (applied as flags for the broker; nothing is auto-declined). */
 export const STANDARDS = {
-  residentialMinClosings: 6,
-  residentialLabel: "6 or more closed residential transactions in the last 12 months",
+  residentialLabel: "verifiable listing and sales experience and independent business development",
   commercialLabel: "established commercial sales AND leasing experience",
 } as const;
 

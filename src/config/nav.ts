@@ -19,8 +19,8 @@ export const NAV: NavGroup[] = [
     label: "Sell",
     href: "/sell-your-home",
     items: [
-      { label: "Sell your home", href: "/sell-your-home", desc: "Homes valued at $1,000,000 or more" },
-      { label: "Sell commercial property", href: "/sales_acquisitions", desc: "Sales of $1,000,000 or more" },
+      { label: "Sell your home", href: "/sell-your-home", desc: "Private residential listing consultation" },
+      { label: "Sell commercial property", href: "/sales_acquisitions", desc: "Confidential investment property consultation" },
     ],
   },
   {
