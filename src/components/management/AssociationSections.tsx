@@ -3,6 +3,7 @@ import { TrackedLink } from "@/components/analytics/Tracked";
 import { IconPhone } from "@/components/icons";
 import { BOARD_DECIDES, DELIVERABLES, ELIGIBILITY, MANAGER_HANDLES, SERVICE_CRITERIA, STATUTE_NOTE } from "@/content/management";
 import { site } from "@/config/site";
+import { DBPR_LICENSE_SEARCH } from "@/config/dbpr";
 
 /** Board-facing sections for /property_management: criteria, deliverables, responsibilities, process, residents. */
 export function AssociationSections() {
@@ -54,7 +55,7 @@ export function AssociationSections() {
           {[
             ["How to choose a management company", "Licensing, scope, site coverage, reporting, financial controls and the transition plan, with the questions to ask.", "/blog/how-to-choose-a-community-association-management-company-in-florida"],
             ["Designated CAM and CAM licensing explained", "The difference between an individual CAM license, a CAM firm license and a firm's designated manager.", "/blog/florida-designated-cam-license-explained"],
-            ["Verify a license on DBPR", "Look up any Florida community association manager or management firm on the state license search.", "https://www.myfloridalicense.com/wl11.asp"],
+            ["Verify a license on DBPR", "Look up any Florida community association manager or management firm on the state license search.", DBPR_LICENSE_SEARCH],
           ].map(([t, b, h]) => (
             <a key={t} href={h} {...(h.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})} className="card group p-6 transition hover:-translate-y-0.5">
               <h3 className="text-xl group-hover:underline">{t}</h3>

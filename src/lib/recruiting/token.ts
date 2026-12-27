@@ -41,8 +41,12 @@ export type AgentToken = {
   a: Applicant;
   iat: number;
   exp: number;
+  /** Broker-approved immutable contract packet; absent only on legacy links. */
+  packetVersion?: string;
+  /** Exact durable broker decision authorizing this version. */
+  approvalId?: string;
   /** e-signature record (stage >= signed) */
-  sig?: { at: string; name: string; ip?: string };
+  sig?: { at: string; name: string; ip?: string; packetVersion?: string; docs?: { title: string; sha256: string }[] };
   /** payment record (stage >= paid) */
   pay?: { at: string; ref: string; mode: "stripe" | "sandbox" | "invoice" };
   /** affiliation confirmed (stage = affiliated) */
@@ -95,8 +99,8 @@ function encode(p: Payload) {
 
 function decode(token: string | null | undefined): Payload | null {
   if (!token || token.length > 6000) return null;
-  const [body, sig] = token.split(".");
-  if (!body || !sig) return null;
+  const [body, sig, ...rest] = token.split(".");
+  if (!body || !sig || rest.length) return null;
   let expected: Buffer;
   try {
     expected = Buffer.from(mac(body));
@@ -108,7 +112,11 @@ function decode(token: string | null | undefined): Payload | null {
   try {
     const p = JSON.parse(unb64(body)) as Payload;
     if (!p.exp || p.exp * 1000 < Date.now()) return null;
-    if (revoked().has(p.a.id)) return null;
+    if (revoked().has(p.a.id.toUpperCase())) return null;
+    // Optional per-applicant cutoff for previously forwarded or compromised access links.
+    const cutoffs = JSON.parse(process.env.RECRUITING_REVOKED_BEFORE || "{}") as Record<string, number>;
+    const cutoff = cutoffs[p.a.id.toUpperCase()];
+    if (typeof cutoff === "number" && p.iat <= cutoff) return null;
     return p;
   } catch {
     return null;
@@ -121,7 +129,7 @@ function revoked() {
 
 const now = () => Math.floor(Date.now() / 1000);
 
-export function agentToken(a: Applicant, st: Stage, extra: Partial<Pick<AgentToken, "sig" | "pay" | "aff">> = {}) {
+export function agentToken(a: Applicant, st: Stage, extra: Partial<Pick<AgentToken, "sig" | "pay" | "aff" | "packetVersion" | "approvalId">> = {}) {
   return encode({ k: "agent", st, a, iat: now(), exp: now() + TTL[st], ...extra });
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { privatePath } from "@/lib/private-pages";
 import { site } from "@/config/site";
 
 /**
@@ -142,7 +143,7 @@ function sendLinkedIn(event: StandardEvent) {
 
 /** Enhanced conversions: give Google the submitted email/phone (hashed by gtag) before a lead conversion fires. */
 export function setGoogleUserData(u: { email?: string; phone?: string; firstName?: string; lastName?: string }) {
-  if (typeof window === "undefined" || !window.gtag) return;
+  if (typeof window === "undefined" || privatePath(window.location.pathname) || !window.gtag) return;
   const digits = (u.phone ?? "").replace(/\D/g, "");
   const phone = digits.length === 10 ? `+1${digits}` : digits.length === 11 ? `+${digits}` : undefined;
   window.gtag("set", "user_data", {
@@ -240,6 +241,7 @@ function clean(params: TrackParams) {
 export function track(event: StandardEvent, params: TrackParams = {}, opts: { eventId?: string; server?: boolean } = {}) {
   if (typeof window === "undefined") return;
   const eventId = opts.eventId ?? newEventId();
+  if (privatePath(window.location.pathname)) return eventId;
   const payload = clean({ ...serviceParams(params), ...params, page_path: window.location.pathname });
   window.fbq?.("track", event, payload, { eventID: eventId });
   try {
@@ -275,7 +277,7 @@ export function track(event: StandardEvent, params: TrackParams = {}, opts: { ev
 
 /** Custom events (button clicks, funnel progress). Browser only. Sent to Meta and to Google Ads with the same data. */
 export function trackCustom(name: string, params: TrackParams = {}) {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || privatePath(window.location.pathname)) return;
   const payload = clean({ ...serviceParams(params), ...params, page_path: window.location.pathname });
   window.fbq?.("trackCustom", name, payload);
   try {

@@ -5,11 +5,13 @@ import { LostLinkForm } from "@/components/join/FlowForms";
 import { FlowLoading, FlowShell, Notice } from "@/components/join/Shell";
 import { IconDoc } from "@/components/icons";
 import { site } from "@/config/site";
+import { COMMERCIAL_PLATFORM_POLICY } from "@/config/offer";
 import { TRANSITION, VO_CHECKLIST } from "@/content/transition";
-import { packetLinks } from "@/lib/onboarding-docs";
+import { officeDocumentLinks, packetVersionFor, ACTIVE_RESOURCE_VERSION, LEGACY_PACKET_VERSION } from "@/lib/onboarding-docs";
 import { readAgent } from "@/lib/recruiting/token";
 import { pageMeta } from "@/lib/seo";
 import { studioMode } from "@/lib/listing-studio/store";
+import { commercialWorkspaceAllowed } from "@/lib/commercial-workspace/access";
 
 export const metadata = pageMeta({ title: "Agent Login · Virtual Office | Prime 1 Realty", description: "Virtual Office for affiliated Prime 1 Realty agents.", path: "/virtual-office", noindex: true });
 
@@ -57,10 +59,13 @@ async function Office({ searchParams }: Pick<PageProps<"/virtual-office">, "sear
   }
 
   const a = tok.a;
-  const docs = packetLinks("", token);
+  const docs = officeDocumentLinks("", token);
+  const packetVersion = packetVersionFor(tok);
+  const signedDocs = docs.filter(d => d.sign);
+  const resources = docs.filter(d => !d.sign);
   const showCommercial = a.track !== "residential";
   return (
-    <FlowShell eyebrow={`Virtual Office · ${a.id}`} title={`Welcome to Prime 1, ${a.first}`} intro="Your executed documents, onboarding checklist, approved resources and brokerage tools, in one place.">
+    <FlowShell eyebrow={`Virtual Office · ${a.id}`} title={`Welcome to Prime 1, ${a.first}`} intro="Your agreement records, onboarding checklist, brokerage resources and tools, in one place.">
       <div className="card p-5 md:p-6">
         <h2 className="font-sans text-lg font-bold">Your broker</h2>
         <p className="mt-1">{site.recruiting.name}, Broker of Record, oversees brokerage matters. Contact for brokerage questions: <a href={`mailto:${site.recruiting.email}`} className="font-semibold underline">{site.recruiting.email}</a> · <a href={site.phone.href} className="font-semibold underline">{site.phone.display}</a>.</p>
@@ -68,13 +73,24 @@ async function Office({ searchParams }: Pick<PageProps<"/virtual-office">, "sear
       </div>
 
       {studioMode() !== "disabled" && a.track !== "commercial" && <div className="card p-5 md:p-6"><h2 className="font-sans text-lg font-bold">Residential listing presentations</h2><p className="mt-1 text-muted">Prepare and submit an approved Prime 1 presentation for broker review. No seller delivery or marketing expense is authorized by a draft.</p><a href="/virtual-office/listing-studio" className="mt-3 inline-block font-semibold text-red underline">Open Listing Presentation Studio</a></div>}
+      {commercialWorkspaceAllowed(tok) && <div className="card p-5 md:p-6"><h2 className="font-sans text-lg font-bold">Commercial listing preparation</h2><p className="mt-1 text-muted">Prepare a commercial sale or leasing engagement for broker review. Buildout access and marketing authorization remain separate.</p><a href="/virtual-office/commercial-workspace" className="mt-3 inline-block font-semibold text-red underline">Open Commercial Listing Workspace</a>{studioMode() !== "disabled" && process.env.COMMERCIAL_STUDIO_ACTIVATED === "true" && <p><a href="/virtual-office/commercial-listing-studio" className="mt-3 inline-block font-semibold text-red underline">Open Commercial Listing Presentation Studio</a></p>}</div>}
       <div className="card p-5 md:p-6">
-        <h2 className="font-sans text-lg font-bold">Executed documents</h2>
-        <p className="mt-1 text-sm text-muted">Signed electronically by {tok.sig?.name ?? `${a.first} ${a.last}`}{tok.sig ? ` on ${new Date(tok.sig.at).toLocaleDateString("en-US", { dateStyle: "long" })}` : ""}. Affiliated {tok.aff ? new Date(tok.aff.at).toLocaleDateString("en-US", { dateStyle: "long" }) : ""}.</p>
+        <h2 className="font-sans text-lg font-bold">Your agreement packet and signature record</h2>
+        <p className="mt-2 text-sm text-muted">The packet links show the contract and handbook as presented for signing, not an individually executed PDF. For the executed copies, contact the Broker.</p>
+        <p className="mt-1 text-sm text-muted">Packet version: {packetVersion ?? "Verification required"}. {tok.sig ? `Signature recorded for ${tok.sig.name} on ${new Date(tok.sig.at).toLocaleDateString("en-US", { dateStyle: "long" })}.` : "Signature evidence requires verification."} {tok.aff ? `Affiliation confirmed ${new Date(tok.aff.at).toLocaleDateString("en-US", { dateStyle: "long" })}.` : ""}</p>
+        {tok.sig && <p className="mt-2"><a href="/api/virtual-office/signature-record" className="font-semibold underline">Download your recorded signature evidence</a></p>}
+        {(!tok.sig?.docs || !packetVersion || packetVersion === LEGACY_PACKET_VERSION) && <Notice tone="warn">This is the legacy agreement record, retained without alteration. Contact the broker for your individually executed copies and any approved corrective amendment. Do not sign a replacement without broker instructions.</Notice>}
         <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-          {docs.map((d) => (
-            <li key={d.slug}><a href={d.url} target="_blank" rel="noopener" className="flex items-center gap-2 rounded-lg border border-line px-3 py-2.5 text-sm font-semibold hover:border-ink"><IconDoc size={16} className="shrink-0 text-red" /> {d.title}</a></li>
-          ))}
+          {signedDocs.map((d) => <li key={d.slug}><a href={d.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-lg border border-line px-3 py-2.5 text-sm font-semibold hover:border-ink"><IconDoc size={16} className="shrink-0 text-red" /> {d.title}</a></li>)}
+        </ul>
+      </div>
+
+      <div className="card p-5 md:p-6">
+        <h2 className="font-sans text-lg font-bold">Brokerage resources</h2>
+        <p className="mt-1 text-sm text-muted">Resource release: {ACTIVE_RESOURCE_VERSION}. Reference material is separate from your signed agreement; it does not amend your compensation or fees.</p>
+        {ACTIVE_RESOURCE_VERSION === LEGACY_PACKET_VERSION && <Notice tone="warn">Legacy reference material is being reconciled. Confirm requirements with the broker before relying on a conflicting instruction.</Notice>}
+        <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+          {resources.map((d) => <li key={d.slug}><a href={d.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-lg border border-line px-3 py-2.5 text-sm font-semibold hover:border-ink"><IconDoc size={16} className="shrink-0 text-red" /> {d.title}</a></li>)}
         </ul>
       </div>
 
@@ -96,7 +112,7 @@ async function Office({ searchParams }: Pick<PageProps<"/virtual-office">, "sear
           {TOOLS.map((t) => (
             <li key={t.name}><a href={t.href} target="_blank" rel="noopener" className="font-semibold text-red underline">{t.name}</a><p className="text-sm text-muted">{t.how}</p></li>
           ))}
-          {showCommercial && <li><p className="font-semibold">Buildout commercial marketing</p><p className="text-sm text-muted">Prime 1 Realty maintains a centralized Buildout platform for commercial property marketing. Individual platform access is considered based on demonstrated production, business requirements and Broker approval, subject to vendor-authorized availability. Individual access is not included in the monthly platform fee. Submit listing information to the broker. Do not share broker credentials; only individually authorized users sign in.</p></li>}
+          {showCommercial && <li><p className="font-semibold">Buildout commercial marketing</p><p className="text-sm text-muted">{COMMERCIAL_PLATFORM_POLICY} Submit approved listing information to the broker. Only individually authorized users sign in to Buildout.</p></li>}
         </ul>
       </div>
 

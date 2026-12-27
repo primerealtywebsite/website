@@ -4,7 +4,7 @@ import { site } from "@/config/site";
 import { requestContext, sendCapiEvent } from "@/lib/meta-capi";
 import { reviewDocs } from "@/lib/onboarding-docs";
 import { agentToken, applicantId, brokerToken, recruitingConfigured, type Applicant } from "@/lib/recruiting/token";
-import { evaluate, logRecord, mailException, mailReceived, mailRecord, send, trackOf, type Application } from "@/lib/recruiting/workflow";
+import { evaluate, logRecord, mailDecisionLog, mailException, mailReceived, mailRecord, send, trackOf, type Application } from "@/lib/recruiting/workflow";
 
 /**
  * Join Prime 1 application. Two calls:
@@ -36,6 +36,8 @@ const Full = Contact.extend({
   volume: str(40),
   commercialExperience: str(60),
   commercialDeals: str(40),
+  listingExperience: str(1200),
+  pipelineSummary: str(1200),
   activeListings: str(20),
   pendingTransactions: str(20),
   affiliationDate: z.string().trim().min(4).max(40),
@@ -94,7 +96,7 @@ export async function POST(req: Request) {
     const parsed = Body.safeParse(await req.json());
     if (!parsed.success) {
       const field = parsed.error.issues[0]?.path.at(-1);
-      return NextResponse.json({ ok: false, error: field === "reviewedMaterials" ? "Please confirm you reviewed the offer, FAQ and affiliation steps." : `Please check the ${String(field ?? "form")} field.`, field }, { status: 400 });
+      return NextResponse.json({ ok: false, error: field === "reviewedMaterials" ? "Please confirm you reviewed the available materials and affiliation steps." : `Please check the ${String(field ?? "form")} field.`, field }, { status: 400 });
     }
     body = parsed.data;
   } catch {
@@ -145,12 +147,13 @@ export async function POST(req: Request) {
   const recordMail = mailRecord({ a, app: app as Application, flags, summary, reviewUrl, updated, submittedLocal, source: sourceRows, applicantEmailed });
   const [brokerEmailed, logged] = await Promise.all([
     send(recordMail, "[join:record]"),
+    send(mailDecisionLog(a, "Pending broker review", []), "[join:office-status]"),
     logRecord({
       id,
       status: "Pending broker review",
       name: `${a.first} ${a.last}`,
       email: a.email,
-      detail: { phone: a.phone, license: a.license, licenseStatus: app.licenseStatus, track: a.track, closings: app.closings, commercial: app.commercialExperience, brokerage: app.currentBrokerage, markets: app.markets, affiliationDate: app.affiliationDate, flags: flags.join(" | "), fit: summary, heardFrom: app.heardFrom, referredBy: app.referredBy, source, campaign: utm.utm_campaign ?? "", speakRequest: app.speakRequest },
+      detail: { phone: a.phone, license: a.license, licenseStatus: app.licenseStatus, track: a.track, closings: app.closings, commercial: app.commercialExperience, listingExperience: app.listingExperience, pipelineSummary: app.pipelineSummary, brokerage: app.currentBrokerage, markets: app.markets, association: app.association, affiliationDate: app.affiliationDate, flags: flags.join(" | "), fit: summary, heardFrom: app.heardFrom, referredBy: app.referredBy, source, campaign: utm.utm_campaign ?? "", speakRequest: app.speakRequest },
     }),
   ]);
   if (!applicantEmailed) {
@@ -162,11 +165,11 @@ export async function POST(req: Request) {
     eventId: body.eventId,
     url: body.pageUrl ?? `${site.url}/join`,
     user: { ...ctx, email: a.email, phone: a.phone, firstName: a.first, lastName: a.last },
-    customData: { content_category: "agent_recruiting", track: a.track, qualified: flags.length === 0 ? "yes" : "flagged", source },
+    customData: { content_category: "agent_recruiting", track: a.track, qualified: "pending_broker_review", source },
   }).catch(() => null);
 
   if (!brokerEmailed && !logged) {
-    console.error("[join] ALL DESTINATIONS FAILED", JSON.stringify({ id, app, flags }));
+    console.error("[join] ALL DESTINATIONS FAILED", JSON.stringify({ id, flagCount: flags.length }));
     return NextResponse.json({ ok: false, error: `Sorry, we couldn't submit that. Please call ${site.phone.display} during office hours.` }, { status: 502 });
   }
   return NextResponse.json({ ok: true, id, emailed: applicantEmailed, statusUrl: `/join/status?t=${encodeURIComponent(new URL(statusUrl).searchParams.get("t")!)}` });

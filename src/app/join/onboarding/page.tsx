@@ -1,11 +1,13 @@
+import { integratedBillingEnabled, integratedBillingMode } from "@/lib/recruiting/integrated-billing-config";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { PayStep, SignForm } from "@/components/join/FlowForms";
+import { PayStep, SignForm, MonthlyPaymentForm } from "@/components/join/FlowForms";
 import { FlowLoading, FlowShell, Notice, NotAvailable, StepCard } from "@/components/join/Shell";
 import { OFFER, usd } from "@/config/offer";
 import { TRANSITION } from "@/content/transition";
-import { packetLinks, signingOpen } from "@/lib/onboarding-docs";
-import { HANDBOOK_ACKS, paymentLinkUrl, paymentMode } from "@/lib/recruiting/steps";
+import { packetLinks, signingOpen, packetVersionFor, ACTIVE_PACKET_VERSION } from "@/lib/onboarding-docs";
+import { handbookAcksFor, paymentLinkUrl, paymentMode, signHashes, signingDigest } from "@/lib/recruiting/steps";
+import { verifiedApproval } from "@/lib/recruiting/approval-gate";
 import { readAgent } from "@/lib/recruiting/token";
 import { BROKER } from "@/lib/recruiting/workflow";
 import { site } from "@/config/site";
@@ -32,15 +34,19 @@ async function Onboarding({ searchParams }: Pick<PageProps<"/join/onboarding">, 
   const docs = packetLinks("", token);
   const signDocs = docs.filter((d) => d.slug === "independent-contractor-agreement" || d.slug === "independent-contractor-handbook");
   const failed = sp.payment === "failed";
+  const returned=typeof sp.billing==="string";
+  const version = packetVersionFor(tok);
+  const maySign = st === "approved" && signingOpen() && version === ACTIVE_PACKET_VERSION && await verifiedApproval(tok, "sign");
+  const reviewedDigest = maySign && version ? signingDigest(await signHashes(version)) : "";
 
   return (
     <FlowShell eyebrow={`Approved · Record ${a.id}`} title={`Welcome, ${a.first}. Your onboarding steps`} intro="Complete each step in order. This page is personal to you.">
       <StepCard n={1} title="Broker approval" state="done" />
       <StepCard n={2} title="Review and e-sign the agreement and handbook acknowledgment" state={st === "approved" ? "current" : "done"}>
-        {st === "approved" && !signingOpen() ? (
-          <Notice>The final signing documents are being prepared. The office will email you as soon as signing opens; nothing else is needed from you now.</Notice>
+        {st === "approved" && !maySign ? (
+          <Notice>Please contact the office for the current broker-approved signing packet. Your application remains active.</Notice>
         ) : st === "approved" ? (
-          <SignForm t={token} name={`${a.first} ${a.last}`} acks={HANDBOOK_ACKS} docs={signDocs} />
+          <SignForm packetVersion={version!} reviewedDigest={reviewedDigest} t={token} name={`${a.first} ${a.last}`} acks={handbookAcksFor(version!)} docs={signDocs} />
         ) : (
           <p className="text-[0.95rem] text-muted">Signed by {tok.sig?.name} on {tok.sig ? new Date(tok.sig.at).toLocaleString("en-US", { timeZone: "America/New_York", dateStyle: "long", timeStyle: "short" }) : ""} ET. A copy of the signature record was emailed to you.</p>
         )}
@@ -49,8 +55,10 @@ async function Onboarding({ searchParams }: Pick<PageProps<"/join/onboarding">, 
         {st === "signed" ? (
           <>
             {failed && <Notice tone="warn">Your last payment attempt did not go through and no charge was made. You can try again below. The office was notified and can help.</Notice>}
-            <div className={failed ? "mt-4" : ""}><PayStep t={token} mode={paymentMode()} amount={usd(OFFER.fees.onboarding)} payUrl={paymentLinkUrl()} broker={BROKER.name} phone={site.phone.display} /></div>
+            <div className={failed ? "mt-4" : ""}><PayStep t={token} mode={paymentMode()} amount={usd(OFFER.fees.onboarding)} payUrl={paymentLinkUrl()} broker={BROKER.name} phone={site.phone.display} returned={returned} testOnly={integratedBillingMode()!=="live"} /></div>
           </>
+        ) : st === "approved" ? (
+          <p className="text-[0.95rem] text-muted">Available after your broker approval and electronic signature.</p>
         ) : (
           <p className="text-[0.95rem] text-muted">Paid{tok.pay?.mode === "sandbox" ? " (sandbox test, no charge)" : ""}. Reference {tok.pay?.ref}.</p>
         )}
@@ -66,8 +74,10 @@ async function Onboarding({ searchParams }: Pick<PageProps<"/join/onboarding">, 
         </div>
       </StepCard>
       <StepCard n={5} title="Virtual Office and onboarding" state={st === "affiliated" ? "current" : "locked"}>
-        <a href={`/api/virtual-office?t=${encodeURIComponent(token)}`} className="btn btn-red">Open my Virtual Office</a>
+        {st === "affiliated" && <a href={`/api/virtual-office?t=${encodeURIComponent(token)}`} className="btn btn-red">Open my Virtual Office</a>}
       </StepCard>
+
+      {integratedBillingEnabled() && st==="affiliated" && <StepCard n={6} title="Authorize the $59 monthly platform fee" state="current"><MonthlyPaymentForm t={token} returned={returned} testOnly={integratedBillingMode()!=="live"}/></StepCard>}
 
       {st !== "approved" && (
         <div className="card p-5 md:p-6">

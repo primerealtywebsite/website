@@ -52,6 +52,8 @@ const empty = {
   volume: "",
   commercialExperience: "",
   commercialDeals: "",
+  listingExperience: "",
+  pipelineSummary: "",
   discipline: "" as "" | "No" | "Yes",
   disciplineDetail: "",
   affiliationDate: "",
@@ -78,7 +80,7 @@ const STEPS = ["Contact", "License & production", "Your move", "Review & submit"
  * No booking, no agreement and no payment happen here. A draft is kept on this device so the agent can
  * resume, and the record ID comes from the email, so returning never creates a duplicate.
  */
-export function JoinForm() {
+export function JoinForm({ releasePending = false }: { releasePending?: boolean }) {
   const [step, setStep] = useState(0);
   const [f, setF] = useState<Form>(empty);
   const [status, setStatus] = useState<"idle" | "sending" | "error">("idle");
@@ -95,7 +97,9 @@ export function JoinForm() {
         const d = JSON.parse(raw) as { f: Form; step: number };
         if (d?.f?.email) {
           // eslint-disable-next-line react-hooks/set-state-in-effect -- restoring a saved draft once on mount
-          setF({ ...empty, ...d.f, hp: "" });
+          const oldAssociation = d.f.association;
+          const association = ["Greater Tampa REALTORS®", "Pinellas REALTOR® Organization"].includes(oldAssociation) ? "Suncoast Tampa Association of REALTORS® (STAR)" : ["Miami REALTORS®", "Broward, Palm Beaches & St. Lucie REALTORS®"].includes(oldAssociation) ? "MIAMI REALTORS® + RWorld (combined association)" : oldAssociation;
+          setF({ ...empty, ...d.f, association, hp: "" });
           setStep(Math.min(d.step ?? 0, 3));
           setResumed(true);
         }
@@ -155,6 +159,8 @@ export function JoinForm() {
       if (!f.focus) return setError("Please choose residential, commercial or both.");
       if (residential && !f.closings) return setError("Please choose your residential closings in the last 12 months.");
       if (commercial && !f.commercialExperience) return setError("Please choose your commercial experience.");
+      if (f.listingExperience.trim().length < 15) return setError("Please summarize your verifiable listing and sales experience.");
+      if (f.pipelineSummary.trim().length < 15) return setError("Please describe how you independently secure business and develop your pipeline.");
       if (!f.discipline) return setError("Please answer the license history question.");
       if (f.discipline === "Yes" && f.disciplineDetail.trim().length < 10) return setError("Please briefly describe the complaint, restriction or discipline.");
       trackCustom("JoinStep", { step: "license" });
@@ -174,7 +180,11 @@ export function JoinForm() {
   };
 
   const submit = async () => {
-    if (!f.reviewedMaterials) return setError("Please confirm you reviewed the offer, FAQ and affiliation steps.");
+    if (f.listingExperience.trim().length < 15 || f.pipelineSummary.trim().length < 15) {
+      go(1);
+      return setError("Please complete the updated listing production and business development questions before submitting.");
+    }
+    if (!f.reviewedMaterials) return setError("Please confirm you reviewed the available materials and affiliation steps.");
     if (f.wantsToSpeak && f.speakRequest.trim().length < 10) return setError("Please describe what you would like to discuss with the broker.");
     setStatus("sending");
     const eventId = newEventId();
@@ -207,6 +217,8 @@ export function JoinForm() {
             volume: residential ? f.volume : "",
             commercialExperience: commercial ? f.commercialExperience : "",
             commercialDeals: commercial ? f.commercialDeals : "",
+            listingExperience: f.listingExperience,
+            pipelineSummary: f.pipelineSummary,
             activeListings: f.activeListings,
             pendingTransactions: f.pendingTransactions,
             affiliationDate: f.affiliationDate,
@@ -320,6 +332,12 @@ export function JoinForm() {
                   <Select label="Commercial transactions, last 24 months" id="j-cdeals" value={f.commercialDeals} onChange={set("commercialDeals")} options={COMMERCIAL_DEALS} optional />
                 </>
               )}
+              <Field label="Verifiable listing and sales experience" id="j-listing-experience" className="sm:col-span-2">
+                <textarea id="j-listing-experience" rows={3} maxLength={1200} value={f.listingExperience} onChange={set("listingExperience")} placeholder="Summarize listings you secured, your role, price ranges, sales and relevant experience. Do not include client names or confidential details." className={cn(inputCls, "h-auto py-3")} />
+              </Field>
+              <Field label="Independent business development and pipeline" id="j-pipeline" className="sm:col-span-2">
+                <textarea id="j-pipeline" rows={3} maxLength={1200} value={f.pipelineSummary} onChange={set("pipelineSummary")} placeholder="Describe how you attract sellers, generate listings and maintain a pipeline. No confidential client information." className={cn(inputCls, "h-auto py-3")} />
+              </Field>
               <fieldset className="sm:col-span-2">
                 <legend className="mb-1 text-sm font-semibold">Any complaint, restriction or discipline on your license, now or in the past?</legend>
                 <div className="grid grid-cols-2 gap-2">
@@ -378,7 +396,7 @@ export function JoinForm() {
             <label className="mt-4 flex items-start gap-2.5 rounded-xl border-[1.5px] border-line p-3.5 text-[0.92rem] leading-snug">
               <input type="checkbox" checked={f.reviewedMaterials} onChange={(e) => setF({ ...f, reviewedMaterials: e.target.checked })} className="mt-0.5 size-5 shrink-0 accent-red" />
               <span>
-                I reviewed the <a href="#offer" className="font-semibold underline">offer</a>, <a href="#faq" className="font-semibold underline">FAQ</a> and <a href="#steps" className="font-semibold underline">affiliation steps</a>. I understand the current agreement and handbook will be provided for review before any signature, payment or license transfer.
+                I reviewed the <a href="#offer" className="font-semibold underline">offer</a>, <a href="#faq" className="font-semibold underline">FAQ</a>, {releasePending ? <>the <a href="#materials" className="font-semibold underline">document release notice</a></> : <><a href="/api/agent-docs?f=review-independent-contractor-agreement" target="_blank" rel="noopener noreferrer" className="font-semibold underline">Independent Contractor Agreement</a>, <a href="#materials" className="font-semibold underline">Agent Handbook status</a></>} and <a href="#steps" className="font-semibold underline">affiliation steps</a>.{releasePending ? " I understand the approved documents will be provided before I can sign." : ""}
               </span>
             </label>
             <label className="mt-3 flex items-start gap-2.5 text-[0.92rem] leading-snug">

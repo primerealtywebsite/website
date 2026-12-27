@@ -57,15 +57,17 @@ export const ADMIN_CC = "admin2@prime1realty.net";
 
 /** Returns true only when the email reached the intended recipients (or the office fallback, for office notices). */
 /** adminOnly: admin2@ is not copied on this office notice (investor inquiries go to admin@ with Jennifer copied). */
-export async function sendEmail(email: Email, opts: { officeNotice?: boolean; adminOnly?: boolean; tag?: string } = {}) {
+export async function sendEmail(email: Email, opts: { officeNotice?: boolean; adminOnly?: boolean; privateDelivery?: boolean; tag?: string } = {}) {
   const tag = opts.tag ?? "[email]";
   // Every email the site sends reaches admin@: a visible copy on office notices, a hidden copy (bcc) on emails to
   // customers and agents so the office sees exactly what they received without exposing an internal address.
   const all = [...email.to, ...(email.cc ?? []), ...(email.bcc ?? [])].map((e) => e.toLowerCase());
-  if (!all.includes(ALWAYS_CC)) {
+  if (opts.privateDelivery) {
+    email = { ...email, cc: undefined, bcc: undefined };
+  } else if (!all.includes(ALWAYS_CC)) {
     email = opts.officeNotice ? { ...email, cc: [...(email.cc ?? []), ALWAYS_CC] } : { ...email, bcc: [...(email.bcc ?? []), ALWAYS_CC] };
   }
-  if (opts.officeNotice && !opts.adminOnly && !all.includes(ADMIN_CC)) email = { ...email, cc: [...(email.cc ?? []), ADMIN_CC] };
+  if (!opts.privateDelivery && opts.officeNotice && !opts.adminOnly && !all.includes(ADMIN_CC)) email = { ...email, cc: [...(email.cc ?? []), ADMIN_CC] };
   if (process.env.EMAIL_OUTBOX && process.env.VERCEL_ENV !== "production") return toOutbox(email);
   if (!process.env.RESEND_API_KEY) return false;
   try {
@@ -73,7 +75,7 @@ export async function sendEmail(email: Email, opts: { officeNotice?: boolean; ad
     if (first.ok) return true;
     console.error(tag, "Resend error", first.status, first.text);
     const unverified = first.status === 403 || /domain|verify|testing emails/i.test(first.text);
-    if (!opts.officeNotice || !unverified) return false;
+    if (opts.privateDelivery || !opts.officeNotice || !unverified) return false;
     const fallbackTo = process.env.RESEND_FALLBACK_TO || "prime1realty@proton.me";
     const second = await post({
       ...email,

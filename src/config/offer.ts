@@ -17,9 +17,13 @@ export const OFFER = {
 
 /** Approved review standards (applied as flags for the broker; nothing is auto-declined). */
 export const STANDARDS = {
-  residentialLabel: "verifiable listing and sales experience and independent business development",
+  residentialLabel: "verifiable listing production and a record of independently securing seller business",
   commercialLabel: "established commercial sales AND leasing experience",
 } as const;
+
+/** Shared copy reflecting the existing approved compensation and resource policy. */
+export const COMMERCIAL_PLATFORM_POLICY = "Prime 1 Realty maintains a centralized Buildout platform for commercial property marketing. Individual platform access is considered based on demonstrated production, business requirements and Broker approval, subject to vendor-authorized availability. Individual access is not included in the monthly platform fee.";
+export const SEPARATE_COSTS_NOTE = "Errors and omissions insurance is included when economically feasible under the applicable agreement; any separate actual attributable premium is subject to Broker approval and prior written disclosure, without markup or duplicate recovery. Individual Buildout access and other separately authorized services are not included in the monthly platform fee. Advisors pay their own association, MLS, licensing and personal business expenses.";
 
 export const usd = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 const pct = (x: number) => `${Math.round(x * 100)}`;
@@ -38,6 +42,7 @@ export const FEE_TABLE = [
   { fee: "Transaction coordination (mandatory)", amount: `${usd(OFFER.fees.transactionCoordination)} per covered file, per side`, when: "At settlement", afterCap: "Continues after the cap" },
   { fee: "Desk fee", amount: "None", when: "", afterCap: "" },
   { fee: "Franchise fee", amount: "None", when: "", afterCap: "" },
+  { fee: "Exit recovery fee", amount: "None", when: "", afterCap: "" },
 ] as const;
 
 export type Scenario = { label: string; gci: number; files: number; split: number; fees: number; keep: number; keepPct: number; note: string };
@@ -71,4 +76,4 @@ export const COMMERCIAL_SCENARIOS = [
   commercialScenario(400_000, 14, "14 files · $400K GCI"),
 ];
 
-export const SCENARIO_NOTE = `Assumes all files are qualifying self-generated business, one side per file, a ${usd(OFFER.fees.transactionCoordination)} coordination fee on every file, 12 months of the technology fee and the one-time onboarding fee. Estimates only; the executed Independent Contractor Agreement and compensation schedule govern.`;
+export const SCENARIO_NOTE = `Assumes all files are qualifying self-generated business, one side per file, a ${usd(OFFER.fees.transactionCoordination)} coordination fee on every file, 12 months of the technology fee and the one-time onboarding fee. Excludes taxes, personal business expenses and any separately authorized costs. Estimates only; the executed Independent Contractor Agreement and compensation schedule govern.`;

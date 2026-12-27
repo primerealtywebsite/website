@@ -1,8 +1,10 @@
 import "server-only";
 import { site } from "@/config/site";
+import { DBPR_LICENSE_SEARCH, DBPR_HOME } from "@/config/dbpr";
 import { OFFER, STANDARDS, usd } from "@/config/offer";
 import { sendEmail } from "@/lib/resend";
 import type { AgentToken, Applicant, Stage } from "./token";
+import { appendPipelineEvent, pipelineMode } from "./pipeline-store";
 
 /**
  * Prime 1 agent affiliation workflow (recreates the former Capped process on prime1realty.net).
@@ -70,6 +72,8 @@ export type Application = {
   volume: string;
   commercialExperience: string;
   commercialDeals: string;
+  listingExperience?: string;
+  pipelineSummary?: string;
   activeListings: string;
   pendingTransactions: string;
   affiliationDate: string;
@@ -101,36 +105,44 @@ export function evaluate(a: Application) {
     const ok = typeLetter === prefix || (typeLetter === "BL" && prefix === "BK");
     if (!ok) flags.push(`Discrepancy: license type ${typeLetter} does not match number prefix ${prefix}`);
   }
-  if (track !== "commercial" && (!a.closings || a.closings === "0")) flags.push("Recent residential production requires clarification; assess the full listing and sales history individually");
+  if (!a.listingExperience || a.listingExperience.trim().length < 15) flags.push("Listing production evidence requires clarification");
+  if (!a.pipelineSummary || a.pipelineSummary.trim().length < 15) flags.push("Independent business development and pipeline evidence requires clarification");
+  if (track !== "commercial" && (!a.closings || a.closings === "0")) flags.push("Recent residential production requires clarification; review the full track record");
   if (track !== "residential" && !/sales and leasing/i.test(a.commercialExperience)) {
     flags.push(`Commercial: reports "${a.commercialExperience || "no"}" experience (standard: ${STANDARDS.commercialLabel})`);
   }
   if (/^yes/i.test(a.discipline)) flags.push("Applicant disclosed a complaint, restriction or discipline: review the DBPR record and decide whether a written explanation is needed");
   if (!a.currentBrokerage) flags.push("Current brokerage not provided");
-  return { flags, track, summary: flags.length ? `Flagged for review (${flags.length})` : "No automatic flags; license and production require broker review" };
+  return { flags, track, summary: flags.length ? `Flagged for review (${flags.length})` : "No automatic flags; license and production require broker verification" };
 }
 
-export const dbprLink = () => "https://www.myfloridalicense.com/wl11.asp";
+export const dbprLink = () => DBPR_LICENSE_SEARCH;
 
 // ---------- record log (Google Sheet "Applicants" tab, one row per applicant ID) ----------
 
-export async function logRecord(r: { id: string; status: Status; name?: string; email?: string; detail?: Record<string, unknown> }) {
+export async function logRecord(r: { id: string; status: Status; name?: string; email?: string; detail?: Record<string, unknown> }, requirePrivate = false) {
+  let privateLogged = false;
+  if (pipelineMode() !== "disabled") {
+    try { privateLogged = await appendPipelineEvent(r); }
+    catch { console.error("[recruiting] private pipeline event could not be saved"); }
+  }
+  if (requirePrivate && !privateLogged) return false;
   const url = process.env.GOOGLE_SHEETS_WEBHOOK_URL;
-  if (!url) return false;
+  if (!url) return privateLogged;
   const next = NEXT[r.status];
   try {
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ kind: "applicant_status", secret: process.env.LEAD_WEBHOOK_SECRET ?? "", sendEmails: false, at: new Date().toISOString(), id: r.id, status: r.status, nextAction: next.action, owner: next.owner, name: r.name, email: r.email, ...r.detail }),
+      body: JSON.stringify({ kind: "applicant_status", secret: process.env.LEAD_WEBHOOK_SECRET ?? "", sendEmails: false, at: new Date().toISOString(), id: r.id, status: r.status, nextAction: next.action, owner: next.owner, name: r.name, email: r.email, ...Object.fromEntries(Object.entries(r.detail ?? {}).filter(([k]) => ["phone", "license", "licenseStatus", "track", "markets", "association", "affiliationDate"].includes(k))) }),
       redirect: "follow",
       signal: AbortSignal.timeout(20_000),
     });
     const j = await res.json().catch(() => null);
-    return Boolean(res.ok && j?.ok);
+    return privateLogged || Boolean(res.ok && j?.ok);
   } catch (e) {
     console.error("[recruiting] sheet log failed", e);
-    return false;
+    return privateLogged;
   }
 }
 
@@ -165,9 +177,9 @@ export const toText = (html: string) =>
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 
-type Mail = { from?: string; to: string[]; cc?: string[]; reply_to?: string; subject: string; html: string; office?: boolean };
+type Mail = { from?: string; to: string[]; cc?: string[]; reply_to?: string; subject: string; html: string; office?: boolean; privateDelivery?: boolean };
 export async function send(m: Mail, tag: string) {
-  return sendEmail({ from: m.from ?? FROM(), to: m.to, cc: m.cc?.length ? m.cc : undefined, reply_to: m.reply_to, subject: m.subject, html: m.html, text: toText(m.html) }, { officeNotice: m.office, tag });
+  return sendEmail({ from: m.from ?? FROM(), to: m.to, cc: m.cc?.length ? m.cc : undefined, reply_to: m.reply_to, subject: m.subject, html: m.html, text: toText(m.html) }, { officeNotice: m.office, privateDelivery: m.privateDelivery, tag });
 }
 
 const AFFILIATION_STEPS = [
@@ -185,6 +197,7 @@ const AFFILIATION_STEPS = [
 export function mailReceived(a: Applicant, opts: { statusUrl: string; reviewDocs: { title: string; url: string }[]; speakRequest: string; updated: boolean; origin: string }) {
   return {
     to: [a.email],
+    privateDelivery: true,
     reply_to: REPLY_TO,
     subject: opts.updated ? `Prime 1 Realty: your application was updated (${a.id})` : `Prime 1 Realty: application received (${a.id})`,
     html: wrap(`<p>Hi ${esc(a.first)},</p>
@@ -194,8 +207,9 @@ export function mailReceived(a: Applicant, opts: { statusUrl: string; reviewDocs
 ${opts.speakRequest ? `<p style="padding:10px 12px;background:#f4f4f2;border-radius:8px">Your written request to speak with the broker was attached to your application: <i>"${esc(opts.speakRequest)}"</i>. The broker may reply in writing, offer a call or meeting, or make a decision from your file.</p>` : ""}
 <p>You can check your status, respond to a request for information, or submit a written request to speak with the broker here:</p>
 <p>${btn(opts.statusUrl, "View my application status", "#111")}</p>
-${opts.reviewDocs.length ? `<h3 style="margin:22px 0 8px">Review materials</h3>${list(opts.reviewDocs.map((d) => `<a href="${esc(opts.origin + d.url)}">${esc(d.title)}</a>`))}` : `<p>The current approved agreement and handbook will be provided before any signature, payment or license transfer.</p>`}
-<p style="font-size:13px;color:#555">The agreement for signature and onboarding packet are issued only after approval. No payment is collected before approval.</p>
+<h3 style="margin:22px 0 8px">Materials you reviewed</h3>
+${list(opts.reviewDocs.map((d) => `<a href="${esc(opts.origin + d.url)}">${esc(d.title)}</a>`))}
+<p style="font-size:13px;color:#555">These are review copies. The agreement for signature and the onboarding packet are issued only after approval. No payment is collected before approval.</p>
 ${signoff}`),
   };
 }
@@ -203,6 +217,7 @@ ${signoff}`),
 export function mailInfoRequested(a: Applicant, note: string, statusUrl: string) {
   return {
     to: [a.email],
+    privateDelivery: true,
     reply_to: REPLY_TO,
     subject: `Prime 1 Realty: more information needed for your application (${a.id})`,
     html: wrap(`<p>Hi ${esc(a.first)},</p><p>Our Broker of Record reviewed your application and needs more information before making a decision:</p>
@@ -215,6 +230,7 @@ export function mailInfoRequested(a: Applicant, note: string, statusUrl: string)
 export function mailApproved(a: Applicant, onboardingUrl: string, note: string) {
   return {
     to: [a.email],
+    privateDelivery: true,
     reply_to: REPLY_TO,
     subject: `Prime 1 Realty: application approved, next steps (${a.id})`,
     html: wrap(`<p>Hi ${esc(a.first)},</p><p>Your application to affiliate with <b>Prime 1 Realty</b> has been <b>approved</b> by ${esc(BROKER.name)}, Broker of Record.</p>
@@ -235,6 +251,7 @@ ${note ? `<blockquote style="margin:0 0 14px;padding:10px 14px;border-left:4px s
 export function mailDeclined(a: Applicant, note: string) {
   return {
     to: [a.email],
+    privateDelivery: true,
     reply_to: REPLY_TO,
     subject: `Prime 1 Realty: your application (${a.id})`,
     html: wrap(`<p>Hi ${esc(a.first)},</p><p>Thank you for your interest in affiliating with Prime 1 Realty and for the time you took to review our materials and apply.</p>
@@ -247,6 +264,7 @@ ${note ? `<blockquote style="margin:0 0 14px;padding:10px 14px;border-left:4px s
 export function mailSigned(a: Applicant, sig: NonNullable<AgentToken["sig"]>, onboardingUrl: string, docs: { title: string; url: string }[], hashes: { title: string; sha256: string }[], officePay = false) {
   return {
     to: [a.email],
+    privateDelivery: true,
     reply_to: REPLY_TO,
     subject: `Prime 1 Realty: signed documents and your next step (${a.id})`,
     html: wrap(`<p>Hi ${esc(a.first)},</p><p>Thank you. Your electronic signature was recorded:</p>
@@ -260,7 +278,7 @@ ${table([
 <p style="font-size:13px;color:#555">Documents signed (SHA-256 of each file as presented):</p>${list(hashes.map((h) => `${esc(h.title)}<br><span style="font-family:monospace;font-size:11px;color:#555">${h.sha256}</span>`))}
 <p><b>Next step:</b> ${
       officePay
-        ? `${esc(BROKER.name)} will email you a secure payment link for the ${usd(OFFER.fees.onboarding)} onboarding fee, usually within one business day. Your onboarding page shows your progress.`
+        ? `${esc(BROKER.name)} will review existing receipts and advise you if the ${usd(OFFER.fees.onboarding)} onboarding fee is verified unpaid. Do not pay again if already paid.`
         : `pay the ${usd(OFFER.fees.onboarding)} onboarding fee from your onboarding page.`
     }</p><p>${btn(onboardingUrl, "Continue onboarding")}</p>
 <h3 style="margin:22px 0 8px">Your documents</h3>${list(docs.map((d) => `<a href="${esc(d.url)}">${esc(d.title)}</a>`))}${signoff}`),
@@ -270,6 +288,7 @@ ${table([
 export function mailPaid(a: Applicant, onboardingUrl: string, ref: string, mode: string) {
   return {
     to: [a.email],
+    privateDelivery: true,
     reply_to: REPLY_TO,
     subject: `Prime 1 Realty: onboarding fee received, start your license transfer (${a.id})`,
     html: wrap(`<p>Hi ${esc(a.first)},</p><p>We received your ${usd(OFFER.fees.onboarding)} onboarding fee${mode === "sandbox" ? " <b>(SANDBOX TEST, no real charge)</b>" : ""}. Reference: <b>${esc(ref)}</b>.</p>
@@ -282,6 +301,7 @@ export function mailPaid(a: Applicant, onboardingUrl: string, ref: string, mode:
 export function mailPaymentFailed(a: Applicant, onboardingUrl: string, reason: string) {
   return {
     to: [a.email],
+    privateDelivery: true,
     reply_to: REPLY_TO,
     subject: `Prime 1 Realty: onboarding payment not completed (${a.id})`,
     html: wrap(`<p>Hi ${esc(a.first)},</p><p>Your ${usd(OFFER.fees.onboarding)} onboarding payment was not completed${reason ? ` (${esc(reason)})` : ""}. No charge was made. You can try again from your onboarding page; your signed documents and approval are kept.</p>
@@ -289,14 +309,16 @@ export function mailPaymentFailed(a: Applicant, onboardingUrl: string, reason: s
   };
 }
 
-export function mailAffiliated(a: Applicant, voUrl: string) {
+export function mailAffiliated(a: Applicant, voUrl: string, monthlyUrl?:string) {
   return {
     to: [a.email],
+    privateDelivery: true,
     reply_to: BROKER.email,
     subject: `Welcome to Prime 1 Realty: your Virtual Office is active`,
     html: wrap(`<p>Hi ${esc(a.first)},</p><p>Your license is now affiliated with <b>Prime 1 Realty</b>. Welcome.</p>
-<p>Your <b>Virtual Office</b> is the one place for your executed documents, onboarding checklist, approved resources and instructions for the brokerage tools (MoxiWorks, SkySlope, company email, ADP payment setup${a.track !== "residential" ? ", brokerage-managed Buildout marketing for commercial listings; individual access requires Broker approval" : ""}).</p>
+<p>Your <b>Virtual Office</b> is the one place for your signature record, agreement packet, onboarding checklist, approved resources and instructions for the brokerage tools (MoxiWorks, SkySlope, company email and ADP payment setup${a.track !== "residential" ? ", brokerage managed commercial marketing; individual Buildout access requires separate approval" : ""}).</p>
 <p>${btn(voUrl, "Open my Virtual Office")}</p>
+${monthlyUrl ? `<p>Review and authorize the $59 monthly platform fee separately. ${btn(monthlyUrl,"Review monthly payment")}</p>` : ""}
 <p>Our administrative team will contact you to complete onboarding. Brokerage matters are handled under the oversight of ${esc(BROKER.name)}, Broker of Record; the office is reachable at ${esc(site.email)} or ${site.phone.display}.</p>
 <p style="font-size:13px;color:#555">Bookmark the Virtual Office. On a new device, use Agent Login on prime1realty.net.</p>${signoff}`),
   };
@@ -320,6 +342,8 @@ export function mailRecord(opts: { a: Applicant; app: Application; flags: string
     ["Residential volume, last 12 months", app.volume],
     ["Commercial experience", app.commercialExperience],
     ["Commercial transactions, last 24 months", app.commercialDeals],
+    ["Listing production (self-reported)", app.listingExperience || ""],
+    ["Independent business development and pipeline (self-reported)", app.pipelineSummary || ""],
     ["Active listings to transition", app.activeListings],
     ["Pending transactions to transition", app.pendingTransactions],
     ["Anticipated affiliation date", app.affiliationDate],
@@ -327,7 +351,7 @@ export function mailRecord(opts: { a: Applicant; app: Application; flags: string
     ["REALTOR® association", app.association],
     ["MLS needs", app.mls.join(", ")],
     ["Complaints / restrictions / discipline", app.discipline + (app.disciplineDetail ? `: ${app.disciplineDetail}` : "")],
-    ["Reviewed offer, FAQ and affiliation steps", app.reviewedMaterials ? "Yes (confirmed)" : "No"],
+    ["Reviewed offer, FAQ, agreement and steps", app.reviewedMaterials ? "Yes (confirmed)" : "No"],
     ["Heard about Prime 1", app.heardFrom],
     ["Introduced / referred by", app.referredBy],
     ["Message", app.message],
@@ -335,10 +359,10 @@ export function mailRecord(opts: { a: Applicant; app: Application; flags: string
   ];
   return {
     to: [BROKER.email],
-    cc: officeInbox(),
+    privateDelivery: true,
     reply_to: a.email,
     office: true,
-    subject: `${opts.updated ? "UPDATED " : ""}Agent application ${a.id}: ${a.first} ${a.last} (${app.licenseNumber}) · ${opts.flags.length ? "FLAGGED" : "meets standard"} · PENDING`,
+    subject: `${opts.updated ? "UPDATED " : ""}Agent application ${a.id}: ${a.first} ${a.last} (${app.licenseNumber}) · ${opts.flags.length ? "FLAGGED" : "no automatic flags"} · PENDING`,
     html: wrap(`<h2 style="margin:0 0 6px">${opts.updated ? "Updated agent application (same record)" : "New agent application"}: pending your decision</h2>
 ${statusBar(a.id, "Pending broker review")}
 <p style="margin:0 0 6px"><b>${esc(opts.summary)}</b></p>
@@ -346,8 +370,8 @@ ${opts.flags.length ? list(opts.flags.map((f) => `<span style="color:#b30808">${
 ${app.speakRequest ? `<div style="margin:12px 0;padding:10px 14px;border-left:4px solid #d90a0a;background:#faf7f5"><b>Written request to speak with you (attached to the application):</b><br>${esc(app.speakRequest).replace(/\n/g, "<br>")}<br><span style="font-size:12px;color:#555">No appointment was offered or scheduled. You may reply in writing, offer a call or meeting, or decide from the file.</span></div>` : ""}
 <h3 style="margin:18px 0 6px">Verify before deciding</h3>
 ${list([
-      `License status, restrictions and discipline: <a href="${dbprLink()}">DBPR license search</a> (search ${esc(app.licenseNumber)} or the applicant's name). The review page requires you to record what DBPR shows before approving.`,
-      "Production: compare the reported closings and volume with MLS history if needed.",
+      `License status, restrictions and discipline: <a href="${dbprLink()}">DBPR license search</a>. Choose Search by License Number, select Submit, enter ${esc(app.licenseNumber)} and select Real Estate if needed. If the link fails, open the <a href="${DBPR_HOME}">official DBPR homepage</a> and choose Verify a License. Record the result below only after checking the applicant's matching license, current active status and disciplinary history. If the state portal is unavailable, leave the application pending.`,
+      "Production: verify reported listing and sales history, volume, role and independent business development using MLS or other appropriate records. Assess each applicant individually; no fixed transaction count establishes qualification.",
       "If a complaint appears, decide whether you need a written explanation (use Request more information).",
     ])}
 <p>${btn(opts.reviewUrl, "Review & decide")}</p>
@@ -359,7 +383,7 @@ ${list([
 export function mailApplicantMessage(a: Applicant, kind: "speak" | "info", text: string, reviewUrl: string) {
   return {
     to: [BROKER.email],
-    cc: officeInbox(),
+    privateDelivery: true,
     reply_to: a.email,
     office: true,
     subject: `${kind === "speak" ? "Request to speak" : "Information provided"}: ${a.first} ${a.last} (${a.id})`,
@@ -370,34 +394,24 @@ export function mailApplicantMessage(a: Applicant, kind: "speak" | "info", text:
   };
 }
 
-export function mailDecisionLog(a: Applicant, status: Status, detail: [string, string][]) {
+export function mailDecisionLog(a: Applicant, status: Status, _detail: [string, string][]) {
   return {
     to: officeInbox().length ? officeInbox() : [BROKER.email],
     cc: officeInbox().length ? [BROKER.email] : undefined,
     office: true,
     subject: `Applicant ${a.id} ${a.first} ${a.last}: ${status}`,
-    html: wrap(`<h2 style="margin:0 0 6px">Applicant record update</h2>${statusBar(a.id, status)}${table(detail)}`),
+    html: wrap(`<h2 style="margin:0 0 6px">Applicant record update</h2>${statusBar(a.id, status)}${table([["Advisor", `${a.first} ${a.last}`], ["Email", a.email], ["Record", a.id]])}`),
   };
 }
 
-export function mailSignedOffice(a: Applicant, sig: NonNullable<AgentToken["sig"]>, hashes: { title: string; sha256: string }[]) {
+export function mailSignedOffice(a: Applicant) {
+  return mailDecisionLog(a, "Signed - awaiting payment", []);
+}
+export function mailSignedBroker(a: Applicant, sig: NonNullable<AgentToken["sig"]>, hashes: { title: string; sha256: string }[]) {
   return {
-    to: officeInbox().length ? officeInbox() : [BROKER.email],
-    cc: officeInbox().length ? [BROKER.email] : undefined,
-    office: true,
-    subject: `Signed: ${a.first} ${a.last} (${a.id}) accepted affiliation, onboarding paperwork support can begin`,
-    html: wrap(`<h2 style="margin:0 0 6px">Approved agent signed and accepted</h2>${statusBar(a.id, "Signed - awaiting payment")}
-<p>This is the notice to Prime 1 Operations that an approved agent accepted. Onboarding paperwork support begins now (administrative only: records, approved written information, follow-up on administrative next steps).</p>
-${table([
-      ["Agent", `${a.first} ${a.last}`],
-      ["Email", a.email],
-      ["Phone", a.phone],
-      ["License", `${a.licenseType} ${a.license}`],
-      ["Track", a.track],
-      ["Signed as", sig.name],
-      ["Signed at", sig.at],
-      ["IP", sig.ip ?? ""],
-    ])}${list(hashes.map((h) => `${esc(h.title)}: <span style="font-family:monospace;font-size:11px">${h.sha256}</span>`))}`),
+    to: [BROKER.email], privateDelivery: true,
+    subject: `Private signature evidence: ${a.first} ${a.last} (${a.id})`,
+    html: wrap(statusBar(a.id, "Signed - awaiting payment") + table([["Signed as", sig.name], ["Signed at", sig.at], ["IP", sig.ip ?? ""], ["Packet", sig.packetVersion ?? "Legacy"]]) + list(hashes.map(h => `${esc(h.title)}: ${esc(h.sha256)}`))),
   };
 }
 
@@ -405,12 +419,12 @@ export function mailPaymentRequest(a: Applicant, confirmUrl: string, payUrl: str
   const fee = usd(OFFER.fees.onboarding);
   return {
     to: [BROKER.email],
-    cc: officeInbox(),
+    privateDelivery: true,
     office: true,
     reply_to: a.email,
     subject: `Send payment link: ${a.first} ${a.last} (${a.id}) signed, ${fee} onboarding fee due`,
     html: wrap(`<h2 style="margin:0 0 6px">Signed agent needs a payment link</h2>${statusBar(a.id, "Signed - awaiting payment")}
-<p>${esc(a.first)} ${esc(a.last)} signed the agreement and handbook acknowledgment. Online card payment is not connected, so the agent was told you will send them a secure payment link for the ${fee} onboarding fee, usually within one business day.</p>
+<p>${esc(a.first)} ${esc(a.last)} signed the agreement and handbook acknowledgment. Verify historical receipts and provider status before requesting any payment; do not send a second payment link for an already paid onboarding fee.</p>
 ${table([
       ["Agent", `${a.first} ${a.last}`],
       ["Email", a.email],
@@ -418,7 +432,7 @@ ${table([
       ["License", `${a.licenseType} ${a.license}`],
       ["Amount", `${fee} (one time)`],
     ])}
-<p><b>1.</b> Send ${esc(a.first)} a payment link for ${fee}${payUrl ? ` (the standing link the agent also sees on their onboarding page: <a href="${esc(payUrl)}">${esc(payUrl)}</a>)` : ""}. Replying to this email goes to the agent.</p>
+<p><b>1.</b> Only if the fee is verified unpaid, send ${esc(a.first)} a payment link for ${fee}${payUrl ? ` (the standing link the agent also sees on their onboarding page: <a href="${esc(payUrl)}">${esc(payUrl)}</a>)` : ""}. Replying to this email goes to the agent.</p>
 <p><b>2.</b> When the money arrives, record it. That emails ${esc(a.first)} the license transfer instructions and starts the next step:</p>
 <p>${btn(confirmUrl, "Record payment received")}</p>`),
   };
@@ -427,7 +441,7 @@ ${table([
 export function mailPaidBroker(a: Applicant, ref: string, mode: string, affiliateUrl: string) {
   return {
     to: [BROKER.email],
-    cc: officeInbox(),
+    privateDelivery: true,
     office: true,
     subject: `Paid: ${a.first} ${a.last} (${a.id}): license transfer can begin`,
     html: wrap(`<h2 style="margin:0 0 6px">Onboarding fee paid: license transfer can begin</h2>${statusBar(a.id, "Paid - license transfer in progress")}
@@ -452,15 +466,15 @@ export function mailException(a: Applicant, what: string, detail: [string, strin
   };
 }
 
-export function mailAffiliatedOffice(a: Applicant, voUrl: string) {
+export function mailAffiliatedOffice(a: Applicant) {
   return {
     to: officeInbox().length ? officeInbox() : [BROKER.email],
     cc: officeInbox().length ? [BROKER.email] : undefined,
     office: true,
     subject: `Affiliated: ${a.first} ${a.last} (${a.id}): Virtual Office active`,
     html: wrap(`<h2 style="margin:0 0 6px">Agent affiliated</h2>${statusBar(a.id, "Affiliated - Virtual Office active")}
-<p>Set up: company email, MoxiWorks, SkySlope / DigiSign, ADP payment setup${a.track !== "residential" ? ", brokerage-managed Buildout marketing (commercial); no additional seat without Broker approval" : ""}, MLS / association per the agent's market. Administrative onboarding by the office.</p>
-<p>If the agent loses their Virtual Office link, forward this one (it is personal to the agent): <a href="${esc(voUrl)}">${esc(voUrl.slice(0, 60))}…</a></p>`),
+<p>Set up: company email, Virtual Office, MoxiWorks, SkySlope / DigiSign, ADP payment setup${a.track !== "residential" ? ", broker managed Buildout marketing and any separately authorized named user access" : ""}, MLS / association per the agent's market. Administrative onboarding by the office.</p>
+<p>Access is delivered privately to the advisor. For a lost link, ask the broker to verify identity and reissue it directly to the advisor.</p>`),
   };
 }
 

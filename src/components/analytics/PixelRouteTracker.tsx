@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { privateHref, privatePath } from "@/lib/private-pages";
 import { captureAttribution, trackCustom } from "@/lib/meta";
 
 export function PixelRouteTracker() {
@@ -31,7 +32,7 @@ export function PixelRouteTracker() {
       const el = (e.target as Element | null)?.closest?.("a, button, summary");
       if (!el || el.closest("[data-no-click-track]")) return;
       const href = el.getAttribute("href") ?? "";
-      if (/^(tel|mailto|sms):/.test(href)) return;
+      if (privateHref(href) || privatePath(window.location.pathname) || /^(tel|mailto|sms):/.test(href)) return;
       const isCta = el.matches(".btn, header a, header button, nav a, [data-loc] a, a[href*='#start'], a[href*='#apply']") || el.tagName === "BUTTON";
       if (!isCta) return;
       const text = (el as HTMLElement).innerText || el.textContent || "";
@@ -49,6 +50,7 @@ export function PixelRouteTracker() {
       first.current = false; // the base code already fired PageView for the landing page
       return;
     }
+    if (privatePath(pathname)) return;
     window.fbq?.("track", "PageView");
     window.gtag?.("event", "page_view", { page_path: pathname });
   }, [pathname]);

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { track, trackCustom, type StandardEvent, type TrackParams } from "@/lib/meta";
+import { privateHref } from "@/lib/private-pages";
 import { isExternal } from "@/lib/utils";
 
 type Props = Omit<ComponentProps<"a">, "href"> & {
@@ -24,6 +25,8 @@ export function TrackedLink({ href, event, custom, params, onClick, children, ..
     onClick?.(e);
   };
   const loc = typeof params?.cta_location === "string" ? params.cta_location : undefined;
+  // Full navigation creates a fresh document with private-page CSP and no public ad scripts.
+  if (privateHref(href)) return <a href={href} onClick={onClick} rel="noreferrer" {...rest}>{children}</a>;
   if (isExternal(href)) {
     const newTab = /^https?:/.test(href);
     return (
