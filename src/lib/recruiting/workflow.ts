@@ -194,9 +194,8 @@ export function mailReceived(a: Applicant, opts: { statusUrl: string; reviewDocs
 ${opts.speakRequest ? `<p style="padding:10px 12px;background:#f4f4f2;border-radius:8px">Your written request to speak with the broker was attached to your application: <i>"${esc(opts.speakRequest)}"</i>. The broker may reply in writing, offer a call or meeting, or make a decision from your file.</p>` : ""}
 <p>You can check your status, respond to a request for information, or submit a written request to speak with the broker here:</p>
 <p>${btn(opts.statusUrl, "View my application status", "#111")}</p>
-<h3 style="margin:22px 0 8px">Materials you reviewed</h3>
-${list(opts.reviewDocs.map((d) => `<a href="${esc(opts.origin + d.url)}">${esc(d.title)}</a>`))}
-<p style="font-size:13px;color:#555">These are review copies. The agreement for signature and the onboarding packet are issued only after approval. No payment is collected before approval.</p>
+${opts.reviewDocs.length ? `<h3 style="margin:22px 0 8px">Review materials</h3>${list(opts.reviewDocs.map((d) => `<a href="${esc(opts.origin + d.url)}">${esc(d.title)}</a>`))}` : `<p>The current approved agreement and handbook will be provided before any signature, payment or license transfer.</p>`}
+<p style="font-size:13px;color:#555">The agreement for signature and onboarding packet are issued only after approval. No payment is collected before approval.</p>
 ${signoff}`),
   };
 }
@@ -328,7 +327,7 @@ export function mailRecord(opts: { a: Applicant; app: Application; flags: string
     ["REALTOR® association", app.association],
     ["MLS needs", app.mls.join(", ")],
     ["Complaints / restrictions / discipline", app.discipline + (app.disciplineDetail ? `: ${app.disciplineDetail}` : "")],
-    ["Reviewed offer, FAQ, agreement and steps", app.reviewedMaterials ? "Yes (confirmed)" : "No"],
+    ["Reviewed offer, FAQ and affiliation steps", app.reviewedMaterials ? "Yes (confirmed)" : "No"],
     ["Heard about Prime 1", app.heardFrom],
     ["Introduced / referred by", app.referredBy],
     ["Message", app.message],
