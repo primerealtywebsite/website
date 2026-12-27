@@ -2,7 +2,7 @@ name: One-time Prime 1 R3 branch import
 on:
   push:
     branches: [release/virtual-office-r3-20261227]
-    paths: [prime1-r3-release.zip]
+    paths: [prime1-r3-release.zip, .github/workflows/prime1-r3-import.yml]
 permissions:
   contents: write
 jobs:
@@ -36,6 +36,8 @@ jobs:
                   out = root.joinpath(*p.parts)
                   out.parent.mkdir(parents=True, exist_ok=True)
                   out.write_bytes(z.read(f))
+          css = root / "src/lib/commercial-workspace/render.ts"
+          css.write_text("\n".join(line.rstrip() for line in css.read_text().split("\n")))
           PY
           git add -- .vercelignore next.config.ts src scripts onboarding-encrypted
           git rm -- prime1-r3-release.zip .github/workflows/prime1-r3-import.yml
