@@ -44,9 +44,9 @@ export const TRANSITION = [
     title: "5. Technology setup",
     items: [
       "Company email: set up by the office after affiliation.",
-      "Agent Portal, MoxiWorks (CRM, website, marketing) and SkySlope with DigiSign: activation invitations follow your Virtual Office access.",
+      "MoxiWorks (CRM, website, marketing) and SkySlope with DigiSign: activation invitations follow your Virtual Office access.",
       "ADP: activate your account when invited and complete your commission payment and direct deposit forms. ADP is how Prime 1 pays agents.",
-      "Commercial agents: Buildout user on the brokerage account for listings, marketing and inquiries.",
+      "Prime 1 Realty maintains a centralized Buildout platform for commercial property marketing. Individual platform access is considered based on demonstrated production, business requirements and Broker approval, subject to vendor-authorized availability. Individual access is not included in the monthly platform fee.",
       "Update your email signature, business cards, social profiles and website to show Prime 1 Realty and follow Florida advertising rules.",
     ],
   },
@@ -55,8 +55,8 @@ export const TRANSITION = [
 /** Virtual Office onboarding checklist (mirrors the Agent Onboarding Checklist PDF). */
 export const VO_CHECKLIST = [
   { group: "License & association", items: ["License shows Prime 1 Realty on DBPR", "Association transfer form submitted and fees paid", "MLS office changed to Prime 1; Supra eKEY updated"] },
-  { group: "Accounts", items: ["Company email activated", "Agent Portal login", "MoxiWorks account activated and profile complete", "SkySlope and DigiSign activated", "ADP account activated; commission payment and direct deposit forms submitted"] },
-  { group: "Commercial (if applicable)", items: ["Buildout user set up on the brokerage account", "Commercial listing and inquiry routing confirmed with the broker"] },
+  { group: "Accounts", items: ["Company email activated", "Virtual Office access confirmed", "MoxiWorks account activated and profile complete", "SkySlope and DigiSign activated", "ADP account activated; commission payment and direct deposit forms submitted"] },
+  { group: "Commercial (if applicable)", items: ["Brokerage-managed Buildout marketing process reviewed; individual access only if separately approved", "Commercial listing and inquiry routing confirmed with the broker"] },
   { group: "Policies", items: ["Handbook policies reviewed: Code of Conduct, Confidentiality, Ethics, Data Protection", "Transaction submission workflow reviewed"] },
   { group: "Producer Activation", items: ["14-day Producer Activation Program started", "Broker onboarding session completed"] },
   { group: "Corporate office (optional)", items: ["First visit scheduled for orientation and building access (only if you plan to use the office)"] },
