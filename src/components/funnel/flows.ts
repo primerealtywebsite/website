@@ -1,5 +1,5 @@
 import type { LeadType } from "@/lib/meta";
-import { LISTING_COUNTIES, LISTING_COUNTY_FIELD, LISTING_COVERAGE, RESIDENTIAL_LISTING_COUNTIES, RESIDENTIAL_LISTING_COVERAGE, LISTING_VALUE_FIELD, LISTING_VALUES, LISTING_REQUIREMENT, MANAGEMENT_FEE_FIELD, MANAGEMENT_FEES, MANAGEMENT_REQUIREMENT, SELLER_MINIMUM } from "@/content/lead-qualification";
+import { LISTING_COUNTIES, LISTING_COUNTY_FIELD, LISTING_COVERAGE, RESIDENTIAL_LISTING_COUNTIES, RESIDENTIAL_LISTING_COVERAGE, LISTING_VALUE_FIELD, LISTING_VALUES, LISTING_REQUIREMENT, MANAGEMENT_FEE_FIELD } from "@/content/lead-qualification";
 
 export type IconName = "sell" | "buy" | "rent" | "management" | "commercial" | "careers" | "valuation";
 
@@ -33,12 +33,10 @@ const timeline: Option[] = [
 const listingValue: Step = {
   id: "listingValue", kind: "choice", question: LISTING_VALUE_FIELD,
   help: LISTING_REQUIREMENT, options: LISTING_VALUES.map((label) => ({ label })),
-  belowMinimumMessage: LISTING_REQUIREMENT,
 };
 const managementFee: Step = {
-  id: "managementFee", kind: "choice", question: MANAGEMENT_FEE_FIELD,
-  help: MANAGEMENT_REQUIREMENT, options: MANAGEMENT_FEES.map((label) => ({ label })),
-  belowMinimumMessage: MANAGEMENT_REQUIREMENT,
+  id: "managementFee", kind: "text", question: MANAGEMENT_FEE_FIELD,
+  help: "If known, share the current fee or leave this blank. Our proposal is based on the property’s requirements.", placeholder: "Current fee, if known", optional: true,
 };
 const listingCounty: Step = {
   id: "listingCounty", kind: "choice", question: LISTING_COUNTY_FIELD,
@@ -61,8 +59,8 @@ export const START: Step = {
   question: "What can we help you with?",
   help: "Pick one. Takes about 60 seconds.",
   options: [
-    { label: "Sell commercial property", hint: `South Florida sales from ${SELLER_MINIMUM}`, icon: "commercial", next: "commercial" },
-    { label: "Sell my home", hint: `Tampa Bay and South Florida homes from ${SELLER_MINIMUM}`, icon: "sell", next: "sell" },
+    { label: "Sell commercial property", hint: "South Florida investment property sales", icon: "commercial", next: "commercial" },
+    { label: "Sell my home", hint: "Tampa Bay and South Florida seller representation", icon: "sell", next: "sell" },
     { label: "Association management", hint: "HOA & condo associations", icon: "management", next: "management" },
     { label: "Commercial property management", hint: "Office, retail, industrial & medical buildings", icon: "management", next: "commercialPM" },
   ],
@@ -133,11 +131,11 @@ export const FLOWS: Record<FlowKey, Flow> = {
     contactNote: "Our management team reviews your property details and replies, usually within one business day.",
     submitLabel: "Request my proposal",
     steps: [
-      managementFee,
       { id: "propertyType", kind: "choice", question: "What do you need managed?", options: [{ label: "HOA / homeowners association" }, { label: "Condo association" }, { label: "Commercial owners' association / office park" }, { label: "Rental portfolio" }] },
       { id: "size", kind: "choice", question: "How many units or doors?", options: [{ label: "Under 10" }, { label: "10–49" }, { label: "50–149" }, { label: "150+" }] },
       { id: "situation", kind: "choice", question: "What's your current situation?", options: [{ label: "Self-managing, need help" }, { label: "Unhappy with current manager" }, { label: "New property or new board" }, { label: "Comparing options" }] },
       { id: "location", kind: "text", question: "Where in Florida is the property?", help: "City, county or community name.", placeholder: "e.g. Fort Myers or Sunset Bay HOA" },
+      managementFee,
     ],
   },
   commercialPM: {
@@ -147,12 +145,12 @@ export const FLOWS: Record<FlowKey, Flow> = {
     contactNote: "Our property management team reviews your building details and replies, usually within one business day.",
     submitLabel: "Request my proposal",
     steps: [
-      managementFee,
       { id: "propertyType", kind: "choice", question: "What type of commercial property needs management?", options: [{ label: "Office" }, { label: "Retail / shopping center" }, { label: "Industrial / flex / warehouse" }, { label: "Medical office" }, { label: "Mixed-use" }, { label: "Commercial owners' or condo association" }] },
       { id: "size", kind: "text", question: "What is the size of the property or portfolio?", help: "Include the number of buildings and approximate total square footage.", placeholder: "e.g. 4 buildings and 280,000 sq. ft." },
       { id: "situation", kind: "choice", question: "What's your current situation?", options: [{ label: "Self-managing, need help" }, { label: "Changing management companies" }, { label: "Recently acquired / new building" }, { label: "Comparing options" }] },
       { id: "location", kind: "text", question: "Where in Florida is the property?", help: "City, county or address.", placeholder: "e.g. Tampa or 123 Main St" },
       { id: "renewal", kind: "text", question: "When do you need new management to start?", help: "If you’re changing firms, include the current contract renewal date.", placeholder: "e.g. April 2027", optional: true },
+      managementFee,
     ],
   },
   commercial: {
