@@ -174,7 +174,7 @@ export function JoinForm() {
   };
 
   const submit = async () => {
-    if (!f.reviewedMaterials) return setError("Please confirm you reviewed the offer, FAQ, agreement and affiliation steps.");
+    if (!f.reviewedMaterials) return setError("Please confirm you reviewed the offer, FAQ and affiliation steps.");
     if (f.wantsToSpeak && f.speakRequest.trim().length < 10) return setError("Please describe what you would like to discuss with the broker.");
     setStatus("sending");
     const eventId = newEventId();
@@ -378,7 +378,7 @@ export function JoinForm() {
             <label className="mt-4 flex items-start gap-2.5 rounded-xl border-[1.5px] border-line p-3.5 text-[0.92rem] leading-snug">
               <input type="checkbox" checked={f.reviewedMaterials} onChange={(e) => setF({ ...f, reviewedMaterials: e.target.checked })} className="mt-0.5 size-5 shrink-0 accent-red" />
               <span>
-                I reviewed the <a href="#offer" className="font-semibold underline">offer</a>, <a href="#faq" className="font-semibold underline">FAQ</a>, <a href="/api/agent-docs?f=review-independent-contractor-agreement" target="_blank" rel="noopener" className="font-semibold underline">Independent Contractor Agreement</a>, <a href="#materials" className="font-semibold underline">Agent Handbook status</a> and <a href="#steps" className="font-semibold underline">affiliation steps</a>.
+                I reviewed the <a href="#offer" className="font-semibold underline">offer</a>, <a href="#faq" className="font-semibold underline">FAQ</a> and <a href="#steps" className="font-semibold underline">affiliation steps</a>. I understand the current agreement and handbook will be provided for review before any signature, payment or license transfer.
               </span>
             </label>
             <label className="mt-3 flex items-start gap-2.5 text-[0.92rem] leading-snug">
