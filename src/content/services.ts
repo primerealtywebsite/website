@@ -672,7 +672,7 @@ export const SERVICES: Record<string, ServicePageData> = {
     hero: {
       eyebrow: "Commercial seller representation",
       h1: "Sell your South Florida commercial property",
-      lede: "Prime 1 Realty represents South Florida commercial property owners with a tailored disposition strategy, pricing guidance, professional presentation, qualified buyer outreach and transaction oversight.",
+      lede: "Prime 1 Realty represents commercial property owners throughout South Florida, including Miami-Dade, Broward, Palm Beach, Martin and St. Lucie counties, with a tailored disposition strategy, pricing guidance, professional presentation, qualified buyer outreach and transaction oversight.",
       image: "/images/rent/apartment-building-balconies.jpg",
       imageAlt: "Apartment building with balconies at sunset",
       bullets: ["Rent roll & operating statement review", "Pricing with comparable sales", "Due diligence & closing coordination"],

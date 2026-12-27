@@ -10,6 +10,6 @@ export const RESIDENTIAL_LISTING_COVERAGE = `Our residential listing team serves
 
 export const LISTING_VALUE_FIELD = "Estimated sale price";
 export const LISTING_VALUES = ["Under $1,000,000", "$1,000,000 to $1,999,999", "$2,000,000 to $4,999,999", "$5,000,000 or more", "Not sure yet"];
-export const MANAGEMENT_FEE_FIELD = "Current monthly management fee (optional)";
+export const MANAGEMENT_FEE_FIELD = "Current monthly management fee";
 export const LISTING_REQUIREMENT = "Listing opportunities are reviewed individually based on the property, market, seller objectives and brokerage fit. Request a private listing consultation.";
 export const MANAGEMENT_REQUIREMENT = "Management proposals are tailored to property size, scope, staffing, financial responsibilities and transition requirements. Request a customized proposal from our team.";
