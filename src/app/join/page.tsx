@@ -240,11 +240,11 @@ export default function Join() {
           ))}
           {!handbookReviewReady() && (
             <li className="flex items-center gap-3 rounded-xl border border-dashed border-line px-4 py-3.5 text-muted">
-              <IconDoc size={20} className="shrink-0" /> Agent Handbook: updated 2026 edition is being finalized and will be posted here
+              <IconDoc size={20} className="shrink-0" /> Current agreement, onboarding checklist and handbook are being finalized. Applications remain open.
             </li>
           )}
         </ul>
-        <p className="mt-3 text-sm text-muted">Review copies only. The agreement for signature and the full onboarding packet are issued after broker approval. The executed Independent Contractor Agreement governs.</p>
+        <p className="mt-3 text-sm text-muted">You may submit an application now. The brokerage will provide the current approved agreement and onboarding materials before any signature, fee or license transfer. The executed Independent Contractor Agreement governs.</p>
         <p className="mt-6 flex items-center gap-2 font-semibold"><IconCheck size={18} className="text-red" /> Ready? <a href="#apply" className="text-red underline">Apply at the top of this page</a></p>
       </Section>
 
