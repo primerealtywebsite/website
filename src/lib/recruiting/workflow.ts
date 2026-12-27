@@ -295,7 +295,7 @@ export function mailAffiliated(a: Applicant, voUrl: string) {
     reply_to: BROKER.email,
     subject: `Welcome to Prime 1 Realty: your Virtual Office is active`,
     html: wrap(`<p>Hi ${esc(a.first)},</p><p>Your license is now affiliated with <b>Prime 1 Realty</b>. Welcome.</p>
-<p>Your <b>Virtual Office</b> is the one place for your executed documents, onboarding checklist, approved resources and instructions for the brokerage tools (Agent Portal, MoxiWorks, SkySlope, company email, ADP payment setup${a.track !== "residential" ? ", Buildout for commercial" : ""}).</p>
+<p>Your <b>Virtual Office</b> is the one place for your executed documents, onboarding checklist, approved resources and instructions for the brokerage tools (MoxiWorks, SkySlope, company email, ADP payment setup${a.track !== "residential" ? ", brokerage-managed Buildout marketing for commercial listings; individual access requires Broker approval" : ""}).</p>
 <p>${btn(voUrl, "Open my Virtual Office")}</p>
 <p>Our administrative team will contact you to complete onboarding. Brokerage matters are handled under the oversight of ${esc(BROKER.name)}, Broker of Record; the office is reachable at ${esc(site.email)} or ${site.phone.display}.</p>
 <p style="font-size:13px;color:#555">Bookmark the Virtual Office. On a new device, use Agent Login on prime1realty.net.</p>${signoff}`),
@@ -459,7 +459,7 @@ export function mailAffiliatedOffice(a: Applicant, voUrl: string) {
     office: true,
     subject: `Affiliated: ${a.first} ${a.last} (${a.id}): Virtual Office active`,
     html: wrap(`<h2 style="margin:0 0 6px">Agent affiliated</h2>${statusBar(a.id, "Affiliated - Virtual Office active")}
-<p>Set up: company email, Agent Portal, MoxiWorks, SkySlope / DigiSign, ADP payment setup${a.track !== "residential" ? ", Buildout user (commercial)" : ""}, MLS / association per the agent's market. Administrative onboarding by the office.</p>
+<p>Set up: company email, MoxiWorks, SkySlope / DigiSign, ADP payment setup${a.track !== "residential" ? ", brokerage-managed Buildout marketing (commercial); no additional seat without Broker approval" : ""}, MLS / association per the agent's market. Administrative onboarding by the office.</p>
 <p>If the agent loses their Virtual Office link, forward this one (it is personal to the agent): <a href="${esc(voUrl)}">${esc(voUrl.slice(0, 60))}…</a></p>`),
   };
 }
