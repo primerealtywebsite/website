@@ -144,7 +144,6 @@ export function CtaBand({ title, body, primary, location }: { title: string; bod
  */
 export function BrokerCard({ heading = "Leadership and accountability" }: { heading?: string }) {
   const a = people.antony;
-  const j = people.jennifer;
   return (
     <div className="card grid overflow-hidden md:grid-cols-[240px_1fr]">
       {a.image ? (
@@ -160,7 +159,7 @@ export function BrokerCard({ heading = "Leadership and accountability" }: { head
         <p className="eyebrow">Leadership</p>
         <h3 className="mt-3 text-2xl md:text-3xl">{heading}</h3>
         <p className="mt-3 leading-relaxed text-muted">
-          {a.name}, Owner, Broker of Record and Designated Community Association Manager, provides executive leadership, brokerage representation and regulatory oversight. {j.name}, Licensed Community Association Manager, is responsible for community association management operations.
+          {a.name}, Owner, Broker of Record and Designated Community Association Manager, provides executive leadership and oversight of Prime 1 Realty and Prime 1 Property Management.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link href="/team" className="btn btn-ink">Our team</Link>
