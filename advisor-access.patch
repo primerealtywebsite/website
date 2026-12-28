@@ -1,0 +1,744 @@
+diff --git a/scripts/virtual-office-release/advisor-access-test.py b/scripts/virtual-office-release/advisor-access-test.py
+new file mode 100644
+index 0000000..34eb78a
+--- /dev/null
++++ b/scripts/virtual-office-release/advisor-access-test.py
+@@ -0,0 +1,107 @@
++"""Loopback integration; tests broker controls with exclusively fictional data.
++Run against npm run build:webpack. Does not use real accounts, credentials, or emails.
++"""
++import base64,hashlib,hmac,html,json,os,re,secrets,subprocess,tempfile,time
++import urllib.request,urllib.error,urllib.parse
++from pathlib import Path
++
++root=Path.cwd(); port=39283; origin=f"http://127.0.0.1:{port}"
++secret=secrets.token_hex(32); enc=lambda d:base64.urlsafe_b64encode(d).decode().rstrip("=")
++def applicant_id(email):
++    h=hmac.new(b"prime1-applicant-id",email.lower().encode(),hashlib.sha256).digest()
++    alpha="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
++    return "P1-"+"".join(alpha[x%len(alpha)] for x in h[:6])
++def agent(email,stage="affiliated"):
++    now=int(time.time()); a=dict(id=applicant_id(email),first="Fictional",last="Advisor",email=email,phone="5550100",license="FIXTURE",licenseType="Test",track="residential")
++    d=dict(k="agent",st=stage,a=a,iat=now,exp=now+3600,packetVersion="2026.12.27-R3",aff=dict(at="2026-12-27T12:00:00Z"))
++    body=enc(json.dumps(d,separators=(",",":")).encode())
++    return body+"."+enc(hmac.new(secret.encode(),("p1r:"+body).encode(),hashlib.sha256).digest())
++class NoRedirect(urllib.request.HTTPRedirectHandler):
++    def redirect_request(self,req,fp,code,msg,headers,newurl):return None
++opener=urllib.request.build_opener(NoRedirect())
++def req(path,cookie=None,obj=None,form=None,expect=200,from_origin=origin):
++    headers={"User-Agent":"Prime1-local-regression"}; data=None
++    if cookie:headers["Cookie"]=cookie
++    if obj is not None:
++        headers.update({"Content-Type":"application/json","Origin":from_origin});data=json.dumps(obj).encode()
++    if form is not None:
++        headers.update({"Content-Type":"application/x-www-form-urlencoded","Origin":from_origin});data=urllib.parse.urlencode(form).encode()
++    r=urllib.request.Request(origin+path,headers=headers,data=data)
++    try:
++        with opener.open(r,timeout=25) as response:status,head,content=response.status,response.headers,response.read()
++    except urllib.error.HTTPError as e:status,head,content=e.code,e.headers,e.read()
++    assert status==expect,(path,status,expect,content[:300]);return head,content
++email="sample@fictional.invalid"; identifier=applicant_id(email); second=agent("second@fictional.invalid"); legacy=agent(email)
++cookie="p1_vo="+legacy; second_cookie="p1_vo="+second
++resource="/api/agent-docs?f=mortgage-financing&office=1&current=1"; signature="/api/virtual-office/signature-record"
++route="/broker-office/advisors"; created=[]
++def form(action,expected,**kwargs):
++    data=dict(id=identifier,expected=expected,first="Fictional",last="Advisor",email=email,license="FIXTURE",track="residential",historicalStage="Records verified",evidence="Fictional local records for QA only",note="Fictional local broker test",action=action,verified="yes",confirm="yes")
++    data.update(kwargs);return data
++def invitation(content):
++    match=re.search(rb'<input readonly value="([^"]+)"',content);assert match
++    full=html.unescape(match.group(1).decode())
++    u=urllib.parse.urlparse(full);return u.path+"?"+u.query,{k:v[0] for k,v in urllib.parse.parse_qs(u.query).items()}
++with tempfile.TemporaryDirectory() as tmp:
++    env={k:v for k,v in os.environ.items() if not k.startswith(("VERCEL","STRIPE","RESEND","LISTING_STUDIO","RECRUITING","GOOGLE_SHEETS","LEAD_","META_","PAYMENT_","ONBOARDING_PAYMENT","EMAIL_OUTBOX","AGENT_DOCS","CRM_","REVOKED_APPLICANTS","COMMERCIAL_"))}
++    env.update(NEXT_TELEMETRY_DISABLED="1",IDX_PROXY="off",PRIME1_DOCUMENT_RELEASE="2026.12.27-R3",RECRUITING_SECRET=secret,RECRUITING_PIPELINE_MODE="local",RECRUITING_PIPELINE_LOCAL_DIR=tmp+"/ledger",RECRUITING_PIPELINE_KEY=secrets.token_hex(32),EMAIL_OUTBOX=tmp+"/outbox",LISTING_STUDIO_MODE="local",LISTING_STUDIO_LOCAL_DIR=tmp+"/studio",LISTING_STUDIO_TEST_OUTBOX=tmp+"/code",LISTING_STUDIO_KEY=secrets.token_hex(32))
++    fixture_dir=root/"private/onboarding/versions/2026.12.27-R3";fixture_dir.mkdir(parents=True,exist_ok=True)
++    for name in ["mortgage-financing","independent-contractor-agreement"]:
++        f=fixture_dir/(name+".pdf")
++        if not f.exists():f.write_bytes(b"%PDF-1.4\nFICTIONAL QA ONLY\n%%EOF\n");created.append(f)
++    proc=subprocess.Popen(["node","node_modules/next/dist/bin/next","start","-H","127.0.0.1","-p",str(port)],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
++    try:
++        for _ in range(60):
++            try:req("/virtual-office");break
++            except (OSError,urllib.error.URLError):time.sleep(.5)
++        else:raise RuntimeError("Loopback unavailable")
++        req(route,expect=403);req(route,cookie,expect=403);req(route,cookie,form=form("record",0),expect=403)
++        req(resource,cookie);req(resource,second_cookie)
++        req("/api/listing-studio",obj={"action":"requestBrokerCode"})
++        code=Path(tmp+"/code/broker-code.txt").read_text()
++        h,_=req("/api/listing-studio",obj={"action":"verifyBrokerCode","code":code});broker=h["Set-Cookie"].split(";")[0]
++        _,body=req(route,broker);assert b"Advisor access &amp; record reconciliation" in body
++        req(route,broker,form=form("record",0),from_origin="https://other.invalid",expect=403)
++        req(route,broker,form=form("record",0,email="mismatch@fictional.invalid"),expect=409)
++        req(route,broker,form=form("record",0,confirm="no"),expect=400)
++        req(route,broker,form=form("record",0),expect=303)
++        req(resource,cookie);req(resource,second_cookie)
++        _,body=req(route+"?id="+identifier,broker);assert b"Legacy links unchanged" in body
++        req(route,broker,form=form("issue",0),expect=409)
++        f=form("issue",1);del f["verified"];req(route,broker,form=f,expect=400)
++        _,body=req(route,broker,form=form("issue",1))
++        path,params=invitation(body)
++        req(resource,cookie,expect=403);req(resource,second_cookie)
++        req("/api/agent-docs?f=independent-contractor-agreement&t="+urllib.parse.quote(agent(email,"approved")),expect=403)
++        req(path);req(path) # link preview must not redeem
++        req("/api/virtual-office/redeem",form=params,from_origin="https://other.invalid",expect=403)
++        h,_=req("/api/virtual-office/redeem",form=params,expect=303)
++        managed=h["Set-Cookie"].split(";")[0]
++        assert "HttpOnly" in h["Set-Cookie"] and "Max-Age=2592000" in h["Set-Cookie"]
++        req("/api/virtual-office/redeem",form=params,expect=403)
++        _,body=req("/virtual-office",managed);assert b"Welcome to Prime 1, Fictional" in body and b"does not establish a signature" in body
++        req(resource,managed)
++        req("/api/agent-docs?f=independent-contractor-agreement&office=1",managed,expect=403)
++        req(signature,managed,expect=403)
++        managed_token=managed.split("=",1)[1]
++        req("/api/agent-docs?f=mortgage-financing&t="+urllib.parse.quote(managed_token),expect=403)
++        h,_=req("/api/virtual-office?t="+urllib.parse.quote(managed_token),expect=303)
++        assert "invalid=1" in h["Location"] and not h.get("Set-Cookie")
++        req(route,managed,expect=403)
++        # The synthetic staging profile is deliberately supported by Listing Studio.
++        req("/api/listing-studio",managed)
++        req(route,broker,form=form("suspend",2),expect=409) # redemption increments version
++        req(route,broker,form=form("suspend",3),expect=303)
++        req(resource,managed,expect=403);req(resource,cookie,expect=403);req(resource,second_cookie)
++        req("/api/listing-studio",managed,expect=401)
++        _,body=req(route,broker,form=form("issue",4));path,params=invitation(body)
++        h,_=req("/api/virtual-office/redeem",form=params,expect=303);new=h["Set-Cookie"].split(";")[0]
++        req(resource,new);req(resource,managed,expect=403)
++        req(route,broker,form=form("revoke",6),expect=303)
++        req(resource,new,expect=403);req(resource,managed,expect=403);req(resource,cookie,expect=403);req(resource,second_cookie)
++        _,body=req(route+"?id="+identifier,broker);assert b"Revoked" in body and b"Access audit (7)" in body
++        assert not (Path(tmp)/"outbox").exists() or not list((Path(tmp)/"outbox").iterdir())
++        print("PASS broker-only register; CSRF and identity protection; legacy preservation; historical record-only action; stale version rejection; one-time invite; 30-day managed cookie; restricted records; advisor isolation; suspension, reissue, revocation and append-only audit; no external activity.")
++    finally:
++        proc.terminate();proc.wait(timeout=10)
++        for f in created:f.unlink()
+diff --git a/scripts/virtual-office-release/test.mjs b/scripts/virtual-office-release/test.mjs
+index bbc87af..3104441 100644
+--- a/scripts/virtual-office-release/test.mjs
++++ b/scripts/virtual-office-release/test.mjs
+@@ -241,7 +241,9 @@ try{
+  process.env.VERCEL_ENV='production';
+  assert.equal(steps.paymentMode(),'review');
+  assert.equal((await routes.monthly.POST(post('/api/onboarding/monthly',{t:affiliateLink,consent:true}))).status,409);
+- assert.equal((await routes.pay.POST(post('/api/onboarding/pay',{t:newSigned}))).status,409);
++ // The access register now fails closed when production storage is missing.
++ assert.equal((await routes.pay.POST(post('/api/onboarding/pay',{t:newSigned}))).status,403);
++ assert.equal(sessions.size,2);assert.equal(customers.size,1);
+  delete process.env.VERCEL_ENV;
+  console.log('PASS production still refuses integrated-test collection; prior paid applicant blocked and existing records untouched.');
+  const now=Math.floor(Date.now()/1000);process.env.RECRUITING_REVOKED_BEFORE=JSON.stringify({[a.id]:now});assert.equal(t.readAgent(aff,['affiliated']),null);assert.ok(t.readAgent(affB,['affiliated']));console.log('PASS per-advisor legacy link revocation does not revoke second advisor.');
+diff --git a/src/app/api/agent-docs/route.ts b/src/app/api/agent-docs/route.ts
+index 8523187..8298d2b 100644
+--- a/src/app/api/agent-docs/route.ts
++++ b/src/app/api/agent-docs/route.ts
+@@ -1,7 +1,7 @@
+ import { connection } from "next/server";
+ import { cookies } from "next/headers";
+ import { fileFor, handbookReviewReady, isPacketSlug, isReviewSlug, readDocFile, packetVersionFor, ACTIVE_PACKET_VERSION, ACTIVE_RESOURCE_VERSION, packetReleasePending, documentHash, PACKET_DOCS } from "@/lib/onboarding-docs";
+-import { readAgent } from "@/lib/recruiting/token";
++import { readOfficeAgent, readRecruitingAgent } from "@/lib/advisor-access/store";
+ import { brokerAuthenticated } from "@/lib/listing-studio/auth";
+ 
+ /**
+@@ -30,12 +30,13 @@ export async function GET(req: Request) {
+   else if (f === "review-handbook") allowed = handbookReviewReady();
+   else if (isPacketSlug(f)) {
+     const office = u.searchParams.get("office") === "1";
+-    const tok = office ? readAgent((await cookies()).get("p1_vo")?.value, ["affiliated"]) : readAgent(u.searchParams.get("t"), ["approved", "signed", "paid", "affiliated"]);
+-    const pinned = tok && packetVersionFor(tok);
++    const tok = office ? await readOfficeAgent((await cookies()).get("p1_vo")?.value) : await readRecruitingAgent(u.searchParams.get("t"), ["approved", "signed", "paid", "affiliated"]);
++    const pinned = tok && (tok.voGeneration ? ACTIVE_RESOURCE_VERSION : packetVersionFor(tok));
+     if (tok && pinned && !(tok.st === "approved" && packetReleasePending())) {
+       allowed = true;
+       version = pinned;
+       const doc = PACKET_DOCS.find(d => d.slug === f);
++      if (tok.voGeneration && (doc?.sign || u.searchParams.get("current") !== "1")) return deny("Managed access includes current reference resources only. Contact the broker for executed records.");
+       if (u.searchParams.get("current") === "1") {
+         if (doc?.sign || tok.st !== "affiliated") return deny("Current brokerage resources require active affiliation.");
+         version = ACTIVE_RESOURCE_VERSION;
+diff --git a/src/app/api/join/message/route.ts b/src/app/api/join/message/route.ts
+index 3c46e7d..f11f8b5 100644
+--- a/src/app/api/join/message/route.ts
++++ b/src/app/api/join/message/route.ts
+@@ -1,6 +1,7 @@
++import { readRecruitingAgent } from "@/lib/advisor-access/store";
+ import { NextResponse } from "next/server";
+ import { z } from "zod";
+-import { brokerToken, readAgent } from "@/lib/recruiting/token";
++import { brokerToken } from "@/lib/recruiting/token";
+ import { logRecord, mailApplicantMessage, mailDecisionLog, send } from "@/lib/recruiting/workflow";
+ 
+ /** Written request to speak/meet, or a response to an information request. Attached to the application and sent to the broker. Nothing is scheduled. */
+@@ -9,7 +10,7 @@ const Body = z.object({ t: z.string().max(6000), kind: z.enum(["speak", "info"])
+ export async function POST(req: Request) {
+   const parsed = Body.safeParse(await req.json().catch(() => null));
+   if (!parsed.success) return NextResponse.json({ ok: false, error: "Please write at least a sentence." }, { status: 400 });
+-  const tok = readAgent(parsed.data.t, ["pending", "approved", "signed", "paid"]);
++  const tok = await readRecruitingAgent(parsed.data.t, ["pending", "approved", "signed", "paid"]);
+   if (!tok) return NextResponse.json({ ok: false, error: "This link is no longer valid." }, { status: 403 });
+   const origin = new URL(req.url).origin;
+   const reviewUrl = `${origin}/join/review?t=${encodeURIComponent(brokerToken(tok.a, []))}`;
+diff --git a/src/app/api/onboarding/billing-return/route.ts b/src/app/api/onboarding/billing-return/route.ts
+index c680500..08d4548 100644
+--- a/src/app/api/onboarding/billing-return/route.ts
++++ b/src/app/api/onboarding/billing-return/route.ts
+@@ -2,12 +2,12 @@ import { NextResponse } from "next/server";
+ import { cookies } from "next/headers";
+ import { RETURN_COOKIE } from "@/lib/recruiting/billing-response";
+ import { integratedBillingEnabled, billingOrigin } from "@/lib/recruiting/integrated-billing-config";
+-import { readAgent } from "@/lib/recruiting/token";
++import { readRecruitingAgent } from "@/lib/advisor-access/store";
+ import { onboardingPayment, monthlyPayment } from "@/lib/recruiting/integrated-billing";
+ export async function GET(req:Request){
+  const origin=new URL(req.url).origin;
+  const token=(await cookies()).get(RETURN_COOKIE)?.value??"";
+- const t=readAgent(token,["signed","affiliated"]);
++ const t=await readRecruitingAgent(token,["signed","affiliated"]);
+  let result:{action:string;t?:string}={action:"review"};
+  if(t&&integratedBillingEnabled()&&origin===billingOrigin()){
+   try{result=t.st==="signed"?await onboardingPayment(t,true):await monthlyPayment(t,false,true);}catch{/* remain in review; never create one more checkout */}
+diff --git a/src/app/api/onboarding/monthly/route.ts b/src/app/api/onboarding/monthly/route.ts
+index 5ab5442..271ee55 100644
+--- a/src/app/api/onboarding/monthly/route.ts
++++ b/src/app/api/onboarding/monthly/route.ts
+@@ -1,6 +1,6 @@
+ import { NextResponse } from "next/server";
+ import { z } from "zod";
+-import { readAgent } from "@/lib/recruiting/token";
++import { readRecruitingAgent } from "@/lib/advisor-access/store";
+ import { integratedBillingEnabled } from "@/lib/recruiting/integrated-billing-config";
+ import { monthlyPayment } from "@/lib/recruiting/integrated-billing";
+ import { billingResponse } from "@/lib/recruiting/billing-response";
+@@ -9,7 +9,7 @@ export async function POST(req:Request){
+  if(!integratedBillingEnabled())return NextResponse.json({ok:false,error:"Monthly billing is not enabled."},{status:409});
+  const body=Body.safeParse(await req.json().catch(()=>null));
+  if(!body.success)return NextResponse.json({ok:false,error:"Invalid request."},{status:400});
+- const t=readAgent(body.data.t,["affiliated"]);
++ const t=await readRecruitingAgent(body.data.t,["affiliated"]);
+  if(!t)return NextResponse.json({ok:false,error:"Broker confirmed affiliation required."},{status:403});
+  try{return billingResponse(await monthlyPayment(t,body.data.consent===true,body.data.poll===true),body.data.t);}
+  catch{return NextResponse.json({ok:false,error:"Billing temporarily unavailable. Do not pay again until reconciled."},{status:503});}
+diff --git a/src/app/api/onboarding/pay/route.ts b/src/app/api/onboarding/pay/route.ts
+index 223eaf9..6b85694 100644
+--- a/src/app/api/onboarding/pay/route.ts
++++ b/src/app/api/onboarding/pay/route.ts
+@@ -1,9 +1,10 @@
++import { readRecruitingAgent } from "@/lib/advisor-access/store";
+ import { NextResponse } from "next/server";
+ import { z } from "zod";
+ import { pipelineMode, readPipeline } from "@/lib/recruiting/pipeline-store";
+ import { verifiedApproval } from "@/lib/recruiting/approval-gate";
+ import { completePayment, paymentMode } from "@/lib/recruiting/steps";
+-import { readAgent, type AgentToken } from "@/lib/recruiting/token";
++import { type AgentToken } from "@/lib/recruiting/token";
+ import { logRecord, mailException, mailPaymentFailed, send } from "@/lib/recruiting/workflow";
+ import { onboardingPayment } from "@/lib/recruiting/integrated-billing";
+ import { billingResponse } from "@/lib/recruiting/billing-response";
+@@ -43,7 +44,7 @@ async function failed(tok: AgentToken, raw: string, origin: string, reason: stri
+ export async function POST(req: Request) {
+   const parsed = Body.safeParse(await req.json().catch(() => null));
+   if (!parsed.success) return NextResponse.json({ ok: false, error: "Invalid request" }, { status: 400 });
+-  const tok = readAgent(parsed.data.t, ["signed"]);
++  const tok = await readRecruitingAgent(parsed.data.t, ["signed"]);
+   if (!tok) return NextResponse.json({ ok: false, error: "Payment opens only after broker approval and your signature." }, { status: 403 });
+   const origin = new URL(req.url).origin;
+   const mode = paymentMode();
+diff --git a/src/app/api/onboarding/sign/route.ts b/src/app/api/onboarding/sign/route.ts
+index d1bf132..6be63a8 100644
+--- a/src/app/api/onboarding/sign/route.ts
++++ b/src/app/api/onboarding/sign/route.ts
+@@ -1,3 +1,4 @@
++import { readRecruitingAgent } from "@/lib/advisor-access/store";
+ import { NextResponse } from "next/server";
+ import { correctedSigningOpen } from "@/lib/onboarding-docs";
+ import { verifiedApproval } from "@/lib/recruiting/approval-gate";
+@@ -5,7 +6,7 @@ import { z } from "zod";
+ import { requestContext } from "@/lib/meta-capi";
+ import { packetLinks, signingOpen, packetVersionFor, ACTIVE_PACKET_VERSION } from "@/lib/onboarding-docs";
+ import { handbookAcksFor, paymentMode, requestPaymentLink, signHashes, signingDigest } from "@/lib/recruiting/steps";
+-import { agentToken, readAgent } from "@/lib/recruiting/token";
++import { agentToken } from "@/lib/recruiting/token";
+ import { logRecord, mailSigned, mailSignedBroker, mailSignedOffice, send } from "@/lib/recruiting/workflow";
+ 
+ /**
+@@ -30,7 +31,7 @@ export async function POST(req: Request) {
+   const parsed = Body.safeParse(await req.json().catch(() => null));
+   if (!parsed.success) return NextResponse.json({ ok: false, error: "Please type your full legal name, your initials on every acknowledgment, and confirm both boxes." }, { status: 400 });
+   const d = parsed.data;
+-  const tok = readAgent(d.t, ["approved"]);
++  const tok = await readRecruitingAgent(d.t, ["approved"]);
+   if (!tok) return NextResponse.json({ ok: false, error: "Signing is available only after broker approval, from your approval email." }, { status: 403 });
+   const a = tok.a;
+   if (!signingOpen() || (!correctedSigningOpen())) return NextResponse.json({ ok: false, error: "The signing documents are being finalized. The office will email you when signing opens." }, { status: 503 });
+diff --git a/src/app/api/virtual-office/redeem/route.ts b/src/app/api/virtual-office/redeem/route.ts
+new file mode 100644
+index 0000000..6364a5d
+--- /dev/null
++++ b/src/app/api/virtual-office/redeem/route.ts
+@@ -0,0 +1,27 @@
++import { NextResponse } from "next/server";
++import { z } from "zod";
++import { redeemInvitation } from "@/lib/advisor-access/store";
++import { validId } from "@/lib/recruiting/pipeline-model";
++import { escapeHtml as esc, sameOrigin, privateHeaders } from "@/lib/advisor-access/http";
++import { page } from "@/lib/advisor-access/dashboard";
++const invalid=()=>page("Invitation unavailable","<h1>Invitation unavailable</h1><p>Contact your broker for a verified new invitation.</p>",403,false);
++export async function GET(req:Request){
++ const u=new URL(req.url),id=u.searchParams.get("id")||"",invitation=u.searchParams.get("invite")||"";
++ if(!validId(id)||!/^[A-Za-z0-9_-]{43}$/.test(invitation))return invalid();
++ // GET intentionally does not redeem: email scanners and link previews are harmless.
++ return page("Open your Virtual Office",`<h1>Activate your Virtual Office on this device</h1><p>Only the intended affiliated advisor should continue. This invitation can be used once.</p><form method="post" action="/api/virtual-office/redeem"><input type="hidden" name="id" value="${esc(id)}"><input type="hidden" name="invite" value="${esc(invitation)}"><button>Activate this device</button></form>`,200,false);
++}
++export async function POST(req:Request){
++ if(!sameOrigin(req))return invalid();
++ const form=await req.formData().catch(()=>null);
++ const d=z.object({id:z.string().max(12),invite:z.string().max(43)}).safeParse(form?Object.fromEntries(form):null);
++ if(!d.success)return invalid();
++ try{
++  const token=await redeemInvitation(d.data.id,d.data.invite);
++  if(!token)return invalid();
++  const res=NextResponse.redirect(new URL("/virtual-office",req.headers.get("origin")!),303);
++  for(const [k,v] of Object.entries(privateHeaders))res.headers.set(k,v);
++  res.cookies.set("p1_vo",token,{path:"/",httpOnly:true,sameSite:"lax",secure:req.headers.get("origin")!.startsWith("https:"),maxAge:30*86400});
++  return res;
++ }catch{return page("Invitation not completed","<h1>Invitation could not be completed.</h1><p>Contact the broker before requesting a replacement.</p>",409,false);}
++}
+diff --git a/src/app/api/virtual-office/route.ts b/src/app/api/virtual-office/route.ts
+index 5fc0a21..0d3d13f 100644
+--- a/src/app/api/virtual-office/route.ts
++++ b/src/app/api/virtual-office/route.ts
+@@ -1,7 +1,7 @@
+ import { NextResponse } from "next/server";
+ import { z } from "zod";
+ import { site } from "@/config/site";
+-import { readAgent } from "@/lib/recruiting/token";
++import { readOfficeAgent } from "@/lib/advisor-access/store";
+ import { esc, send } from "@/lib/recruiting/workflow";
+ 
+ const VO_COOKIE = "p1_vo"; // also read in src/app/virtual-office/page.tsx
+@@ -10,7 +10,8 @@ const VO_COOKIE = "p1_vo"; // also read in src/app/virtual-office/page.tsx
+ export async function GET(req: Request) {
+   const u = new URL(req.url);
+   const t = u.searchParams.get("t");
+-  const tok = readAgent(t, ["affiliated"]);
++  const agent = await readOfficeAgent(t);
++  const tok = agent?.voGeneration ? null : agent;
+   const res = NextResponse.redirect(`${u.origin}/virtual-office${tok ? "" : "?invalid=1"}`, 303);
+   res.headers.set("Referrer-Policy","no-referrer");
+   res.headers.set("Cache-Control","private, no-store");
+diff --git a/src/app/api/virtual-office/signature-record/route.ts b/src/app/api/virtual-office/signature-record/route.ts
+index d4b1552..b78a656 100644
+--- a/src/app/api/virtual-office/signature-record/route.ts
++++ b/src/app/api/virtual-office/signature-record/route.ts
+@@ -1,6 +1,6 @@
+ import { connection } from "next/server";
+ import { cookies } from "next/headers";
+-import { readAgent } from "@/lib/recruiting/token";
++import { readOfficeAgent } from "@/lib/advisor-access/store";
+ import { packetVersionFor } from "@/lib/onboarding-docs";
+ 
+ export async function GET(req: Request) {
+@@ -8,7 +8,7 @@ export async function GET(req: Request) {
+   const headers = {"Cache-Control":"private, no-store", "Referrer-Policy":"no-referrer","X-Robots-Tag":"noindex, nofollow","X-Content-Type-Options":"nosniff"};
+   // No supplied record ID, blob key, token, or path can select another advisor.
+   if (new URL(req.url).search) return new Response("Record selection is not permitted.",{status:400,headers});
+-  const t=readAgent((await cookies()).get("p1_vo")?.value,["affiliated"]);
++  const t=await readOfficeAgent((await cookies()).get("p1_vo")?.value);
+   if(!t || !t.sig) return new Response("Signature record unavailable.",{status:403,headers});
+   return Response.json({
+     record:t.a.id, name:t.sig.name, signedAt:t.sig.at, packetVersion:packetVersionFor(t),
+diff --git a/src/app/broker-office/advisors/route.ts b/src/app/broker-office/advisors/route.ts
+new file mode 100644
+index 0000000..2cd55f0
+--- /dev/null
++++ b/src/app/broker-office/advisors/route.ts
+@@ -0,0 +1,48 @@
++import { z } from "zod";
++import { brokerAuthenticated } from "@/lib/listing-studio/auth";
++import { accessRecords, changeAccess } from "@/lib/advisor-access/store";
++import { dashboard, page } from "@/lib/advisor-access/dashboard";
++import { escapeHtml as esc, sameOrigin, privateHeaders } from "@/lib/advisor-access/http";
++import { readPipeline, pipelineMode } from "@/lib/recruiting/pipeline-store";
++import { applicantId } from "@/lib/recruiting/token";
++import { StudioError } from "@/lib/listing-studio/store";
++import { validId } from "@/lib/recruiting/pipeline-model";
++const deny=()=>page("Broker access required","<h1>Broker access required</h1><p><a href='/virtual-office'>Sign into your broker workspace</a>.</p>",403);
++export async function GET(req:Request){
++ if(!await brokerAuthenticated())return deny();
++ try{
++  const selected=new URL(req.url).searchParams.get("id")||"";
++  if(selected&&selected!=="new"&&!validId(selected))return page("Invalid identity","<h1>Invalid record identifier</h1>",400);
++  const [records,pipeline]=await Promise.all([accessRecords(),readPipeline()]);
++  return dashboard(records,pipeline,selected);
++ }catch{return page("Register unavailable","<h1>Advisor register unavailable</h1><p>No incomplete record count will be displayed.</p>",503);}
++}
++const schema=z.object({
++ id:z.string().max(12),expected:z.coerce.number().int().min(0),first:z.string().trim().min(1).max(80),last:z.string().trim().min(1).max(80),
++ email:z.string().trim().email().max(160).transform(s=>s.toLowerCase()),license:z.string().trim().max(80),track:z.enum(["residential","commercial","both"]),
++ historicalStage:z.enum(["Unknown","Application received","Affiliation reported","Records verified"]),evidence:z.string().trim().min(5).max(500),note:z.string().trim().min(5).max(500),
++ action:z.enum(["record","issue","suspend","revoke"]),verified:z.literal("yes").optional(),confirm:z.literal("yes")
++});
++export async function POST(req:Request){
++ if(!sameOrigin(req)||!await brokerAuthenticated())return deny();
++ if(!req.headers.get("content-type")?.startsWith("application/x-www-form-urlencoded"))return page("Invalid request","<h1>Use the broker confirmation form.</h1>",400);
++ const form=await req.formData().catch(()=>null);
++ if(!form)return page("Invalid request","<h1>Form unavailable</h1>",400);
++ const parsed=schema.safeParse(Object.fromEntries(form));
++ if(!parsed.success)return page("Incomplete confirmation","<h1>Identity, evidence, action and confirmation are required.</h1><p><a href='/broker-office/advisors'>Return to register</a></p>",400);
++ const {id:requested,email,first,last,license,track,expected,action,historicalStage,evidence,note,verified}=parsed.data;
++ const id=applicantId(email);
++ if(requested&&requested!==id)return page("Identity mismatch","<h1>Original applicant email does not match this record.</h1>",409);
++ try{
++  if(pipelineMode()==="disabled")throw new StudioError(503,"Recruiting ledger unavailable; do not change records until reconciled.");
++  {
++   const rows=await readPipeline();
++   const clash=rows.find(r=>r.id===id&&r.email&&r.email!==email);
++   if(clash)throw new StudioError(409,"Recruiting identity conflict; investigate before continuing.");
++  }
++  const result=await changeAccess({applicant:{id,first,last,email,license,track,phone:"",licenseType:""},expected,action,historicalStage,evidence,note,verified:verified==="yes"});
++  if(!result.invitation)return new Response(null,{status:303,headers:{...privateHeaders,Location:"/broker-office/advisors?id="+id}});
++  const link=req.headers.get("origin")+"/api/virtual-office/redeem?id="+encodeURIComponent(id)+"&invite="+encodeURIComponent(result.invitation);
++  return page("Invitation prepared",`<h1>One-time invitation prepared</h1><p>For ${esc(email)} only. No email has been sent. Earlier access is invalidated.</p><div class="panel"><label>Private invitation — copy for verified direct delivery<input readonly value="${esc(link)}"></label><p>Expires in 24 hours. It can be redeemed once; do not forward or share with administration. Do not open the link yourself.</p></div><p><a href="/broker-office/advisors?id=${esc(id)}">Return to advisor record</a></p>`);
++ }catch(e){return page("Action not completed",`<h1>Action not completed</h1><p>${esc(e instanceof StudioError?e.message:"Private record unavailable. Check the register before retrying.")}</p><a href="/broker-office/advisors">Return to register</a>`,e instanceof StudioError?e.status:503);}
++}
+diff --git a/src/app/join/onboarding/page.tsx b/src/app/join/onboarding/page.tsx
+index 069dd06..723a361 100644
+--- a/src/app/join/onboarding/page.tsx
++++ b/src/app/join/onboarding/page.tsx
+@@ -8,7 +8,7 @@ import { TRANSITION } from "@/content/transition";
+ import { packetLinks, signingOpen, packetVersionFor, ACTIVE_PACKET_VERSION } from "@/lib/onboarding-docs";
+ import { handbookAcksFor, paymentLinkUrl, paymentMode, signHashes, signingDigest } from "@/lib/recruiting/steps";
+ import { verifiedApproval } from "@/lib/recruiting/approval-gate";
+-import { readAgent } from "@/lib/recruiting/token";
++import { readRecruitingAgent } from "@/lib/advisor-access/store";
+ import { BROKER } from "@/lib/recruiting/workflow";
+ import { site } from "@/config/site";
+ import { pageMeta } from "@/lib/seo";
+@@ -28,7 +28,7 @@ async function Onboarding({ searchParams }: Pick<PageProps<"/join/onboarding">,
+   const sp = await searchParams;
+   const token = typeof sp.t === "string" ? sp.t : "";
+   // Pending and declined applicants never hold an approved link, so they stop here.
+-  const tok = readAgent(token, ["approved", "signed", "paid", "affiliated"]);
++  const tok = await readRecruitingAgent(token, ["approved", "signed", "paid", "affiliated"]);
+   if (!tok) return <NotAvailable what="Signing, the onboarding payment, signed documents and license transfer instructions" />;
+   const { a, st } = tok;
+   const docs = packetLinks("", token);
+diff --git a/src/app/join/status/page.tsx b/src/app/join/status/page.tsx
+index 370fd04..7c096b7 100644
+--- a/src/app/join/status/page.tsx
++++ b/src/app/join/status/page.tsx
+@@ -2,7 +2,7 @@ import { connection } from "next/server";
+ import { Suspense } from "react";
+ import { MessageForm } from "@/components/join/FlowForms";
+ import { FlowLoading, FlowShell, Notice, NotAvailable, StepCard } from "@/components/join/Shell";
+-import { readAgent } from "@/lib/recruiting/token";
++import { readRecruitingAgent } from "@/lib/advisor-access/store";
+ import { pageMeta } from "@/lib/seo";
+ 
+ export const metadata = pageMeta({ title: "Application Status | Prime 1 Realty", description: "Your Prime 1 Realty agent application.", path: "/join/status", noindex: true });
+@@ -19,7 +19,7 @@ async function Status({ searchParams }: Pick<PageProps<"/join/status">, "searchP
+   await connection(); // token expiry uses the current time: render per request
+   const { t } = await searchParams;
+   const token = typeof t === "string" ? t : "";
+-  const tok = readAgent(token, ["pending"]);
++  const tok = await readRecruitingAgent(token, ["pending"]);
+   if (!tok) return <NotAvailable what="This application page" />;
+   const a = tok.a;
+   return (
+diff --git a/src/app/virtual-office/commercial-workspace/route.ts b/src/app/virtual-office/commercial-workspace/route.ts
+index 983f383..e4eb3ba 100644
+--- a/src/app/virtual-office/commercial-workspace/route.ts
++++ b/src/app/virtual-office/commercial-workspace/route.ts
+@@ -1,14 +1,14 @@
+ import { connection } from "next/server";
+ import { cookies } from "next/headers";
+ import { randomBytes } from "node:crypto";
+-import { readAgent } from "@/lib/recruiting/token";
++import { readOfficeAgent } from "@/lib/advisor-access/store";
+ import { commercialWorkspaceAllowed } from "@/lib/commercial-workspace/access";
+ import { commercialWorkspaceHtml } from "@/lib/commercial-workspace/render";
+ const headers = { "Cache-Control": "private, no-store, max-age=0", "X-Robots-Tag": "noindex, nofollow, noarchive", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY" };
+ export async function GET() {
+   await connection();
+   if (process.env.COMMERCIAL_WORKSPACE_ACTIVATED !== "true") return new Response("Commercial workspace is not activated.", { status: 404, headers });
+-  const token = readAgent((await cookies()).get("p1_vo")?.value, ["affiliated"]);
++  const token = await readOfficeAgent((await cookies()).get("p1_vo")?.value);
+   if (!commercialWorkspaceAllowed(token)) return new Response("Commercial workspace access requires individual broker approval.", { status: 403, headers });
+   const nonce = randomBytes(18).toString("base64");
+   return new Response(commercialWorkspaceHtml(nonce, "/images/brand/prime1-realty-logo.png"), { headers: {...headers, "Content-Type": "text/html; charset=utf-8", "Content-Security-Policy": `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'none'`} });
+diff --git a/src/app/virtual-office/page.tsx b/src/app/virtual-office/page.tsx
+index 3a0b0f5..bd817ea 100644
+--- a/src/app/virtual-office/page.tsx
++++ b/src/app/virtual-office/page.tsx
+@@ -8,14 +8,14 @@ import { site } from "@/config/site";
+ import { COMMERCIAL_PLATFORM_POLICY } from "@/config/offer";
+ import { TRANSITION, VO_CHECKLIST } from "@/content/transition";
+ import { officeDocumentLinks, packetVersionFor, ACTIVE_PACKET_VERSION, ACTIVE_RESOURCE_VERSION, LEGACY_PACKET_VERSION, PACKET_DOCS } from "@/lib/onboarding-docs";
+-import { readAgent } from "@/lib/recruiting/token";
++import { readOfficeAgent } from "@/lib/advisor-access/store";
+ import { pageMeta } from "@/lib/seo";
+ import { studioMode } from "@/lib/listing-studio/store";
+ import { brokerAuthenticated } from "@/lib/listing-studio/auth";
+ import { pipelineMode } from "@/lib/recruiting/pipeline-store";
+ import { commercialWorkspaceAllowed } from "@/lib/commercial-workspace/access";
+ 
+-export const metadata = pageMeta({ title: "Agent Login · Virtual Office | Prime 1 Realty", description: "Virtual Office for affiliated Prime 1 Realty agents.", path: "/virtual-office", noindex: true });
++export const metadata = pageMeta({ title: "Virtual Office | Prime 1 Realty", description: "Virtual Office for affiliated Prime 1 Realty agents.", path: "/virtual-office", noindex: true });
+ 
+ const TOOLS = [
+   { name: "MoxiWorks (CRM, website, marketing)", href: "https://sso.moxiworks.com/", how: "Accept the MoxiWorks invitation sent to your company email, then sign in with that email." },
+@@ -51,6 +51,7 @@ function BrokerOffice() {
+         <p className="mt-1 text-muted">{site.recruiting.name}, Broker of Record</p>
+         <ul className="mt-3 space-y-3">
+           <li><a href="/virtual-office/listing-studio" className="font-semibold text-red underline">Residential Listing Presentation Studio</a></li>
++          <li><a href="/broker-office/advisors" className="font-semibold text-red underline">Advisor access &amp; record reconciliation</a></li>
+           <li>{recruiting ? <a href="/broker-office/recruiting" className="font-semibold text-red underline">Recruiting Desk</a> : <span className="text-muted">Recruiting Desk is not activated.</span>}</li>
+           <li>{commercialStudio ? <a href="/virtual-office/commercial-listing-studio" className="font-semibold text-red underline">Commercial Listing Presentation Studio</a> : <span className="text-muted">Commercial Listing Presentation Studio is not activated.</span>}</li>
+           <li className="text-muted">{commercialWorkspace ? "Commercial advisor workspace uses individual broker authorization." : "Commercial advisor workspace is not activated."}</li>
+@@ -95,7 +96,7 @@ async function Office({ searchParams }: Pick<PageProps<"/virtual-office">, "sear
+   const sp = await searchParams;
+   if (await brokerAuthenticated()) return <BrokerOffice />;
+   const token = (await cookies()).get("p1_vo")?.value ?? "";
+-  const tok = readAgent(token, ["affiliated"]);
++  const tok = await readOfficeAgent(token);
+ 
+   if (!tok) {
+     return (
+@@ -121,8 +122,8 @@ async function Office({ searchParams }: Pick<PageProps<"/virtual-office">, "sear
+ 
+   const a = tok.a;
+   const docs = officeDocumentLinks("", token);
+-  const packetVersion = packetVersionFor(tok);
+-  const signedDocs = docs.filter(d => d.sign);
++  const packetVersion = tok.voGeneration ? null : packetVersionFor(tok);
++  const signedDocs = tok.voGeneration ? [] : docs.filter(d => d.sign);
+   const resources = docs.filter(d => !d.sign);
+   const showCommercial = a.track !== "residential";
+   return (
+@@ -140,7 +141,7 @@ async function Office({ searchParams }: Pick<PageProps<"/virtual-office">, "sear
+         <p className="mt-2 text-sm text-muted">The packet links show the contract and handbook as presented for signing, not an individually executed PDF. For the executed copies, contact the Broker.</p>
+         <p className="mt-1 text-sm text-muted">Packet version: {packetVersion ?? "Verification required"}. {tok.sig ? `Signature recorded for ${tok.sig.name} on ${new Date(tok.sig.at).toLocaleDateString("en-US", { dateStyle: "long" })}.` : "Signature evidence requires verification."} {tok.aff ? `Affiliation confirmed ${new Date(tok.aff.at).toLocaleDateString("en-US", { dateStyle: "long" })}.` : ""}</p>
+         {tok.sig && <p className="mt-2"><a href="/api/virtual-office/signature-record" className="font-semibold underline">Download your recorded signature evidence</a></p>}
+-        {(!tok.sig?.docs || !packetVersion || packetVersion === LEGACY_PACKET_VERSION) && <Notice tone="warn">This is the legacy agreement record, retained without alteration. Contact the broker for your individually executed copies and any approved corrective amendment. Do not sign a replacement without broker instructions.</Notice>}
++        {(!tok.sig?.docs || !packetVersion || packetVersion === LEGACY_PACKET_VERSION) && <Notice tone="warn">{tok.voGeneration ? "Your managed access does not establish a signature or payment record. Request your individually executed copies from the broker." : "This is the legacy agreement record, retained without alteration. Contact the broker for your individually executed copies and any approved corrective amendment. Do not sign a replacement without broker instructions."}</Notice>}
+         <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+           {signedDocs.map((d) => <li key={d.slug}><a href={d.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-lg border border-line px-3 py-2.5 text-sm font-semibold hover:border-ink"><IconDoc size={16} className="shrink-0 text-red" /> {d.title}</a></li>)}
+         </ul>
+diff --git a/src/lib/advisor-access/dashboard.ts b/src/lib/advisor-access/dashboard.ts
+new file mode 100644
+index 0000000..f12196e
+--- /dev/null
++++ b/src/lib/advisor-access/dashboard.ts
+@@ -0,0 +1,24 @@
++import "server-only";
++import type { AccessRecord } from "./store";
++import type { PipelineRecord } from "@/lib/recruiting/pipeline-model";
++import { escapeHtml as esc, privateHeaders } from "./http";
++import { randomBytes } from "node:crypto";
++const fmt=(date:string)=>new Date(date).toLocaleString("en-US",{timeZone:"America/New_York",dateStyle:"medium",timeStyle:"short"});
++export function page(title:string,content:string,status=200,broker=true){
++ const nonce=randomBytes(18).toString("base64");
++ return new Response(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} | Prime 1 Realty</title><style nonce="${nonce}">*{box-sizing:border-box}body{margin:0;background:#f6f5f2;color:#252824;font:15px/1.55 Arial,sans-serif}header{padding:18px 5%;background:#fff;border-bottom:1px solid #ddd;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}header img{width:172px;max-height:65px;object-fit:contain}main{max-width:1260px;margin:auto;padding:35px 5% 70px}a{color:#952423;text-underline-offset:3px}h1,h2{font-family:Georgia,serif;font-weight:400;margin:0 0 10px}h1{font-size:40px}h2{font-size:25px}p{margin:6px 0 14px;color:#61645e}.panel{background:#fff;border:1px solid #dfdcd5;border-radius:8px;padding:22px;margin:22px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.full{grid-column:1/-1}label{display:block;font-size:13px;font-weight:600}input:not([type=checkbox]),select,textarea{display:block;width:100%;margin:5px 0 2px;padding:11px;border:1px solid #bbbdb6;border-radius:4px;background:#fff;color:#222;font:inherit}textarea{resize:vertical}.check{font-weight:400;display:flex;align-items:flex-start;gap:10px}.check input{margin-top:5px}button,.button{display:inline-block;background:#262b26;color:#fff;border:1px solid #262b26;padding:12px 18px;border-radius:5px;font:600 14px Arial;cursor:pointer;text-decoration:none}.warning{border-left:4px solid #a34932;background:#fff5eb;padding:12px 16px;color:#753c29}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;min-width:760px;text-align:left}td,th{padding:12px;border-bottom:1px solid #e6e2dc;vertical-align:top}th{background:#f4f3ee;color:#565953;font-size:12px}small{display:block;color:#686b65;overflow-wrap:anywhere}td strong{display:block}details summary{cursor:pointer}li{margin:5px 0}.label{display:inline-block;background:#eee;padding:4px 7px;border-radius:4px;font-size:12px}.links{display:flex;gap:18px;flex-wrap:wrap}code{overflow-wrap:anywhere}@media(max-width:680px){.grid{grid-template-columns:1fr}h1{font-size:32px}.panel{padding:15px}}</style></head><body><header><img src="/images/brand/prime1-realty-logo.png" alt="Prime 1 Realty"><nav class="links"><a href="/virtual-office">Virtual Office</a>${broker?'<a href="/broker-office/recruiting">Recruiting Desk</a>':""}</nav></header><main>${content}</main></body></html>`,{status,headers:{...privateHeaders,"Content-Type":"text/html; charset=utf-8","Content-Security-Policy":`default-src 'none'; style-src 'nonce-${nonce}'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`}});
++}
++const stateLabel=(r:AccessRecord|undefined)=>r?({review:"Legacy links unchanged",invited:"Invitation pending",active:"Managed access active",suspended:"Suspended",revoked:"Revoked"}[r.state]):"Not inventoried";
++export function dashboard(records:AccessRecord[],pipeline:PipelineRecord[],selected:string){
++ const map=new Map(records.map(r=>[r.applicant.id,r]));
++ const pipelineMap=new Map(pipeline.map(r=>[r.id,r]));
++ const ids=[...new Set([...map.keys(),...pipelineMap.keys()])].sort();
++ const existing=map.get(selected), row=pipelineMap.get(selected), a=existing?.applicant;
++ const names=(row?.name||"").split(/\s+/);
++ const input=(name:string,label:string,value:string,required=true)=>`<label>${label}<input name="${name}" value="${esc(value)}" maxlength="160" ${required?"required":""}></label>`;
++ const stages=["Unknown","Application received","Affiliation reported","Records verified"];
++ const showForm=!!selected||!ids.length;
++ const options=(values:string[],value:string)=>values.map(v=>`<option ${v===value?"selected":""}>${esc(v)}</option>`).join("");
++ const rows=ids.map(id=>{const r=map.get(id),p=pipelineMap.get(id);return `<tr><td><strong>${esc(r?`${r.applicant.first} ${r.applicant.last}`:p?.name||"Unknown")}</strong><small>${esc(id)}</small><small>${esc(r?.applicant.email||p?.email||"")}</small></td><td>${esc(p?.status||"No recruiting ledger event")}<small>${esc(r?.historicalStage||"Historical evidence not reconciled")}</small></td><td><span class="label">${esc(stateLabel(r))}</span>${r? `<small>${esc(r.evidence)}</small><details><summary>Access audit (${r.history.length})</summary><ul>${r.history.map(e=>`<li>${esc(fmt(e.at))} · ${esc(e.action)} · ${esc(e.note)}${e.historicalStage?'<small>'+esc(e.historicalStage)+' · '+esc(e.evidence)+'</small>':""}</li>`).join("")}</ul></details>`:""}</td><td><a href="?id=${esc(id)}">Review / manage</a></td></tr>`;}).join("");
++ return page("Advisor access & record reconciliation",`<h1>Advisor access &amp; record reconciliation</h1><p>Broker of Record only. Manage Prime 1 Virtual Office access without changing vendor accounts, contracts, payments or DBPR affiliation.</p><div class="warning">The recruiting ledger is not a complete historical roster. Historical evidence is recorded separately. Do not treat a missing entry as proof of inactivity, nonpayment or a lost record.</div><section class="panel"><h2>Advisor register</h2><p>${ids.length} record(s) from the current recruiting ledger and broker-reviewed historical register. Access shown as not inventoried has not been reconciled.</p><p><a class="button" href="?id=new">Record historical advisor or applicant</a></p><div class="scroll"><table><thead><tr><th>Advisor / applicant</th><th>Recruiting and historical record</th><th>Virtual Office access</th><th>Action</th></tr></thead><tbody>${rows||'<tr><td colspan="4">No records yet. Use verified historical source records.</td></tr>'}</tbody></table></div></section>${showForm?`<section class="panel"><h2>${selected==="new"||!selected?"Record historical identity":"Review "+esc(selected)}</h2><p>Use the original application email so access cannot be attached to a different account. A reconciliation note alone does not grant or revoke access.</p><form method="post" class="grid"><input type="hidden" name="expected" value="${existing?.version??0}"><input type="hidden" name="id" value="${selected==="new"?"":esc(selected)}">${input("first","First name",a?.first||names[0]||"")}${input("last","Last name",a?.last||names.slice(1).join(" ")||"")}${input("email","Original application email",a?.email||row?.email||"")}${input("license","Florida license number",a?.license||row?.detail.license||"",false)}<label>Practice track<select name="track">${options(["residential","commercial","both"],a?.track||row?.detail.track||"residential")}</select></label><label>Historical evidence status<select name="historicalStage">${options(stages,existing?.historicalStage||"Unknown")}</select></label><label class="full">Evidence reference (date and record location; no secret links or private document contents)<textarea name="evidence" required maxlength="500" rows="2">${esc(existing?.evidence||"")}</textarea></label><label class="full">Change and reason<textarea name="note" required maxlength="500" rows="2"></textarea></label><label class="full">Action<select name="action"><option value="record">Record evidence only — do not change access</option><option value="issue">Activate / reissue a one-time invitation (invalidates prior links)</option><option value="suspend">Suspend all Virtual Office and private onboarding access</option><option value="revoke">Revoke all Virtual Office and private onboarding access</option></select></label><label class="check full"><input type="checkbox" name="verified" value="yes">For verified records and access issuance, I have personally verified the original identity, current active DBPR affiliation to Prime 1, and the executed agreement record.</label><label class="check full"><input type="checkbox" name="confirm" value="yes" required>I confirm the selected action and its effect on this exact identity. No email, payment, or external account change is authorized.</label><div class="full"><button>Save confirmed action</button></div></form><p>Invitation links expire after 24 hours and can be redeemed once, to create a 30-day device session. Reissue requires broker verification and supersedes old links. Managed sessions contain current resources only; signature evidence remains separate. Suspension and revocation do not terminate any legal agreement or vendor access.</p></section>`:""}`);
++}
+diff --git a/src/lib/advisor-access/http.ts b/src/lib/advisor-access/http.ts
+new file mode 100644
+index 0000000..fb5e803
+--- /dev/null
++++ b/src/lib/advisor-access/http.ts
+@@ -0,0 +1,13 @@
++import "server-only";
++export const privateHeaders={"Cache-Control":"private, no-store, max-age=0","Referrer-Policy":"no-referrer","X-Robots-Tag":"noindex, nofollow, noarchive","X-Content-Type-Options":"nosniff","X-Frame-Options":"DENY"};
++export function sameOrigin(req:Request){
++  const origin=req.headers.get("origin")||"", host=req.headers.get("host")||"";
++  try{
++    const u=new URL(origin);
++    const live=origin==="https://www.prime1realty.net"||origin==="https://prime1realty.net";
++    const local=!process.env.VERCEL&&process.env.VERCEL_ENV!=="production"&&/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(origin);
++    const preview=process.env.VERCEL_ENV==="preview"&&origin===process.env.LISTING_STUDIO_PREVIEW_ORIGIN;
++    return u.origin===origin&&u.host===host&&(live||local||preview);
++  }catch{return false;}
++}
++export const escapeHtml=(s:unknown)=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]!));
+diff --git a/src/lib/advisor-access/store.ts b/src/lib/advisor-access/store.ts
+new file mode 100644
+index 0000000..bf68b12
+--- /dev/null
++++ b/src/lib/advisor-access/store.ts
+@@ -0,0 +1,95 @@
++import "server-only";
++import { randomBytes } from "node:crypto";
++import { read, write, list, hash, studioMode, StudioError } from "@/lib/listing-studio/store";
++import { applicantId, readAgent, readOfficeToken, issueOfficeToken, type Applicant, type Stage, type AgentToken } from "@/lib/recruiting/token";
++import { validId } from "@/lib/recruiting/pipeline-model";
++
++export type AccessState = "review" | "invited" | "active" | "suspended" | "revoked";
++export type AccessAction = "record" | "issue" | "suspend" | "revoke";
++export type HistoricalStage = "Unknown" | "Application received" | "Affiliation reported" | "Records verified";
++type Audit = {at:string; action:AccessAction|"redeem"; note:string; historicalStage?:HistoricalStage; evidence?:string};
++export type AccessRecord = {
++  version:number; applicant:Applicant; state:AccessState; historicalStage:HistoricalStage;
++  evidence:string; history:Audit[]; generation:string; invite?:{digest:string; expires:number};
++};
++const prefix="advisor_access_";
++const key=(id:string)=>prefix+id.replace("-","_");
++const unavailable=()=>new StudioError(503,"Advisor access register unavailable. No access changes were made.");
++export const accessConfigured=()=>studioMode()!=="disabled";
++export async function getRecord(id:string):Promise<AccessRecord|null>{
++  if(!validId(id)) return null;
++  if(!accessConfigured()) throw unavailable();
++  return read<AccessRecord>(key(id));
++}
++export async function accessRecords():Promise<AccessRecord[]>{
++  let after=""; const records:AccessRecord[]=[];
++  for(let n=0;n<100;n++){
++    const ids=await list(prefix,after,100);
++    const batch=await Promise.all(ids.map(id=>read<AccessRecord>(id)));
++    if(batch.some(r=>!r))throw unavailable();
++    records.push(...batch as AccessRecord[]);
++    if(ids.length<100)return records;
++    after=ids[ids.length-1];
++  }
++  throw unavailable();
++}
++const sameIdentity=(a:Applicant,b:Applicant)=>a.id===b.id&&a.email.toLowerCase()===b.email.toLowerCase();
++async function authorized(tok:AgentToken|null, office:boolean):Promise<AgentToken|null>{
++  if(!tok)return null;
++  // Preserve the existing workflow on installations where the access register has
++  // never been enabled. On the live brokerage, unavailable storage fails closed.
++  if(!accessConfigured())return process.env.VERCEL_ENV==="production"||tok.voGeneration?null:tok;
++  try{
++    const rec=await getRecord(tok.a.id);
++    if(!rec)return tok.voGeneration?null:tok;
++    if(!sameIdentity(rec.applicant,tok.a))return null;
++    if(tok.voGeneration)return office&&rec.state==="active"&&rec.generation===tok.voGeneration?tok:null;
++    return rec.state==="review"?tok:null;
++  }catch{return null;}
++}
++export const readOfficeAgent=(token:string|null|undefined)=>authorized(readOfficeToken(token),true);
++export const readRecruitingAgent=(token:string|null|undefined,allowed:readonly Stage[])=>authorized(readAgent(token,allowed),false);
++
++export async function changeAccess(input:{applicant:Applicant; expected:number; action:AccessAction; historicalStage:HistoricalStage; evidence:string; note:string; verified:boolean}){
++  const {applicant:a,action,expected,historicalStage,evidence,note,verified}=input;
++  // Original applicant email, not an alias, is the stable recruiting identity.
++  if(!validId(a.id)||applicantId(a.email)!==a.id)throw new StudioError(400,"Applicant ID must match the original application email.");
++  const old=await getRecord(a.id);
++  if((old?.version??0)!==expected)throw new StudioError(409,"Record changed. Refresh before submitting.");
++  if(old&&!sameIdentity(old.applicant,a))throw new StudioError(409,"Identity conflict. Do not merge or issue access.");
++  if((old?.history.length??0)>=500)throw new StudioError(409,"Audit limit reached. Broker review required.");
++  if(action==="issue"&&(!verified||!a.license||!evidence.trim()||historicalStage!=="Records verified"))throw new StudioError(400,"Verify active DBPR affiliation, identity and underlying agreement records before issuing an invitation.");
++  if(action==="record"&&historicalStage==="Records verified"&&!verified)throw new StudioError(400,"Verified records require explicit broker attestation.");
++  const now=new Date().toISOString();
++  const next:AccessRecord={version:expected+1,applicant:a,state:old?.state??"review",historicalStage,evidence,history:[...(old?.history??[]),{at:now,action,note,historicalStage,evidence}],generation:old?.generation??"",invite:old?.invite};
++  // Record reconciliation is strictly non-authorizing and never changes access state.
++  // Do not let a record-only edit modify an existing managed authorization's profile.
++  if(old&&action==="record"&&old.state!=="review")next.applicant=old.applicant;
++  let invitation:string|undefined;
++  if(action==="issue"){
++    // Environment-level administrative holds take precedence over this register.
++    if(!readOfficeToken(issueOfficeToken(a,randomBytes(24).toString("hex"))))
++      throw new StudioError(409,"An existing administrative hold prevents issuance for this identity.");
++    invitation=randomBytes(32).toString("base64url");
++    next.state="invited";next.generation=randomBytes(24).toString("hex");
++    next.invite={digest:hash(invitation),expires:Date.now()+24*3600000};
++  }else if(action==="suspend"||action==="revoke"){
++    next.state=action==="suspend"?"suspended":"revoked";
++    next.generation=randomBytes(24).toString("hex");delete next.invite;
++  }
++  await write(key(a.id),next,expected);
++  return {record:next,invitation};
++}
++
++export async function redeemInvitation(id:string,invitation:string):Promise<string|null>{
++  if(!validId(id)||!/^[A-Za-z0-9_-]{43}$/.test(invitation))return null;
++  const rec=await getRecord(id);
++  if(!rec||rec.state!=="invited"||!rec.invite||rec.invite.expires<=Date.now()||rec.invite.digest!==hash(invitation))return null;
++  const next:AccessRecord={...rec,version:rec.version+1,state:"active",history:[...rec.history,{at:new Date().toISOString(),action:"redeem",note:"One-time invitation redeemed."}]};
++  delete next.invite;
++  // Generate before committing so a configuration error does not consume a link.
++  const token=issueOfficeToken(rec.applicant,rec.generation);
++  if(!readOfficeToken(token))return null;
++  await write(key(id),next,rec.version);
++  return token;
++}
+diff --git a/src/lib/listing-studio/auth.ts b/src/lib/listing-studio/auth.ts
+index 641598f..82e10d3 100644
+--- a/src/lib/listing-studio/auth.ts
++++ b/src/lib/listing-studio/auth.ts
+@@ -2,7 +2,7 @@ import "server-only";
+ import {createHmac,randomBytes} from "node:crypto";
+ import {cookies} from "next/headers";
+ import {people,realEstateAdvisors,site} from "@/config/site";
+-import {readAgent} from "@/lib/recruiting/token";
++import {readOfficeAgent} from "@/lib/advisor-access/store";
+ import {ensureEnabled,studioMode,isStaging,read,write,hash,equal,StudioError} from "./store";
+ import type {Profile} from "./schema";
+ import {commercialWorkspaceAllowed} from "@/lib/commercial-workspace/access";
+@@ -17,7 +17,7 @@ export async function brokerAuthenticated():Promise<boolean>{
+  return brokerSession(jar.get("p1_listing_broker")?.value||"");
+ }
+ export async function actor(kind:"residential"|"commercial"="residential"):Promise<Profile|null>{ensureEnabled();const jar=await cookies();if(brokerSession(jar.get("p1_listing_broker")?.value||""))return {id:"broker",name:broker.name,email:brokerEmail,phone:site.phone.display,license:"Broker of Record",photo:broker.image,bio:broker.bio[0],role:"broker"};
+- const t=readAgent(jar.get("p1_vo")?.value,["affiliated"]);if(!t)return null;
++ const t=await readOfficeAgent(jar.get("p1_vo")?.value);if(!t)return null;
+  if(kind==="commercial"?!(process.env.COMMERCIAL_STUDIO_ACTIVATED==="true"&&commercialWorkspaceAllowed(t)):t.a.track==="commercial")return null;
+  const p=studioMode()==="blob-preview"?undefined:realEstateAdvisors.find(x=>x.email.toLowerCase()===t.a.email.toLowerCase());
+  if(p)return {id:t.a.id,name:p.name,email:p.email,phone:p.phone.display,license:t.a.license,photo:p.image,bio:p.bio[0],role:"advisor"};
+diff --git a/src/lib/recruiting/dashboard.ts b/src/lib/recruiting/dashboard.ts
+index 93a800e..103ef8c 100644
+--- a/src/lib/recruiting/dashboard.ts
++++ b/src/lib/recruiting/dashboard.ts
+@@ -6,6 +6,6 @@ const next=(r:PipelineRecord)=>({Incomplete:'Applicant to complete; operations c
+ export function dashboardHtml(records:PipelineRecord[],o:{logo:string;nonce:string;demo?:boolean;filter?:string;query?:string;packet:string;resources:string;ready:boolean;archive?:boolean}){
+  const filter=PIPELINE_STATUSES.includes(o.filter as never)?o.filter:'';const query=(o.query||'').slice(0,120);const search=query.toLowerCase();const shown=records.filter(r=>(!filter||r.status===filter)&&(!search||[r.id,r.name,r.email,r.detail.markets,r.detail.license,r.detail.association].some(v=>v?.toLowerCase().includes(search))));
+  const count=(s:string)=>records.filter(r=>r.status===s).length;
+- const cards=[['Applications',records.length,'All tracked records'],['Needs broker review',count('Pending broker review')+count('More information requested'),'License and production'],['Onboarding',count('Approved - awaiting signature')+count('Signed - awaiting payment')+count('Payment failed')+count('Paid - license transfer in progress'),'Signature, payment, affiliation'],['Affiliated',count('Affiliated - Virtual Office active'),'Virtual Office active']];
+- return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Prime 1 Realty | Recruiting Desk</title><style nonce="${esc(o.nonce)}">*{box-sizing:border-box}body{margin:0;color:#1e211f;background:#f6f5f2;font:14px/1.5 Arial,Helvetica,sans-serif}header{background:white;border-bottom:1px solid #dedbd5;padding:23px 5%;display:flex;align-items:center;justify-content:space-between;gap:16px}header img{width:174px;max-height:65px;object-fit:contain}header span{font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:#6f706c}main{max-width:1400px;margin:auto;padding:34px 5% 60px}h1{font:normal 43px/1.1 Georgia,serif;margin:0 0 8px}h2{font:normal 23px Georgia,serif;margin:0 0 10px}p{margin:0;color:#62635f}a{color:#952423;text-underline-offset:3px}.top{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:22px}.actions{display:flex;gap:8px;flex-wrap:wrap}.button,button{background:#222621;border:1px solid #222621;color:white;text-decoration:none;border-radius:5px;font:600 13px Arial;padding:11px 15px;cursor:pointer}.button.light{background:white;color:#222621;border-color:#d5d3cd}.demo{padding:9px 14px;background:#fff4df;border:1px solid #dbcbab;color:#805b22;font-size:12px;margin-bottom:21px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}.metric,.gate,.panel{background:white;border:1px solid #e0ddd7;border-radius:7px}.metric{padding:17px 19px}.metric .value{font:normal 36px Georgia,serif;line-height:1.2;margin:9px 0;color:#252924}.metric .name{font-size:12px;font-weight:bold;color:#4b4d48}.metric small{font-size:11px;color:#777973}.gate{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:18px;padding:18px 20px;margin-bottom:25px;align-items:center;border-left:4px solid ${o.ready?'#507256':'#b34b35'}}.gate b{display:block;font-size:12px}.gate .flag{font-weight:700;color:${o.ready?'#507256':'#a33b2c'}}.gate small{color:#686a65}.panel{padding:20px 22px;overflow:hidden}.paneltop{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px}.filters{display:flex;gap:8px;flex-wrap:wrap}input,select{border:1px solid #d9d7d0;border-radius:4px;background:#fff;padding:10px 9px;font:13px Arial;color:#252924}input{min-width:180px}table{width:100%;border-collapse:collapse;text-align:left;min-width:780px}th{background:#f5f4ef;font-size:11px;letter-spacing:.035em;text-transform:uppercase;color:#6b6c66;padding:10px}td{vertical-align:top;padding:12px 10px;border-bottom:1px solid #e9e7e0;font-size:13px}td strong{display:block;font-size:14px}td small{color:#73746f;display:block;font-size:11px;word-break:break-word}.scroll{overflow:auto}.status{display:inline-block;border-radius:4px;background:#efeee8;padding:5px 8px;font-weight:600;font-size:11px}.pending{background:#f9ead7;color:#8b512c}.active{background:#e6efe6;color:#426547}.closed{background:#ebe9e7;color:#67635e}.exception{color:#a33b2c;font-size:11px}details{margin-top:8px;color:#5f6059}summary{cursor:pointer;font-size:12px;text-decoration:underline;text-underline-offset:2px}.audit{list-style:none;padding:0;font-size:12px}.audit li{margin:6px 0;padding:7px 8px;background:#f6f5f1}.empty{padding:34px 12px;text-align:center;color:#777}.bottom{margin-top:19px;font-size:12px;color:#686a65} @media(max-width:750px){header{padding:14px 5%}main{padding-top:23px}h1{font-size:34px}.top{align-items:start;flex-direction:column}.metrics{grid-template-columns:repeat(2,1fr)}.gate{grid-template-columns:1fr;gap:8px}.panel{padding:14px}.filters input{min-width:125px;max-width:100%}}</style></head><body><header><img alt="Prime 1 Realty" src="${esc(o.logo)}"><span>Broker Office · Recruiting</span></header><main>${o.demo?'<div class="demo">PREVIEW ONLY · Fictional example applications. No live activity or applicant data.</div>':''}<div class="top"><div><h1>Recruiting desk</h1><p>Tampa Bay and MIAMI REALTORS® / RWorld · Application through affiliation</p></div><div class="actions">${o.demo?'':`<a class="button light" href="/broker-office/recruiting?format=json">Export record archive</a><a class="button" href="/virtual-office/listing-studio">Broker workspace</a>`}</div></div><div class="metrics">${cards.map(c=>`<div class="metric"><div class="name">${c[0]}</div><div class="value">${c[1]}</div><small>${c[2]}</small></div>`).join('')}</div><section class="gate"><div><h2>Document release</h2><span class="flag">${o.ready?'Approved packet ready':'Corrected packet awaiting approval'}</span></div><div><b>Agreement & handbook</b><small>${esc(o.packet)} · ${o.ready?'Current approved version':'Legacy records preserved'}</small></div><div><b>Virtual Office resources</b><small>${esc(o.resources)} · ${o.ready?'Verify release inventory':'Reconciliation required'}</small></div></section><section class="panel"><div class="paneltop"><div><h2>Applicant pipeline</h2><p>${shown.length} of ${records.length} records</p></div>${o.demo?'':`<form class="filters" method="get"><input name="q" aria-label="Search applicants" placeholder="Name, license, market" value="${esc(query)}"><select name="status" aria-label="Status"><option value="">All statuses</option>${PIPELINE_STATUSES.map(s=>`<option ${filter===s?'selected':''} value="${esc(s)}">${esc(statusLabel(s))}</option>`).join('')}</select><button>Filter</button></form>`}</div><div class="scroll"><table><thead><tr><th>Applicant</th><th>Market / track</th><th>Current status</th><th>Next action</th><th>Updated (ET)</th></tr></thead><tbody>${shown.length?shown.map(r=>`<tr><td><strong>${esc(r.name||'Incomplete application')}</strong><small>${esc(r.id)} · ${esc(r.detail.license||'License not supplied')}</small><small>${esc(r.email)}</small></td><td>${esc(r.detail.markets||'Not yet specified')}<small>${esc(r.detail.track||'Not yet specified')} · ${esc(r.detail.association||'Association not supplied')}</small></td><td><span class="status ${r.status==='Affiliated - Virtual Office active'?'active':r.status==='Declined'?'closed':/pending|failed|requested/i.test(r.status)?'pending':''}">${esc(statusLabel(r.status))}</span>${r.exceptions?`<div class="exception">${r.exceptions} older or conflicting event(s); review audit</div>`:''}<details><summary>Audit history (${r.eventCount})</summary><ul class="audit">${r.history.map(e=>`<li>${esc(date(e.at))} · ${esc(statusLabel(e.status))}${e.detail.packetVersion?`<br>Packet: ${esc(e.detail.packetVersion)}`:''}</li>`).join('')}</ul>${r.detail.flags?`<p>Review flags: ${esc(r.detail.flags)}</p>`:''}</details></td><td>${esc(next(r))}<small>${r.detail.packetVersion?'Packet '+esc(r.detail.packetVersion):''}</small></td><td>${esc(date(r.updated))}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">No matching application records.</td></tr>'}</tbody></table></div><p class="bottom">This ledger records recruiting events. Broker decisions, electronic signing, verified payment and license affiliation still follow their authorized workflow. No lead assignment or marketing expense is authorized here.</p></section></main></body></html>`
++ const cards=[['Applications',records.length,'All tracked records'],['Needs broker review',count('Pending broker review')+count('More information requested'),'License and production'],['Onboarding',count('Approved - awaiting signature')+count('Signed - awaiting payment')+count('Payment failed')+count('Paid - license transfer in progress'),'Signature, payment, affiliation'],['Affiliated records',count('Affiliated - Virtual Office active'),'Recorded workflow events, not current access']];
++ return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Prime 1 Realty | Recruiting Desk</title><style nonce="${esc(o.nonce)}">*{box-sizing:border-box}body{margin:0;color:#1e211f;background:#f6f5f2;font:14px/1.5 Arial,Helvetica,sans-serif}header{background:white;border-bottom:1px solid #dedbd5;padding:23px 5%;display:flex;align-items:center;justify-content:space-between;gap:16px}header img{width:174px;max-height:65px;object-fit:contain}header span{font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:#6f706c}main{max-width:1400px;margin:auto;padding:34px 5% 60px}h1{font:normal 43px/1.1 Georgia,serif;margin:0 0 8px}h2{font:normal 23px Georgia,serif;margin:0 0 10px}p{margin:0;color:#62635f}a{color:#952423;text-underline-offset:3px}.top{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:22px}.actions{display:flex;gap:8px;flex-wrap:wrap}.button,button{background:#222621;border:1px solid #222621;color:white;text-decoration:none;border-radius:5px;font:600 13px Arial;padding:11px 15px;cursor:pointer}.button.light{background:white;color:#222621;border-color:#d5d3cd}.demo{padding:9px 14px;background:#fff4df;border:1px solid #dbcbab;color:#805b22;font-size:12px;margin-bottom:21px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}.metric,.gate,.panel{background:white;border:1px solid #e0ddd7;border-radius:7px}.metric{padding:17px 19px}.metric .value{font:normal 36px Georgia,serif;line-height:1.2;margin:9px 0;color:#252924}.metric .name{font-size:12px;font-weight:bold;color:#4b4d48}.metric small{font-size:11px;color:#777973}.gate{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:18px;padding:18px 20px;margin-bottom:25px;align-items:center;border-left:4px solid ${o.ready?'#507256':'#b34b35'}}.gate b{display:block;font-size:12px}.gate .flag{font-weight:700;color:${o.ready?'#507256':'#a33b2c'}}.gate small{color:#686a65}.panel{padding:20px 22px;overflow:hidden}.paneltop{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px}.filters{display:flex;gap:8px;flex-wrap:wrap}input,select{border:1px solid #d9d7d0;border-radius:4px;background:#fff;padding:10px 9px;font:13px Arial;color:#252924}input{min-width:180px}table{width:100%;border-collapse:collapse;text-align:left;min-width:780px}th{background:#f5f4ef;font-size:11px;letter-spacing:.035em;text-transform:uppercase;color:#6b6c66;padding:10px}td{vertical-align:top;padding:12px 10px;border-bottom:1px solid #e9e7e0;font-size:13px}td strong{display:block;font-size:14px}td small{color:#73746f;display:block;font-size:11px;word-break:break-word}.scroll{overflow:auto}.status{display:inline-block;border-radius:4px;background:#efeee8;padding:5px 8px;font-weight:600;font-size:11px}.pending{background:#f9ead7;color:#8b512c}.active{background:#e6efe6;color:#426547}.closed{background:#ebe9e7;color:#67635e}.exception{color:#a33b2c;font-size:11px}details{margin-top:8px;color:#5f6059}summary{cursor:pointer;font-size:12px;text-decoration:underline;text-underline-offset:2px}.audit{list-style:none;padding:0;font-size:12px}.audit li{margin:6px 0;padding:7px 8px;background:#f6f5f1}.empty{padding:34px 12px;text-align:center;color:#777}.bottom{margin-top:19px;font-size:12px;color:#686a65} @media(max-width:750px){header{padding:14px 5%}main{padding-top:23px}h1{font-size:34px}.top{align-items:start;flex-direction:column}.metrics{grid-template-columns:repeat(2,1fr)}.gate{grid-template-columns:1fr;gap:8px}.panel{padding:14px}.filters input{min-width:125px;max-width:100%}}</style></head><body><header><img alt="Prime 1 Realty" src="${esc(o.logo)}"><span>Broker Office · Recruiting</span></header><main>${o.demo?'<div class="demo">PREVIEW ONLY · Fictional example applications. No live activity or applicant data.</div>':''}<div class="top"><div><h1>Recruiting desk</h1><p>Tampa Bay and MIAMI REALTORS® / RWorld · Application through affiliation</p></div><div class="actions">${o.demo?'':`<a class="button light" href="/broker-office/recruiting?format=json">Export record archive</a><a class="button light" href="/broker-office/advisors">Advisor access &amp; reconciliation</a><a class="button" href="/virtual-office">Broker workspace</a>`}</div></div><div class="metrics">${cards.map(c=>`<div class="metric"><div class="name">${c[0]}</div><div class="value">${c[1]}</div><small>${c[2]}</small></div>`).join('')}</div><section class="gate"><div><h2>Document release</h2><span class="flag">${o.ready?'Approved packet ready':'Corrected packet awaiting approval'}</span></div><div><b>Agreement & handbook</b><small>${esc(o.packet)} · ${o.ready?'Current approved version':'Legacy records preserved'}</small></div><div><b>Virtual Office resources</b><small>${esc(o.resources)} · ${o.ready?'Verify release inventory':'Reconciliation required'}</small></div></section><section class="panel"><div class="paneltop"><div><h2>Applicant pipeline</h2><p>${shown.length} of ${records.length} records</p></div>${o.demo?'':`<form class="filters" method="get"><input name="q" aria-label="Search applicants" placeholder="Name, license, market" value="${esc(query)}"><select name="status" aria-label="Status"><option value="">All statuses</option>${PIPELINE_STATUSES.map(s=>`<option ${filter===s?'selected':''} value="${esc(s)}">${esc(statusLabel(s))}</option>`).join('')}</select><button>Filter</button></form>`}</div><div class="scroll"><table><thead><tr><th>Applicant</th><th>Market / track</th><th>Current status</th><th>Next action</th><th>Updated (ET)</th></tr></thead><tbody>${shown.length?shown.map(r=>`<tr><td><strong>${esc(r.name||'Incomplete application')}</strong><small>${esc(r.id)} · ${esc(r.detail.license||'License not supplied')}</small><small>${esc(r.email)}</small></td><td>${esc(r.detail.markets||'Not yet specified')}<small>${esc(r.detail.track||'Not yet specified')} · ${esc(r.detail.association||'Association not supplied')}</small></td><td><span class="status ${r.status==='Affiliated - Virtual Office active'?'active':r.status==='Declined'?'closed':/pending|failed|requested/i.test(r.status)?'pending':''}">${esc(statusLabel(r.status))}</span>${r.exceptions?`<div class="exception">${r.exceptions} older or conflicting event(s); review audit</div>`:''}<details><summary>Audit history (${r.eventCount})</summary><ul class="audit">${r.history.map(e=>`<li>${esc(date(e.at))} · ${esc(statusLabel(e.status))}${e.detail.packetVersion?`<br>Packet: ${esc(e.detail.packetVersion)}`:''}</li>`).join('')}</ul>${r.detail.flags?`<p>Review flags: ${esc(r.detail.flags)}</p>`:''}</details></td><td>${esc(next(r))}<small>${r.detail.packetVersion?'Packet '+esc(r.detail.packetVersion):''}</small></td><td>${esc(date(r.updated))}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">No matching application records.</td></tr>'}</tbody></table></div><p class="bottom">This ledger records recruiting events, not a complete roster or the current status of Virtual Office access. Reconcile earlier records separately. Broker decisions, electronic signing, verified payment and license affiliation still follow their authorized workflow. No lead assignment or marketing expense is authorized here.</p></section></main></body></html>`
+ }
+diff --git a/src/lib/recruiting/token.ts b/src/lib/recruiting/token.ts
+index 3c826cb..be9587f 100644
+--- a/src/lib/recruiting/token.ts
++++ b/src/lib/recruiting/token.ts
+@@ -43,6 +43,8 @@ export type AgentToken = {
+   exp: number;
+   /** Broker-approved immutable contract packet; absent only on legacy links. */
+   packetVersion?: string;
++  /** Scoped managed Virtual Office session; never valid for onboarding or billing. */
++  voGeneration?: string;
+   /** Exact durable broker decision authorizing this version. */
+   approvalId?: string;
+   /** e-signature record (stage >= signed) */
+@@ -140,10 +142,19 @@ export function brokerToken(a: Applicant, flags: string[], opts: { act?: "affili
+ /** Returns the agent token only if its stage is one of `allowed`. */
+ export function readAgent(token: string | null | undefined, allowed: readonly Stage[]): AgentToken | null {
+   const p = decode(token);
+-  if (!p || p.k !== "agent") return null;
++  if (!p || p.k !== "agent" || p.voGeneration) return null;
+   return allowed.includes(p.st) ? p : null;
+ }
+ 
++/** Managed invites never create an approval, signature, payment or broker decision. */
++export function issueOfficeToken(a: Applicant, voGeneration: string) {
++  return encode({k:"agent",st:"affiliated",a,iat:now(),exp:now()+30*DAY,voGeneration});
++}
++export function readOfficeToken(token:string|null|undefined):AgentToken|null {
++  const p=decode(token);
++  return p?.k==="agent"&&p.st==="affiliated"?p:null;
++}
++
+ export function readBroker(token: string | null | undefined): BrokerToken | null {
+   const p = decode(token);
+   return p && p.k === "broker" ? p : null;
