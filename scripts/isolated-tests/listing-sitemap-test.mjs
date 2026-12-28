@@ -8,6 +8,8 @@ const make = (p,last,count=12,offset=0,date="12/28/2026, 6:00 AM UTC") => `<html
 const p1=parseListingPage(make(1,2),1),p2=parseListingPage(make(2,2,5,12),2);
 assert.equal(p1.last,2); assert.equal(p2.ids.length,5);
 assert.equal(validatedCatalogue([p1,p2]).ids.length,17);
+assert.equal(validatedCatalogue([p1,{...p2,feedTime:p1.feedTime-3600_000}]).feedTime,p1.feedTime-3600_000);
+assert.equal(validatedCatalogue([p1,{...p2,feedTime:null}]).feedTime,null);
 assert.equal(parseListingPage(make(2,2,5,12),1),null);
 assert.equal(parseListingPage(make(1,2,5),1),null);
 assert.equal(parseListingPage(make(1,2)+"You have reached your request limit",1),null);
