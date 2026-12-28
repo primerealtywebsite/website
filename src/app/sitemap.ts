@@ -15,7 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     u("/de", 0.6),
     u("/sell-your-home", 0.95),
     u("/home-valuation", 0.95),
-    u("/residential", 0.9),
+    u("/south-florida-listings", 0.9, "2026-12-28"),
     u("/home-search", 0.85),
     u("/rent", 0.8),
     u("/property_management", 0.9),

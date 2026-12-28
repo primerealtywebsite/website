@@ -1,47 +1,54 @@
 import { connection } from "next/server";
 import { site } from "@/config/site";
 import { oldAppFetch } from "@/lib/old-app";
+import { MAX_PAGES, parseListingPage, validatedCatalogue, freshFeed, type ListingPage } from "@/lib/listing-sitemap";
 
-/**
- * Every active MLS listing page, so Google/Bing (and AI search built on them) discover and refresh
- * them automatically. Crawls the home-search result pages of the old MLS app (12 per page) until a
- * page adds no new listings. Cached at the edge for an hour. No <lastmod>: the old app has no real change date,
- * and stamping every listing "now" on each crawl teaches Bing/Google to ignore our lastmod values.
- * /home-search itself is in sitemap.xml.
- */
-const MAX_PAGES = 80;
-const BATCH = 8;
-
-/** Listing IDs on one result page, or null when the page failed (retried once). */
-async function listingsOnPage(page: number): Promise<string[] | null> {
-  for (let attempt = 0; attempt < 2; attempt++) {
+// Fetch only the pages the upstream actually reports. Reject rate limits, inconsistent pagination,
+// overlapping pages and truncated result sets rather than publishing a misleading sitemap.
+const BATCH = 4;
+const DEADLINE_MS = 35_000;
+async function page(n: number, deadline: number): Promise<ListingPage | null> {
+  for (let attempt = 0; attempt < 2 && Date.now() < deadline; attempt++) {
     try {
-      const r = await oldAppFetch(`/home-search?page=${page}`, { timeoutMs: 20_000 });
-      if (r.status === 200) return [...new Set([...r.body.toString("utf8").matchAll(/\/property\/([a-f0-9]{32})/g)].map((m) => m[1]))];
+      const r = await oldAppFetch(`/home-search?page=${n}`, { timeoutMs: Math.min(5000, Math.max(100, deadline-Date.now())) });
+      if (r.status === 200) {
+        const result = parseListingPage(r.body.toString("utf8"), n);
+        if (result) return result;
+      }
     } catch {}
+    if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 500));
   }
   return null;
 }
-
+function incomplete() {
+  return new Response("Listing sitemap temporarily unavailable. Please retry later.", {
+    status: 503,
+    headers: { "Cache-Control": "no-store", "Retry-After": "900", "X-Crawl": "partial", "Content-Type": "text/plain; charset=utf-8" },
+  });
+}
 export async function GET() {
-  await connection(); // always run at request time (never frozen at build)
-  const ids = new Set<string>();
-  // A failed page must not end the crawl early (that once shrank the sitemap from ~960 to 156 listings):
-  // stop only when a whole batch loaded fine and added nothing new.
-  let failed = 0;
-  for (let start = 1; start <= MAX_PAGES; start += BATCH) {
-    const pages = await Promise.all(Array.from({ length: BATCH }, (_, i) => listingsOnPage(start + i)));
-    const before = ids.size;
-    pages.forEach((p) => (p ? p.forEach((id) => ids.add(id)) : failed++));
-    if (ids.size === before && pages.every(Boolean)) break;
+  await connection();
+  const deadline = Date.now()+DEADLINE_MS;
+  const first = await page(1, deadline);
+  if (!first || first.last > MAX_PAGES) return incomplete();
+  const pages = [first];
+  for (let start = 2; start <= first.last; start += BATCH) {
+    if (Date.now() >= deadline) return incomplete();
+    const batch = await Promise.all(Array.from({length: Math.min(BATCH, first.last-start+1)}, (_,i) => page(start+i, deadline)));
+    if (batch.some(p => !p)) return incomplete();
+    pages.push(...batch as ListingPage[]);
   }
-  const complete = failed === 0;
+  const result = validatedCatalogue(pages);
+  if (!result) return incomplete();
+  const checked = Date.now();
+  const status = freshFeed(result.feedTime, checked) ? "complete" : "stale";
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<!-- crawl:${complete ? "complete" : "partial"} -->
-${[...ids].map((id) => `<url><loc>${site.url}/property/${id}</loc><changefreq>daily</changefreq><priority>0.7</priority></url>`).join("\n")}
+<!-- crawl:${status} -->
+<!-- checked:${checked}; feed:${result.feedTime ?? 0} -->
+${result.ids.map(id => `<url><loc>${site.url}/property/${id}</loc><changefreq>daily</changefreq><priority>0.7</priority></url>`).join("\n")}
 </urlset>`;
   return new Response(xml, {
-    headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": complete ? "public, s-maxage=3600, stale-while-revalidate=86400" : "public, s-maxage=300", "X-Listing-Count": String(ids.size), "X-Crawl": complete ? "complete" : "partial" },
+    headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400", "X-Listing-Count": String(result.ids.length), "X-Crawl": status },
   });
 }
