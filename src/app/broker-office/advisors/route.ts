@@ -2,7 +2,7 @@ import { z } from "zod";
 import { brokerAuthenticated } from "@/lib/listing-studio/auth";
 import { accessRecords, changeAccess } from "@/lib/advisor-access/store";
 import { dashboard, page } from "@/lib/advisor-access/dashboard";
-import { escapeHtml as esc, sameOrigin, privateHeaders } from "@/lib/advisor-access/http";
+import { escapeHtml as esc, confirmedFormOrigin, privateHeaders } from "@/lib/advisor-access/http";
 import { readPipeline, pipelineMode } from "@/lib/recruiting/pipeline-store";
 import { applicantId } from "@/lib/recruiting/token";
 import { StudioError } from "@/lib/listing-studio/store";
@@ -24,7 +24,9 @@ const schema=z.object({
  action:z.enum(["record","issue","suspend","revoke"]),verified:z.literal("yes").optional(),confirm:z.literal("yes")
 });
 export async function POST(req:Request){
- if(!sameOrigin(req)||!await brokerAuthenticated())return deny();
+ if(!await brokerAuthenticated())return deny();
+ const origin=confirmedFormOrigin(req);
+ if(!origin)return page("Same-origin confirmation required","<h1>Same-origin confirmation required</h1><p>Return to the advisor register and submit from its own page.</p>",403);
  if(!req.headers.get("content-type")?.startsWith("application/x-www-form-urlencoded"))return page("Invalid request","<h1>Use the broker confirmation form.</h1>",400);
  const form=await req.formData().catch(()=>null);
  if(!form)return page("Invalid request","<h1>Form unavailable</h1>",400);
@@ -42,7 +44,7 @@ export async function POST(req:Request){
   }
   const result=await changeAccess({applicant:{id,first,last,email,license,track,phone:"",licenseType:""},expected,action,historicalStage,evidence,note,verified:verified==="yes"});
   if(!result.invitation)return new Response(null,{status:303,headers:{...privateHeaders,Location:"/broker-office/advisors?id="+id}});
-  const link=req.headers.get("origin")+"/api/virtual-office/redeem?id="+encodeURIComponent(id)+"&invite="+encodeURIComponent(result.invitation);
+  const link=origin+"/api/virtual-office/redeem?id="+encodeURIComponent(id)+"&invite="+encodeURIComponent(result.invitation);
   return page("Invitation prepared",`<h1>One-time invitation prepared</h1><p>For ${esc(email)} only. No email has been sent. Earlier access is invalidated.</p><div class="panel"><label>Private invitation — copy for verified direct delivery<input readonly value="${esc(link)}"></label><p>Expires in 24 hours. It can be redeemed once; do not forward or share with administration. Do not open the link yourself.</p></div><p><a href="/broker-office/advisors?id=${esc(id)}">Return to advisor record</a></p>`);
  }catch(e){return page("Action not completed",`<h1>Action not completed</h1><p>${esc(e instanceof StudioError?e.message:"Private record unavailable. Check the register before retrying.")}</p><a href="/broker-office/advisors">Return to register</a>`,e instanceof StudioError?e.status:503);}
 }

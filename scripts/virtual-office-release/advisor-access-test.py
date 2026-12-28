@@ -19,13 +19,14 @@ def agent(email,stage="affiliated"):
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,req,fp,code,msg,headers,newurl):return None
 opener=urllib.request.build_opener(NoRedirect())
-def req(path,cookie=None,obj=None,form=None,expect=200,from_origin=origin):
+def req(path,cookie=None,obj=None,form=None,expect=200,from_origin=origin,fetch_site=None):
     headers={"User-Agent":"Prime1-local-regression"}; data=None
     if cookie:headers["Cookie"]=cookie
     if obj is not None:
         headers.update({"Content-Type":"application/json","Origin":from_origin});data=json.dumps(obj).encode()
     if form is not None:
         headers.update({"Content-Type":"application/x-www-form-urlencoded","Origin":from_origin});data=urllib.parse.urlencode(form).encode()
+    if fetch_site is not None:headers.update({"Sec-Fetch-Site":fetch_site,"Sec-Fetch-Mode":"navigate","Sec-Fetch-Dest":"document"})
     r=urllib.request.Request(origin+path,headers=headers,data=data)
     try:
         with opener.open(r,timeout=25) as response:status,head,content=response.status,response.headers,response.read()
@@ -62,20 +63,23 @@ with tempfile.TemporaryDirectory() as tmp:
         h,_=req("/api/listing-studio",obj={"action":"verifyBrokerCode","code":code});broker=h["Set-Cookie"].split(";")[0]
         _,body=req(route,broker);assert b"Advisor access &amp; record reconciliation" in body
         req(route,broker,form=form("record",0),from_origin="https://other.invalid",expect=403)
+        req(route,broker,form=form("record",0),from_origin="null",expect=403)
+        req(route,broker,form=form("record",0),from_origin="null",fetch_site="cross-site",expect=403)
+        req(route,broker,form=form("record",0),from_origin="https://other.invalid",fetch_site="same-origin",expect=403)
         req(route,broker,form=form("record",0,email="mismatch@fictional.invalid"),expect=409)
         req(route,broker,form=form("record",0,confirm="no"),expect=400)
-        req(route,broker,form=form("record",0),expect=303)
+        req(route,broker,form=form("record",0),from_origin="null",fetch_site="same-origin",expect=303)
         req(resource,cookie);req(resource,second_cookie)
         _,body=req(route+"?id="+identifier,broker);assert b"Legacy links unchanged" in body
         req(route,broker,form=form("issue",0),expect=409)
         f=form("issue",1);del f["verified"];req(route,broker,form=f,expect=400)
-        _,body=req(route,broker,form=form("issue",1))
+        _,body=req(route,broker,form=form("issue",1),from_origin="null",fetch_site="same-origin")
         path,params=invitation(body)
         req(resource,cookie,expect=403);req(resource,second_cookie)
         req("/api/agent-docs?f=independent-contractor-agreement&t="+urllib.parse.quote(agent(email,"approved")),expect=403)
         req(path);req(path) # link preview must not redeem
         req("/api/virtual-office/redeem",form=params,from_origin="https://other.invalid",expect=403)
-        h,_=req("/api/virtual-office/redeem",form=params,expect=303)
+        h,_=req("/api/virtual-office/redeem",form=params,from_origin="null",fetch_site="same-origin",expect=303)
         managed=h["Set-Cookie"].split(";")[0]
         assert "HttpOnly" in h["Set-Cookie"] and "Max-Age=2592000" in h["Set-Cookie"]
         req("/api/virtual-office/redeem",form=params,expect=403)
@@ -101,7 +105,7 @@ with tempfile.TemporaryDirectory() as tmp:
         req(resource,new,expect=403);req(resource,managed,expect=403);req(resource,cookie,expect=403);req(resource,second_cookie)
         _,body=req(route+"?id="+identifier,broker);assert b"Revoked" in body and b"Access audit (7)" in body
         assert not (Path(tmp)/"outbox").exists() or not list((Path(tmp)/"outbox").iterdir())
-        print("PASS broker-only register; CSRF and identity protection; legacy preservation; historical record-only action; stale version rejection; one-time invite; 30-day managed cookie; restricted records; advisor isolation; suspension, reissue, revocation and append-only audit; no external activity.")
+        print("PASS broker-only register; CSRF and identity protection; null Origin native form security metadata; legacy preservation; historical record-only action; stale version rejection; one-time invite; 30-day managed cookie; restricted records; advisor isolation; suspension, reissue, revocation and append-only audit; no external activity.")
     finally:
         proc.terminate();proc.wait(timeout=10)
         for f in created:f.unlink()
