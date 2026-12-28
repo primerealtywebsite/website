@@ -1,0 +1,68 @@
+name: Validate page-specific MLS freshness timestamps
+on:
+  push:
+    branches: [mls-page-freshness-qa]
+    paths: [.github/workflows/prime1-mls-freshness-qa.yml]
+permissions:
+  contents: write
+jobs:
+  release-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      IDX_PROXY: "off"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: mls-page-freshness-qa
+          fetch-depth: 0
+      - name: Apply exact patch on approved production base
+        run: |
+          set -euo pipefail
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = 5e4405f2e4bc7565220e5faa9efec8eee051d0a4
+          base64 -d <<'PATCH' | gzip -dc > /tmp/prime1-mls-freshness.patch
+          H4sIAMgWMmsC/71V32/bNhB+919xyUMhQRQtaa7nH1HWoC2GAgtQIBmwLTAyRqJsrhLFilTTIun/viNlObbjbEse9mBIx7vv7tN3d3QuigLCcCkMsKHO
+          GqGMHgpdl8zwPDRco1kKbYRchloYXjHlTmn1l4ab5yIGQub8K/AoHk2TG0rzyTSOplOIo2g8Gg3CMHw+i0EQBC9g8uYNhBMyhmBCJoBGVkttoGKfOKTg
+          KVIybUhWt9KkcULqotDcpBHJMXd6HCfDZDJMomRMYDyLIjg7h18v3x77kJ7CnycrU5WDdUYVp4o1mv/SEfnIltyzVbyYJD6JfaKSJwISkpDXJMaoxJ8P
+          gGnNG0P555aVnoqpI4iePUdCRa5pyeXSrMjrR8AvrBT2G/K3zLCyXrbcu1Ixklj428D4R0QG/wV5RylVCSk4zy9FxWfIrH8PfxhH0XUURd8xeX9IDgW8
+          tJhsy3InuT14LNa/yItNeAYutrgXgPzg+Pe6hRX7wqHhLFvxHL7VbYPG5xanEkpRCXO8lTjf2c0mw2G+2R9oatwaPulcb1w2SrJxMaZ0FPEpn473Nu5p
+          +Hq5ng6we5TEJI4gsI/E7hL/qurGQNHKzIhawiNN7ILMQJsGD4gN5xn2egayrW54489gKxjuB48SHhgPhaF6B3i1wER3gFPdl7pazGEzO+ticA9Wbvje
+          v9wNAEAU4B25lOuNgPt7cPZVtHCrB0dpCgcjevsUzs9+u/549vP7Cx+bbNpGugpzW6C7HJAb3jaS38IFNycdyVMPWx/2ET1dSB/K92e4NADDIVyuOJR8
+          ybJvwJTCUlYs7eJDjdKKQmTQKisYGMRpArI2UEsOWa9feCtybnVtOV2nPYNKaI2MOpBhlQKhoZWfZH0r51CbFW9uhebQ4g8NqMvcDnJHAMd7g3MpD38Q
+          1XWF3bMXp6IPThTXbQH81HVlBufMrGglpGfvAIfECdwHHvm+k7eoG/BKjgpjnWiOj5Od5uBJEPhdr3tmaqOxWLgOdGOgXDXXbhHErsv/MAAPn2DdGwNd
+          R2rrgu1it+xTsINyffHhj/fW5+0TDmN49WoXYgtsQP7eiAUvov//cnTau0712wB10eE3rVmv4od31P5zeyL3bWlbYcW0NQ/lBBfA8twGzAd/A40YGwzk
+          CAAA
+          PATCH
+          echo "8d881297808a52b2a7c6372588d82111e158f8f426e9140332fc0ee69785ffa7  /tmp/prime1-mls-freshness.patch" | sha256sum -c -
+          git apply --check /tmp/prime1-mls-freshness.patch
+          git apply /tmp/prime1-mls-freshness.patch
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Build and run isolated catalogue test
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund
+          npm run build:webpack
+          node scripts/isolated-tests/listing-sitemap-test.mjs
+          python3 scripts/virtual-office-release/advisor-access-test.py
+      - name: Commit only approved timestamp fix
+        run: |
+          set -euo pipefail
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = 5e4405f2e4bc7565220e5faa9efec8eee051d0a4
+          git add src/lib/listing-sitemap.ts scripts/isolated-tests/listing-sitemap-test.mjs
+          git rm .github/workflows/prime1-mls-freshness-qa.yml
+          python3 - <<'PYCODE'
+          import subprocess,hashlib
+          from pathlib import Path
+          expected={'src/lib/listing-sitemap.ts': '1e32583dcfef84c6505d57ef109b0233b193f43aea193557e67780fad55b2195', 'scripts/isolated-tests/listing-sitemap-test.mjs': 'a845449fc3abf3ecc506d89e14a2614ad1c264d18e07180c2be52c169c7e2311'}
+          for path,h in expected.items():
+              assert hashlib.sha256(Path(path).read_bytes()).hexdigest()==h,path
+          assert set(subprocess.check_output(['git','diff','--cached','--name-only'],text=True).splitlines())==set(expected)|{'.github/workflows/prime1-mls-freshness-qa.yml'}
+          PYCODE
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Accept page-specific MLS timestamps without claiming freshness"
+          git push origin HEAD:mls-page-freshness-qa
