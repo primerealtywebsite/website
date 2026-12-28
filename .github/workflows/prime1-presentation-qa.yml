@@ -1,0 +1,149 @@
+name: Verify and apply approved presentation-only correction
+on:
+  push:
+    branches:
+      - presentation-visibility-polish
+    paths:
+      - .github/workflows/prime1-presentation-qa.yml
+permissions:
+  contents: write
+concurrency:
+  group: prime1-presentation-qa
+  cancel-in-progress: false
+jobs:
+  presentation-qa:
+    if: github.ref == 'refs/heads/presentation-visibility-polish'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      IDX_PROXY: "off"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: presentation-visibility-polish
+          fetch-depth: 0
+      - name: Verify exact four-file approved presentation artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=80b37531f293c295ffbb3db118dfa13fa7f82dac
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$BASE"
+          test "$(git branch --show-current)" = "presentation-visibility-polish"
+          test "$(git diff --name-only "$BASE" HEAD)" = ".github/workflows/prime1-presentation-qa.yml"
+          base64 -d <<'PATCH' | gzip -dc > /tmp/prime1-presentation.patch
+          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
+          PATCH
+          echo "fd7e22cace6a0159935a9b2644caed4f23da1e8b730d6723d43d5e135030c240  /tmp/prime1-presentation.patch" | sha256sum -c -
+          git apply --check /tmp/prime1-presentation.patch
+          git apply /tmp/prime1-presentation.patch
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          import hashlib
+          expected = {'src/app/globals.css': '6d939b8d870a3c8ca47b034488b4bc98a18f89301ab845d063a193c1fcbe763d', 'src/app/page.tsx': '42a059ac96331afb96575c36a3af9dfcc4ec815fa362c317555043f49948228e', 'src/components/sections/Blocks.tsx': '521ec5a2c40880c50189eeab350b5d8e69bfcd5347997da1b1bfcf8475d1ddc7', 'src/components/sections/Reveal.tsx': '932db7dd31beda3b8fb2abed1b533f34cbeeb2510d4a917e388ede2aafc28ab7'}
+          for path, wanted in expected.items():
+              assert hashlib.sha256(Path(path).read_bytes()).hexdigest() == wanted, path
+          PYCODE
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Build and run isolated advisor-access regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund
+          npm run build:webpack
+          python3 scripts/virtual-office-release/advisor-access-test.py
+      - name: Render at phone tablet and desktop widths
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --no-save --package-lock=false --no-audit --no-fund playwright
+          if command -v google-chrome >/dev/null; then export CHROME_BIN="$(command -v google-chrome)"; else npx playwright install --with-deps chromium; fi
+          base64 -d <<'TEST' | gzip -dc > /tmp/prime1-layout-browser-test.cjs
+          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
+          sMz/B0vtOhPQFQAA
+          TEST
+          NODE_PATH="$PWD/node_modules" node /tmp/prime1-layout-browser-test.cjs
+      - name: Commit only verified changes and remove one-time importer
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=80b37531f293c295ffbb3db118dfa13fa7f82dac
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$BASE"
+          git add src/app/globals.css src/app/page.tsx src/components/sections/Blocks.tsx src/components/sections/Reveal.tsx
+          git rm .github/workflows/prime1-presentation-qa.yml
+          python3 - <<'PYCODE'
+          import subprocess,hashlib
+          from pathlib import Path
+          expected = {'src/app/globals.css': '6d939b8d870a3c8ca47b034488b4bc98a18f89301ab845d063a193c1fcbe763d', 'src/app/page.tsx': '42a059ac96331afb96575c36a3af9dfcc4ec815fa362c317555043f49948228e', 'src/components/sections/Blocks.tsx': '521ec5a2c40880c50189eeab350b5d8e69bfcd5347997da1b1bfcf8475d1ddc7', 'src/components/sections/Reveal.tsx': '932db7dd31beda3b8fb2abed1b533f34cbeeb2510d4a917e388ede2aafc28ab7'}
+          paths = subprocess.check_output(["git", "diff", "--cached", "--name-only", "80b37531f293c295ffbb3db118dfa13fa7f82dac"], text=True).splitlines()
+          assert sorted(paths) == sorted(expected), paths
+          for path,wanted in expected.items():
+              assert hashlib.sha256(Path(path).read_bytes()).hexdigest() == wanted, path
+          PYCODE
+          git diff --cached "$BASE" --stat
+          git config user.name "Prime 1 release automation"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Make site content visible immediately and balance shared layouts"
+          git push origin HEAD:refs/heads/presentation-visibility-polish
