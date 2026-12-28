@@ -7,10 +7,12 @@ import { IconDoc } from "@/components/icons";
 import { site } from "@/config/site";
 import { COMMERCIAL_PLATFORM_POLICY } from "@/config/offer";
 import { TRANSITION, VO_CHECKLIST } from "@/content/transition";
-import { officeDocumentLinks, packetVersionFor, ACTIVE_RESOURCE_VERSION, LEGACY_PACKET_VERSION } from "@/lib/onboarding-docs";
+import { officeDocumentLinks, packetVersionFor, ACTIVE_PACKET_VERSION, ACTIVE_RESOURCE_VERSION, LEGACY_PACKET_VERSION, PACKET_DOCS } from "@/lib/onboarding-docs";
 import { readAgent } from "@/lib/recruiting/token";
 import { pageMeta } from "@/lib/seo";
 import { studioMode } from "@/lib/listing-studio/store";
+import { brokerAuthenticated } from "@/lib/listing-studio/auth";
+import { pipelineMode } from "@/lib/recruiting/pipeline-store";
 import { commercialWorkspaceAllowed } from "@/lib/commercial-workspace/access";
 
 export const metadata = pageMeta({ title: "Agent Login · Virtual Office | Prime 1 Realty", description: "Virtual Office for affiliated Prime 1 Realty agents.", path: "/virtual-office", noindex: true });
@@ -31,15 +33,74 @@ export default function Page(props: PageProps<"/virtual-office">) {
   );
 }
 
+function SignOut({ role }: { role: "broker" | "agent" }) {
+  return <form method="post" action="/api/virtual-office/sign-out">
+    <input type="hidden" name="role" value={role} />
+    <button type="submit" className="font-semibold underline">Sign out of this device</button>
+  </form>;
+}
+
+function BrokerOffice() {
+  const commercialWorkspace = process.env.COMMERCIAL_WORKSPACE_ACTIVATED === "true";
+  const commercialStudio = commercialWorkspace && process.env.COMMERCIAL_STUDIO_ACTIVATED === "true";
+  const recruiting = pipelineMode() !== "disabled";
+  return (
+    <FlowShell eyebrow="Broker Office" title="Prime 1 Virtual Office" intro="Broker of Record access · independently verified.">
+      <div className="card p-5 md:p-6">
+        <h2 className="font-sans text-lg font-bold">Broker workspace</h2>
+        <p className="mt-1 text-muted">{site.recruiting.name}, Broker of Record</p>
+        <ul className="mt-3 space-y-3">
+          <li><a href="/virtual-office/listing-studio" className="font-semibold text-red underline">Residential Listing Presentation Studio</a></li>
+          <li>{recruiting ? <a href="/broker-office/recruiting" className="font-semibold text-red underline">Recruiting Desk</a> : <span className="text-muted">Recruiting Desk is not activated.</span>}</li>
+          <li>{commercialStudio ? <a href="/virtual-office/commercial-listing-studio" className="font-semibold text-red underline">Commercial Listing Presentation Studio</a> : <span className="text-muted">Commercial Listing Presentation Studio is not activated.</span>}</li>
+          <li className="text-muted">{commercialWorkspace ? "Commercial advisor workspace uses individual broker authorization." : "Commercial advisor workspace is not activated."}</li>
+        </ul>
+      </div>
+      <div className="card p-5 md:p-6">
+        <h2 className="font-sans text-lg font-bold">Current agreement packet</h2>
+        <p className="mt-1 text-sm text-muted">Release {ACTIVE_PACKET_VERSION}. These are the current brokerage packet documents, not individual signed agreements or signature records.</p>
+        <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+          {PACKET_DOCS.filter(d => d.sign).map(d => <li key={d.slug}><a href={`/api/agent-docs?f=${d.slug}&broker=1`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-lg border border-line px-3 py-2.5 text-sm font-semibold hover:border-ink"><IconDoc size={16} className="shrink-0 text-red" /> {d.title}</a></li>)}
+        </ul>
+      </div>
+      <div className="card p-5 md:p-6">
+        <h2 className="font-sans text-lg font-bold">Brokerage resources</h2>
+        <p className="mt-1 text-sm text-muted">Resource release: {ACTIVE_RESOURCE_VERSION}. The same current reference material is available to affiliated advisors.</p>
+        <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+          {PACKET_DOCS.filter(d => !d.sign).map(d => <li key={d.slug}><a href={`/api/agent-docs?f=${d.slug}&broker=1&current=1`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-lg border border-line px-3 py-2.5 text-sm font-semibold hover:border-ink"><IconDoc size={16} className="shrink-0 text-red" /> {d.title}</a></li>)}
+        </ul>
+      </div>
+      <div className="card p-5 md:p-6">
+        <h2 className="font-sans text-lg font-bold">Advisor onboarding checklist</h2>
+        <div className="mt-3 grid gap-5 sm:grid-cols-2">
+          {VO_CHECKLIST.map(g => <div key={g.group}><h3 className="font-sans text-sm font-bold uppercase tracking-wider text-muted">{g.group}</h3><ul className="mt-2 space-y-1.5 text-[0.95rem]">{g.items.map(i => <li key={i} className="flex gap-2"><span className="mt-1 size-3.5 shrink-0 rounded border-[1.5px] border-ink/40" />{i}</li>)}</ul></div>)}
+        </div>
+      </div>
+      <div className="card p-5 md:p-6">
+        <h2 className="font-sans text-lg font-bold">Brokerage tools</h2>
+        <ul className="mt-3 space-y-3">{TOOLS.map(t => <li key={t.name}><a href={t.href} target="_blank" rel="noopener" className="font-semibold text-red underline">{t.name}</a><p className="text-sm text-muted">{t.how}</p></li>)}</ul>
+        <p className="mt-3 text-sm text-muted">{COMMERCIAL_PLATFORM_POLICY}</p>
+      </div>
+      <details className="card p-5 md:p-6">
+        <summary className="cursor-pointer font-sans text-lg font-bold">Advisor transition instructions</summary>
+        <div className="mt-4 space-y-5">{TRANSITION.map(s => <div key={s.title}><h3 className="font-sans font-bold">{s.title}</h3><ul className="mt-2 list-disc space-y-1.5 pl-5 text-[0.95rem]">{s.items.map(i => <li key={i}>{i}</li>)}</ul></div>)}</div>
+      </details>
+      <SignOut role="broker" />
+    </FlowShell>
+  );
+}
+
 async function Office({ searchParams }: Pick<PageProps<"/virtual-office">, "searchParams">) {
   await connection(); // token expiry uses the current time: render per request
   const sp = await searchParams;
+  if (await brokerAuthenticated()) return <BrokerOffice />;
   const token = (await cookies()).get("p1_vo")?.value ?? "";
   const tok = readAgent(token, ["affiliated"]);
 
   if (!tok) {
     return (
-      <FlowShell eyebrow="Agent Login" title="Prime 1 Virtual Office" intro="For affiliated Prime 1 Realty agents.">
+      <FlowShell eyebrow="Virtual Office Login" title="Prime 1 Virtual Office" intro="Independent access for the Broker of Record and affiliated Prime 1 Realty agents.">
+        {studioMode() !== "disabled" && <div className="card p-5 md:p-6"><h2 className="font-sans text-lg font-bold">Broker of Record</h2><p className="mt-1 text-muted">Use your own verified access code. This does not require an advisor invitation.</p><a href="/virtual-office/listing-studio" className="mt-3 inline-block font-semibold text-red underline">Broker access</a></div>}
         {sp.invalid && <Notice tone="warn">That Virtual Office link is not valid. Request a new one below.</Notice>}
         <div className="card p-5 md:p-6">
           <h2 className="font-sans text-lg font-bold">Open your Virtual Office</h2>
@@ -125,6 +186,7 @@ async function Office({ searchParams }: Pick<PageProps<"/virtual-office">, "sear
         </div>
       </details>
 
+      <SignOut role="agent" />
       <Notice>Corporate office (optional): if you plan to use it, schedule your first visit with the office for orientation and building access. After that, use the office without scheduling each visit.</Notice>
     </FlowShell>
   );

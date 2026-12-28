@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { cookies } from "next/headers";
 import { fileFor, handbookReviewReady, isPacketSlug, isReviewSlug, readDocFile, packetVersionFor, ACTIVE_PACKET_VERSION, ACTIVE_RESOURCE_VERSION, packetReleasePending, documentHash, PACKET_DOCS } from "@/lib/onboarding-docs";
 import { readAgent } from "@/lib/recruiting/token";
+import { brokerAuthenticated } from "@/lib/listing-studio/auth";
 
 /**
  * /api/agent-docs?f=<review-slug>               public review copies (nothing broker-signed)
@@ -18,7 +19,14 @@ export async function GET(req: Request) {
   let allowed = false;
   let version = ACTIVE_PACKET_VERSION;
   let expectedHash: string | undefined;
-  if (isReviewSlug(f)) allowed = !packetReleasePending();
+  if (u.searchParams.get("broker") === "1") {
+    if (!isPacketSlug(f) || !(await brokerAuthenticated())) return deny("Verified broker access required.");
+    const doc = PACKET_DOCS.find(d => d.slug === f);
+    if (u.searchParams.get("current") === "1" && doc?.sign) return deny("Current brokerage resources exclude signature packet documents.", 400);
+    allowed = true;
+    version = doc?.sign ? ACTIVE_PACKET_VERSION : ACTIVE_RESOURCE_VERSION;
+  }
+  else if (isReviewSlug(f)) allowed = !packetReleasePending();
   else if (f === "review-handbook") allowed = handbookReviewReady();
   else if (isPacketSlug(f)) {
     const office = u.searchParams.get("office") === "1";
