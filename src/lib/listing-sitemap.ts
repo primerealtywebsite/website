@@ -21,10 +21,12 @@ export function parseListingPage(html: string, expected: number): ListingPage | 
 export function validatedCatalogue(pages: ListingPage[]): { ids: string[]; feedTime: number | null } | null {
   if (!pages.length || pages[0].last !== pages.length || pages.length > MAX_PAGES) return null;
   const ids = new Set<string>();
-  const feedTime = pages[0].feedTime;
+  // The legacy app reports page-specific update times, not one catalogue-wide value.
+  // A missing timestamp is unknown; otherwise use the oldest reported timestamp.
+  const feedTime = pages.some(p => p.feedTime === null) ? null : Math.min(...pages.map(p => p.feedTime!));
   for (let i = 0; i < pages.length; i++) {
     const p = pages[i];
-    if (p.page !== i+1 || p.last !== pages.length || p.feedTime !== feedTime || !p.ids.length || p.ids.length > PAGE_SIZE || (i < pages.length-1 && p.ids.length !== PAGE_SIZE)) return null;
+    if (p.page !== i+1 || p.last !== pages.length || !p.ids.length || p.ids.length > PAGE_SIZE || (i < pages.length-1 && p.ids.length !== PAGE_SIZE)) return null;
     for (const id of p.ids) {
       if (!ID.test(id) || ids.has(id)) return null;
       ids.add(id);
