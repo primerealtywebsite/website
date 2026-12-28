@@ -1,0 +1,161 @@
+name: Validate MLS sitemap and monitoring release
+on:
+  push:
+    branches:
+      - mls-sitemap-search-console-qa
+    paths:
+      - .github/workflows/prime1-mls-monitoring-qa.yml
+permissions:
+  contents: write
+concurrency:
+  group: prime1-mls-monitoring-qa
+  cancel-in-progress: false
+jobs:
+  release-qa:
+    if: github.ref == 'refs/heads/mls-sitemap-search-console-qa'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      IDX_PROXY: "off"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: mls-sitemap-search-console-qa
+          fetch-depth: 0
+      - name: Verify approved patch and unchanged base
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=52128f9e59619ac90c4b38da7cf78543df597f33
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$BASE"
+          test "$(git diff --name-only "$BASE" HEAD)" = ".github/workflows/prime1-mls-monitoring-qa.yml"
+          base64 -d <<'PATCH' | gzip -dc > /tmp/prime1-mls-monitoring.patch
+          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
+          ESdgR8WRtZVbV+JjY8Qs/wXzDgFUrVUAAA==
+          PATCH
+          echo "ed171c0f61171da452c3f357501126780d63a55ca316847f118fd2de14a8bfbc  /tmp/prime1-mls-monitoring.patch" | sha256sum -c -
+          git apply --check /tmp/prime1-mls-monitoring.patch
+          git apply /tmp/prime1-mls-monitoring.patch
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          import hashlib
+          expected = {'src/app/layout.tsx': 'bbdd5115303205f3c3b4191c76062dfc1946d06e7d8ee193d270e8cec438561d', 'src/app/sitemap.ts': '6b66af21ae18ae041ab5fd83308a6439d7322085b170a34b6d43a5f146b4b358', 'src/app/residential/page.tsx': 'eb3f4ff9735d00d40367334b400387427977972360e7544261c96dd807515fce', 'src/app/sitemap-listings.xml/route.ts': 'ee542d33b2704860c5b71befd41d2c90c283bc9aba007d0469955bf6ea88ff24', 'src/app/api/idx/[[...path]]/route.ts': 'b3931a7fe9014f801b93ba13e5616f52ba6db219c88a134efb7e446a157c9ea9', 'src/components/analytics/PublicAnalytics.tsx': '994f8e320f12ac9ac8adf648e8de89ac7b2d5fd84c83c08338c11de2570f1faa', 'src/lib/listing-sitemap.ts': '457875c86c6e7050eb9088efba24f1f6edec3472e88b10a1ec6ec0c9a75f693f', 'scripts/isolated-tests/listing-sitemap-test.mjs': '861500a23a05159b9aa90244b071a6ed60af4b7569dd588580a14e9f9cc1e875'}
+          for path, wanted in expected.items():
+              assert hashlib.sha256(Path(path).read_bytes()).hexdigest() == wanted, path
+          PYCODE
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install verified official monitoring dependency and build
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund
+          npm install --save-exact --no-audit --no-fund @vercel/speed-insights@2.1.0
+          npm run build:webpack
+          node scripts/isolated-tests/listing-sitemap-test.mjs
+          node scripts/isolated-tests/seller-campaign-test.mjs
+          node scripts/isolated-tests/cam-proposal-test.mjs
+          python3 scripts/virtual-office-release/advisor-access-test.py
+          python3 scripts/virtual-office-release/broker-office-test.py
+      - name: Commit only verified files and remove one-time importer
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=52128f9e59619ac90c4b38da7cf78543df597f33
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$BASE"
+          git add -- 'src/app/layout.tsx' 'src/app/sitemap.ts' 'src/app/residential/page.tsx' 'src/app/sitemap-listings.xml/route.ts' 'src/app/api/idx/[[...path]]/route.ts' 'src/components/analytics/PublicAnalytics.tsx' 'src/lib/listing-sitemap.ts' 'scripts/isolated-tests/listing-sitemap-test.mjs' package.json package-lock.json
+          git rm .github/workflows/prime1-mls-monitoring-qa.yml
+          python3 - <<'PYCODE'
+          import subprocess, hashlib
+          from pathlib import Path
+          expected = {'src/app/layout.tsx': 'bbdd5115303205f3c3b4191c76062dfc1946d06e7d8ee193d270e8cec438561d', 'src/app/sitemap.ts': '6b66af21ae18ae041ab5fd83308a6439d7322085b170a34b6d43a5f146b4b358', 'src/app/residential/page.tsx': 'eb3f4ff9735d00d40367334b400387427977972360e7544261c96dd807515fce', 'src/app/sitemap-listings.xml/route.ts': 'ee542d33b2704860c5b71befd41d2c90c283bc9aba007d0469955bf6ea88ff24', 'src/app/api/idx/[[...path]]/route.ts': 'b3931a7fe9014f801b93ba13e5616f52ba6db219c88a134efb7e446a157c9ea9', 'src/components/analytics/PublicAnalytics.tsx': '994f8e320f12ac9ac8adf648e8de89ac7b2d5fd84c83c08338c11de2570f1faa', 'src/lib/listing-sitemap.ts': '457875c86c6e7050eb9088efba24f1f6edec3472e88b10a1ec6ec0c9a75f693f', 'scripts/isolated-tests/listing-sitemap-test.mjs': '861500a23a05159b9aa90244b071a6ed60af4b7569dd588580a14e9f9cc1e875'}
+          for p,h in expected.items():
+              assert hashlib.sha256(Path(p).read_bytes()).hexdigest()==h,p
+          actual=set(subprocess.check_output(['git','diff','--cached','--name-only'],text=True).splitlines())
+          assert actual==set(expected)|{'package.json','package-lock.json','.github/workflows/prime1-mls-monitoring-qa.yml'},actual
+          PYCODE
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Harden listing sitemap and monitor public performance"
+          git push origin HEAD:mls-sitemap-search-console-qa
