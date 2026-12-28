@@ -2,7 +2,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { MessageForm } from "@/components/join/FlowForms";
 import { FlowLoading, FlowShell, Notice, NotAvailable, StepCard } from "@/components/join/Shell";
-import { readAgent } from "@/lib/recruiting/token";
+import { readRecruitingAgent } from "@/lib/advisor-access/store";
 import { pageMeta } from "@/lib/seo";
 
 export const metadata = pageMeta({ title: "Application Status | Prime 1 Realty", description: "Your Prime 1 Realty agent application.", path: "/join/status", noindex: true });
@@ -19,7 +19,7 @@ async function Status({ searchParams }: Pick<PageProps<"/join/status">, "searchP
   await connection(); // token expiry uses the current time: render per request
   const { t } = await searchParams;
   const token = typeof t === "string" ? t : "";
-  const tok = readAgent(token, ["pending"]);
+  const tok = await readRecruitingAgent(token, ["pending"]);
   if (!tok) return <NotAvailable what="This application page" />;
   const a = tok.a;
   return (

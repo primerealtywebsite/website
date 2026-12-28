@@ -1,3 +1,4 @@
+import { readRecruitingAgent } from "@/lib/advisor-access/store";
 import { NextResponse } from "next/server";
 import { correctedSigningOpen } from "@/lib/onboarding-docs";
 import { verifiedApproval } from "@/lib/recruiting/approval-gate";
@@ -5,7 +6,7 @@ import { z } from "zod";
 import { requestContext } from "@/lib/meta-capi";
 import { packetLinks, signingOpen, packetVersionFor, ACTIVE_PACKET_VERSION } from "@/lib/onboarding-docs";
 import { handbookAcksFor, paymentMode, requestPaymentLink, signHashes, signingDigest } from "@/lib/recruiting/steps";
-import { agentToken, readAgent } from "@/lib/recruiting/token";
+import { agentToken } from "@/lib/recruiting/token";
 import { logRecord, mailSigned, mailSignedBroker, mailSignedOffice, send } from "@/lib/recruiting/workflow";
 
 /**
@@ -30,7 +31,7 @@ export async function POST(req: Request) {
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ ok: false, error: "Please type your full legal name, your initials on every acknowledgment, and confirm both boxes." }, { status: 400 });
   const d = parsed.data;
-  const tok = readAgent(d.t, ["approved"]);
+  const tok = await readRecruitingAgent(d.t, ["approved"]);
   if (!tok) return NextResponse.json({ ok: false, error: "Signing is available only after broker approval, from your approval email." }, { status: 403 });
   const a = tok.a;
   if (!signingOpen() || (!correctedSigningOpen())) return NextResponse.json({ ok: false, error: "The signing documents are being finalized. The office will email you when signing opens." }, { status: 503 });

@@ -8,7 +8,7 @@ import { TRANSITION } from "@/content/transition";
 import { packetLinks, signingOpen, packetVersionFor, ACTIVE_PACKET_VERSION } from "@/lib/onboarding-docs";
 import { handbookAcksFor, paymentLinkUrl, paymentMode, signHashes, signingDigest } from "@/lib/recruiting/steps";
 import { verifiedApproval } from "@/lib/recruiting/approval-gate";
-import { readAgent } from "@/lib/recruiting/token";
+import { readRecruitingAgent } from "@/lib/advisor-access/store";
 import { BROKER } from "@/lib/recruiting/workflow";
 import { site } from "@/config/site";
 import { pageMeta } from "@/lib/seo";
@@ -28,7 +28,7 @@ async function Onboarding({ searchParams }: Pick<PageProps<"/join/onboarding">, 
   const sp = await searchParams;
   const token = typeof sp.t === "string" ? sp.t : "";
   // Pending and declined applicants never hold an approved link, so they stop here.
-  const tok = readAgent(token, ["approved", "signed", "paid", "affiliated"]);
+  const tok = await readRecruitingAgent(token, ["approved", "signed", "paid", "affiliated"]);
   if (!tok) return <NotAvailable what="Signing, the onboarding payment, signed documents and license transfer instructions" />;
   const { a, st } = tok;
   const docs = packetLinks("", token);

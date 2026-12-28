@@ -241,7 +241,9 @@ try{
  process.env.VERCEL_ENV='production';
  assert.equal(steps.paymentMode(),'review');
  assert.equal((await routes.monthly.POST(post('/api/onboarding/monthly',{t:affiliateLink,consent:true}))).status,409);
- assert.equal((await routes.pay.POST(post('/api/onboarding/pay',{t:newSigned}))).status,409);
+ // The access register now fails closed when production storage is missing.
+ assert.equal((await routes.pay.POST(post('/api/onboarding/pay',{t:newSigned}))).status,403);
+ assert.equal(sessions.size,2);assert.equal(customers.size,1);
  delete process.env.VERCEL_ENV;
  console.log('PASS production still refuses integrated-test collection; prior paid applicant blocked and existing records untouched.');
  const now=Math.floor(Date.now()/1000);process.env.RECRUITING_REVOKED_BEFORE=JSON.stringify({[a.id]:now});assert.equal(t.readAgent(aff,['affiliated']),null);assert.ok(t.readAgent(affB,['affiliated']));console.log('PASS per-advisor legacy link revocation does not revoke second advisor.');

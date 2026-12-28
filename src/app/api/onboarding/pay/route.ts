@@ -1,9 +1,10 @@
+import { readRecruitingAgent } from "@/lib/advisor-access/store";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { pipelineMode, readPipeline } from "@/lib/recruiting/pipeline-store";
 import { verifiedApproval } from "@/lib/recruiting/approval-gate";
 import { completePayment, paymentMode } from "@/lib/recruiting/steps";
-import { readAgent, type AgentToken } from "@/lib/recruiting/token";
+import { type AgentToken } from "@/lib/recruiting/token";
 import { logRecord, mailException, mailPaymentFailed, send } from "@/lib/recruiting/workflow";
 import { onboardingPayment } from "@/lib/recruiting/integrated-billing";
 import { billingResponse } from "@/lib/recruiting/billing-response";
@@ -43,7 +44,7 @@ async function failed(tok: AgentToken, raw: string, origin: string, reason: stri
 export async function POST(req: Request) {
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ ok: false, error: "Invalid request" }, { status: 400 });
-  const tok = readAgent(parsed.data.t, ["signed"]);
+  const tok = await readRecruitingAgent(parsed.data.t, ["signed"]);
   if (!tok) return NextResponse.json({ ok: false, error: "Payment opens only after broker approval and your signature." }, { status: 403 });
   const origin = new URL(req.url).origin;
   const mode = paymentMode();

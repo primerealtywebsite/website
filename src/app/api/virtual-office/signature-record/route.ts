@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { cookies } from "next/headers";
-import { readAgent } from "@/lib/recruiting/token";
+import { readOfficeAgent } from "@/lib/advisor-access/store";
 import { packetVersionFor } from "@/lib/onboarding-docs";
 
 export async function GET(req: Request) {
@@ -8,7 +8,7 @@ export async function GET(req: Request) {
   const headers = {"Cache-Control":"private, no-store", "Referrer-Policy":"no-referrer","X-Robots-Tag":"noindex, nofollow","X-Content-Type-Options":"nosniff"};
   // No supplied record ID, blob key, token, or path can select another advisor.
   if (new URL(req.url).search) return new Response("Record selection is not permitted.",{status:400,headers});
-  const t=readAgent((await cookies()).get("p1_vo")?.value,["affiliated"]);
+  const t=await readOfficeAgent((await cookies()).get("p1_vo")?.value);
   if(!t || !t.sig) return new Response("Signature record unavailable.",{status:403,headers});
   return Response.json({
     record:t.a.id, name:t.sig.name, signedAt:t.sig.at, packetVersion:packetVersionFor(t),
