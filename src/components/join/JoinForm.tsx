@@ -25,7 +25,7 @@ const ASSOC = [
   "Not currently a REALTOR® member",
 ];
 const MLS = ["Stellar MLS", "Miami REALTORS® MLS", "BeachesMLS", "Southwest Florida / Naples MLS", "Northeast Florida MLS", "Other Florida MLS", "No MLS needed (commercial only)"];
-const HEARD = ["Referred by an agent", "Referred by someone else", "LinkedIn", "Facebook / Instagram", "Google search", "Email or campaign", "Prime 1 website", "Other"];
+const HEARD = ["Referred by an agent", "Referred by someone else", "LinkedIn", "Facebook / Instagram", "Google search", "ChatGPT", "Email or campaign", "Prime 1 website", "Other"];
 
 const DRAFT_KEY = "p1_join_draft_v2";
 const SUBMITTED_KEY = "p1_join_submitted";

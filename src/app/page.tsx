@@ -9,7 +9,7 @@ import { AREAS, FEATURED_AREAS } from "@/content/areas";
 import { POSTS } from "@/content/blog";
 import { pageMeta } from "@/lib/seo";
 import { HOME_LANGUAGES } from "@/content/i18n";
-import { FAQS, HOME, PATHS } from "@/content/home";
+import { FAQS, HOME, HOME_RECRUITING, PATHS } from "@/content/home";
 
 export const metadata = pageMeta({
   title: "Prime 1 | Florida Real Estate & Property Management",
@@ -199,10 +199,13 @@ export default function Home() {
         <div className="container-x flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
           <div>
             <p className="eyebrow">For experienced Florida agents</p>
-            <h2 className="mt-2 text-3xl">Residential and commercial professionals: affiliate with Prime 1</h2>
+            <h2 className="mt-2 text-3xl">{HOME_RECRUITING.title}</h2>
+            <div className="mt-4 max-w-3xl space-y-3 leading-relaxed text-muted">
+              {HOME_RECRUITING.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            </div>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Link href="/join" className="btn btn-ink">Affiliation details</Link>
+            <Link href={HOME_RECRUITING.href} className="btn btn-ink whitespace-nowrap">{HOME_RECRUITING.cta}</Link>
           </div>
         </div>
       </section>

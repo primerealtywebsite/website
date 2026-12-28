@@ -3,7 +3,7 @@ import { idx, people, site, type PersonKey } from "@/config/site";
 import { SERVICES } from "@/content/services";
 import { AREAS } from "@/content/areas";
 import { POSTS } from "@/content/blog";
-import { HOME, FAQS as HOME_FAQS, PATHS } from "@/content/home";
+import { HOME, FAQS as HOME_FAQS, HOME_RECRUITING, PATHS } from "@/content/home";
 import { FAQS as AGENT_FAQS, STATS as AGENT_STATS } from "@/content/careers";
 import { COMMERCIAL_SCENARIOS, FEE_TABLE, OFFER, RESIDENTIAL_SCENARIOS, SCENARIO_NOTE, usd } from "@/config/offer";
 import { articleSchema, breadcrumbSchema, faqSchema, organizationSchema, personSchema, serviceSchema } from "@/lib/schema";
@@ -85,7 +85,10 @@ function homeDoc(): AgentDoc {
     h1: HOME.h1,
     answer: [HOME.whoA, HOME.lede],
     facts: HOME.bullets,
-    sections: [{ h2: "What Prime 1 helps with", list: PATHS.map((p) => `${p.title}: ${p.body} (${u(p.href)})`) }],
+    sections: [
+      { h2: "What Prime 1 helps with", list: PATHS.map((p) => `${p.title}: ${p.body} (${u(p.href)})`) },
+      { h2: HOME_RECRUITING.title, paras: [...HOME_RECRUITING.paragraphs, `${HOME_RECRUITING.cta}: ${u(HOME_RECRUITING.href)}`] },
+    ],
     faqs: HOME_FAQS,
     start: START_DEFAULT,
     related: PATHS.map((p) => ({ label: p.title, href: p.href })),

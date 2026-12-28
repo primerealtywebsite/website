@@ -10,6 +10,17 @@ export const HOME = {
   whoA: "Prime 1 Realty is a licensed Florida real estate brokerage serving residential and commercial clients. Prime 1 Property Management is a licensed Florida community association management firm serving association boards and commercial property owners. Both serve clients throughout Florida.",
 };
 
+export const HOME_RECRUITING = {
+  title: "For advisors who already win listings",
+  paragraphs: [
+    "Prime 1 Realty is selectively inviting experienced residential listing advisors in Tampa Bay and South Florida. We’re looking for Florida agents who generate their own seller business, can show recent listing production, and lead a listing from the first appointment through closing.",
+    "We’re also opening one commercial seat for a seasoned producer with an established practice and a verifiable record of closing investment sales and leasing assignments.",
+    "Review the affiliation terms and apply directly. If you’d like to speak with Antony Oseitutu, request a private conversation in your application. Google Meet is available, and a Tampa office meeting can be arranged.",
+  ],
+  cta: "Review affiliation terms and apply",
+  href: "/join",
+};
+
 export const PATHS = [
   { icon: "Buy" as const, title: "Residential real estate", body: "Seller representation, pricing analysis and marketing for Tampa Bay and South Florida homes and condominiums.", href: "/sell-your-home", cta: "Sell a home", image: "/images/buy/florida-pool-home-at-dusk.jpg", alt: "Modern Florida home with a swimming pool" },
   { icon: "Building" as const, title: "Commercial real estate", body: "Pricing, marketing and negotiations for South Florida commercial and investment properties.", href: "/sales_acquisitions", cta: "Sell commercial property", image: "/images/commercial/white-commercial-building.jpg", alt: "Modern commercial building" },
