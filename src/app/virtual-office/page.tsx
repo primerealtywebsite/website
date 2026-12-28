@@ -8,14 +8,14 @@ import { site } from "@/config/site";
 import { COMMERCIAL_PLATFORM_POLICY } from "@/config/offer";
 import { TRANSITION, VO_CHECKLIST } from "@/content/transition";
 import { officeDocumentLinks, packetVersionFor, ACTIVE_PACKET_VERSION, ACTIVE_RESOURCE_VERSION, LEGACY_PACKET_VERSION, PACKET_DOCS } from "@/lib/onboarding-docs";
-import { readAgent } from "@/lib/recruiting/token";
+import { readOfficeAgent } from "@/lib/advisor-access/store";
 import { pageMeta } from "@/lib/seo";
 import { studioMode } from "@/lib/listing-studio/store";
 import { brokerAuthenticated } from "@/lib/listing-studio/auth";
 import { pipelineMode } from "@/lib/recruiting/pipeline-store";
 import { commercialWorkspaceAllowed } from "@/lib/commercial-workspace/access";
 
-export const metadata = pageMeta({ title: "Agent Login · Virtual Office | Prime 1 Realty", description: "Virtual Office for affiliated Prime 1 Realty agents.", path: "/virtual-office", noindex: true });
+export const metadata = pageMeta({ title: "Virtual Office | Prime 1 Realty", description: "Virtual Office for affiliated Prime 1 Realty agents.", path: "/virtual-office", noindex: true });
 
 const TOOLS = [
   { name: "MoxiWorks (CRM, website, marketing)", href: "https://sso.moxiworks.com/", how: "Accept the MoxiWorks invitation sent to your company email, then sign in with that email." },
@@ -51,6 +51,7 @@ function BrokerOffice() {
         <p className="mt-1 text-muted">{site.recruiting.name}, Broker of Record</p>
         <ul className="mt-3 space-y-3">
           <li><a href="/virtual-office/listing-studio" className="font-semibold text-red underline">Residential Listing Presentation Studio</a></li>
+          <li><a href="/broker-office/advisors" className="font-semibold text-red underline">Advisor access &amp; record reconciliation</a></li>
           <li>{recruiting ? <a href="/broker-office/recruiting" className="font-semibold text-red underline">Recruiting Desk</a> : <span className="text-muted">Recruiting Desk is not activated.</span>}</li>
           <li>{commercialStudio ? <a href="/virtual-office/commercial-listing-studio" className="font-semibold text-red underline">Commercial Listing Presentation Studio</a> : <span className="text-muted">Commercial Listing Presentation Studio is not activated.</span>}</li>
           <li className="text-muted">{commercialWorkspace ? "Commercial advisor workspace uses individual broker authorization." : "Commercial advisor workspace is not activated."}</li>
@@ -95,7 +96,7 @@ async function Office({ searchParams }: Pick<PageProps<"/virtual-office">, "sear
   const sp = await searchParams;
   if (await brokerAuthenticated()) return <BrokerOffice />;
   const token = (await cookies()).get("p1_vo")?.value ?? "";
-  const tok = readAgent(token, ["affiliated"]);
+  const tok = await readOfficeAgent(token);
 
   if (!tok) {
     return (
@@ -121,8 +122,8 @@ async function Office({ searchParams }: Pick<PageProps<"/virtual-office">, "sear
 
   const a = tok.a;
   const docs = officeDocumentLinks("", token);
-  const packetVersion = packetVersionFor(tok);
-  const signedDocs = docs.filter(d => d.sign);
+  const packetVersion = tok.voGeneration ? null : packetVersionFor(tok);
+  const signedDocs = tok.voGeneration ? [] : docs.filter(d => d.sign);
   const resources = docs.filter(d => !d.sign);
   const showCommercial = a.track !== "residential";
   return (
@@ -140,7 +141,7 @@ async function Office({ searchParams }: Pick<PageProps<"/virtual-office">, "sear
         <p className="mt-2 text-sm text-muted">The packet links show the contract and handbook as presented for signing, not an individually executed PDF. For the executed copies, contact the Broker.</p>
         <p className="mt-1 text-sm text-muted">Packet version: {packetVersion ?? "Verification required"}. {tok.sig ? `Signature recorded for ${tok.sig.name} on ${new Date(tok.sig.at).toLocaleDateString("en-US", { dateStyle: "long" })}.` : "Signature evidence requires verification."} {tok.aff ? `Affiliation confirmed ${new Date(tok.aff.at).toLocaleDateString("en-US", { dateStyle: "long" })}.` : ""}</p>
         {tok.sig && <p className="mt-2"><a href="/api/virtual-office/signature-record" className="font-semibold underline">Download your recorded signature evidence</a></p>}
-        {(!tok.sig?.docs || !packetVersion || packetVersion === LEGACY_PACKET_VERSION) && <Notice tone="warn">This is the legacy agreement record, retained without alteration. Contact the broker for your individually executed copies and any approved corrective amendment. Do not sign a replacement without broker instructions.</Notice>}
+        {(!tok.sig?.docs || !packetVersion || packetVersion === LEGACY_PACKET_VERSION) && <Notice tone="warn">{tok.voGeneration ? "Your managed access does not establish a signature or payment record. Request your individually executed copies from the broker." : "This is the legacy agreement record, retained without alteration. Contact the broker for your individually executed copies and any approved corrective amendment. Do not sign a replacement without broker instructions."}</Notice>}
         <ul className="mt-3 grid gap-2 sm:grid-cols-2">
           {signedDocs.map((d) => <li key={d.slug}><a href={d.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-lg border border-line px-3 py-2.5 text-sm font-semibold hover:border-ink"><IconDoc size={16} className="shrink-0 text-red" /> {d.title}</a></li>)}
         </ul>

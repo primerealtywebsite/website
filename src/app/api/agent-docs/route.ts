@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { cookies } from "next/headers";
 import { fileFor, handbookReviewReady, isPacketSlug, isReviewSlug, readDocFile, packetVersionFor, ACTIVE_PACKET_VERSION, ACTIVE_RESOURCE_VERSION, packetReleasePending, documentHash, PACKET_DOCS } from "@/lib/onboarding-docs";
-import { readAgent } from "@/lib/recruiting/token";
+import { readOfficeAgent, readRecruitingAgent } from "@/lib/advisor-access/store";
 import { brokerAuthenticated } from "@/lib/listing-studio/auth";
 
 /**
@@ -30,12 +30,13 @@ export async function GET(req: Request) {
   else if (f === "review-handbook") allowed = handbookReviewReady();
   else if (isPacketSlug(f)) {
     const office = u.searchParams.get("office") === "1";
-    const tok = office ? readAgent((await cookies()).get("p1_vo")?.value, ["affiliated"]) : readAgent(u.searchParams.get("t"), ["approved", "signed", "paid", "affiliated"]);
-    const pinned = tok && packetVersionFor(tok);
+    const tok = office ? await readOfficeAgent((await cookies()).get("p1_vo")?.value) : await readRecruitingAgent(u.searchParams.get("t"), ["approved", "signed", "paid", "affiliated"]);
+    const pinned = tok && (tok.voGeneration ? ACTIVE_RESOURCE_VERSION : packetVersionFor(tok));
     if (tok && pinned && !(tok.st === "approved" && packetReleasePending())) {
       allowed = true;
       version = pinned;
       const doc = PACKET_DOCS.find(d => d.slug === f);
+      if (tok.voGeneration && (doc?.sign || u.searchParams.get("current") !== "1")) return deny("Managed access includes current reference resources only. Contact the broker for executed records.");
       if (u.searchParams.get("current") === "1") {
         if (doc?.sign || tok.st !== "affiliated") return deny("Current brokerage resources require active affiliation.");
         version = ACTIVE_RESOURCE_VERSION;

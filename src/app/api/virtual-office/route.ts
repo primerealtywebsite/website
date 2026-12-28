@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { site } from "@/config/site";
-import { readAgent } from "@/lib/recruiting/token";
+import { readOfficeAgent } from "@/lib/advisor-access/store";
 import { esc, send } from "@/lib/recruiting/workflow";
 
 const VO_COOKIE = "p1_vo"; // also read in src/app/virtual-office/page.tsx
@@ -10,7 +10,8 @@ const VO_COOKIE = "p1_vo"; // also read in src/app/virtual-office/page.tsx
 export async function GET(req: Request) {
   const u = new URL(req.url);
   const t = u.searchParams.get("t");
-  const tok = readAgent(t, ["affiliated"]);
+  const agent = await readOfficeAgent(t);
+  const tok = agent?.voGeneration ? null : agent;
   const res = NextResponse.redirect(`${u.origin}/virtual-office${tok ? "" : "?invalid=1"}`, 303);
   res.headers.set("Referrer-Policy","no-referrer");
   res.headers.set("Cache-Control","private, no-store");

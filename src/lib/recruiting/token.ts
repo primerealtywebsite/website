@@ -43,6 +43,8 @@ export type AgentToken = {
   exp: number;
   /** Broker-approved immutable contract packet; absent only on legacy links. */
   packetVersion?: string;
+  /** Scoped managed Virtual Office session; never valid for onboarding or billing. */
+  voGeneration?: string;
   /** Exact durable broker decision authorizing this version. */
   approvalId?: string;
   /** e-signature record (stage >= signed) */
@@ -140,8 +142,17 @@ export function brokerToken(a: Applicant, flags: string[], opts: { act?: "affili
 /** Returns the agent token only if its stage is one of `allowed`. */
 export function readAgent(token: string | null | undefined, allowed: readonly Stage[]): AgentToken | null {
   const p = decode(token);
-  if (!p || p.k !== "agent") return null;
+  if (!p || p.k !== "agent" || p.voGeneration) return null;
   return allowed.includes(p.st) ? p : null;
+}
+
+/** Managed invites never create an approval, signature, payment or broker decision. */
+export function issueOfficeToken(a: Applicant, voGeneration: string) {
+  return encode({k:"agent",st:"affiliated",a,iat:now(),exp:now()+30*DAY,voGeneration});
+}
+export function readOfficeToken(token:string|null|undefined):AgentToken|null {
+  const p=decode(token);
+  return p?.k==="agent"&&p.st==="affiliated"?p:null;
 }
 
 export function readBroker(token: string | null | undefined): BrokerToken | null {

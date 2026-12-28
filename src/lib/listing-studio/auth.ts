@@ -2,7 +2,7 @@ import "server-only";
 import {createHmac,randomBytes} from "node:crypto";
 import {cookies} from "next/headers";
 import {people,realEstateAdvisors,site} from "@/config/site";
-import {readAgent} from "@/lib/recruiting/token";
+import {readOfficeAgent} from "@/lib/advisor-access/store";
 import {ensureEnabled,studioMode,isStaging,read,write,hash,equal,StudioError} from "./store";
 import type {Profile} from "./schema";
 import {commercialWorkspaceAllowed} from "@/lib/commercial-workspace/access";
@@ -17,7 +17,7 @@ export async function brokerAuthenticated():Promise<boolean>{
  return brokerSession(jar.get("p1_listing_broker")?.value||"");
 }
 export async function actor(kind:"residential"|"commercial"="residential"):Promise<Profile|null>{ensureEnabled();const jar=await cookies();if(brokerSession(jar.get("p1_listing_broker")?.value||""))return {id:"broker",name:broker.name,email:brokerEmail,phone:site.phone.display,license:"Broker of Record",photo:broker.image,bio:broker.bio[0],role:"broker"};
- const t=readAgent(jar.get("p1_vo")?.value,["affiliated"]);if(!t)return null;
+ const t=await readOfficeAgent(jar.get("p1_vo")?.value);if(!t)return null;
  if(kind==="commercial"?!(process.env.COMMERCIAL_STUDIO_ACTIVATED==="true"&&commercialWorkspaceAllowed(t)):t.a.track==="commercial")return null;
  const p=studioMode()==="blob-preview"?undefined:realEstateAdvisors.find(x=>x.email.toLowerCase()===t.a.email.toLowerCase());
  if(p)return {id:t.a.id,name:p.name,email:p.email,phone:p.phone.display,license:t.a.license,photo:p.image,bio:p.bio[0],role:"advisor"};
