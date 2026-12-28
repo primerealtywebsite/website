@@ -6,13 +6,12 @@ import { TrackedLink } from "@/components/analytics/Tracked";
 import { IconArrow, IconCalendar, IconCheck, IconPhone, IconPlusFaq } from "./BlockIcons";
 import { faqSchema } from "@/lib/schema";
 import { JsonLd } from "./JsonLd";
-import { Reveal } from "./Reveal";
 import { cn } from "@/lib/utils";
 
 export function Section({ id, className, children, tone = "paper" }: { id?: string; className?: string; children: ReactNode; tone?: "paper" | "white" | "ink" | "sand" }) {
   const bg = { paper: "bg-paper", white: "bg-white", ink: "bg-ink text-white", sand: "bg-sand" }[tone];
   return (
-    <section id={id} data-tone={tone} className={cn(bg, "py-16 md:py-24", className)}>
+    <section id={id} data-tone={tone} className={cn(bg, "py-12 md:py-16", className)}>
       <div className="container-x">{children}</div>
     </section>
   );
@@ -57,13 +56,11 @@ export function Steps({ steps, tone }: { steps: { title: string; body: string }[
   return (
     <ol className={cn("mt-10 grid gap-4", steps.length >= 4 ? "md:grid-cols-2 lg:grid-cols-4" : "md:grid-cols-3")}>
       {steps.map((s, i) => (
-        <Reveal key={s.title} delay={i * 0.06}>
-          <li className={cn("relative h-full rounded-[var(--radius-card)] p-6", tone === "dark" ? "bg-ink-2 ring-1 ring-white/10" : "card")}>
+        <li key={s.title} className={cn("relative h-full rounded-[var(--radius-card)] p-6", tone === "dark" ? "bg-ink-2 ring-1 ring-white/10" : "card")}>
             <span className="font-display text-5xl leading-none text-red/90">{String(i + 1).padStart(2, "0")}</span>
             <h3 className="mt-4 text-xl">{s.title}</h3>
             <p className={cn("mt-2 leading-relaxed", tone === "dark" ? "text-white/70" : "text-muted")}>{s.body}</p>
-          </li>
-        </Reveal>
+        </li>
       ))}
     </ol>
   );
@@ -122,7 +119,7 @@ export function CallButton({ className, location, label }: { className?: string;
 /** Closing CTA band used at the end of every page. */
 export function CtaBand({ title, body, primary, location }: { title: string; body: string; primary: { label: string; href: string }; location: string }) {
   return (
-    <section className="relative overflow-hidden bg-ink py-16 text-white md:py-20">
+    <section className="relative overflow-hidden bg-ink py-12 text-white md:py-16">
       <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 size-[420px] rounded-full bg-red/25 blur-3xl" />
       <div className="container-x relative grid items-center gap-8 md:grid-cols-[1.4fr_1fr]">
         <div>

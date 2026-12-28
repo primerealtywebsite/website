@@ -64,14 +64,14 @@ export default function Home() {
       {/* Choose your path */}
       <Section>
         <Heading eyebrow="Our divisions" title="What we do" intro="Three principal business areas, each with its own team and services." />
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-4 lg:grid-cols-6">
           {PATHS.map((p, i) => {
             const PathIcon = PATH_ICONS[p.icon];
             return (
-            <Reveal key={p.href} delay={(i % 3) * 0.06}>
+            <Reveal key={p.href} className={`min-w-0 sm:col-span-2 ${i === PATHS.length - 1 ? "sm:col-start-2 lg:col-start-auto" : ""} ${i >= PATHS.length - 2 ? "lg:col-span-3" : "lg:col-span-2"}`}>
               <Link href={p.href} className="card group flex h-full flex-col overflow-hidden transition hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]">
-                <div className="relative aspect-[16/10] overflow-hidden bg-sand">
-                  <Image src={p.image} alt={p.alt} fill sizes="(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw" className="object-cover transition duration-500 group-hover:scale-[1.04]" />
+                <div className={`relative aspect-[16/10] overflow-hidden bg-sand ${i >= PATHS.length - 2 ? "lg:aspect-[5/2]" : ""}`}>
+                  <Image src={p.image} alt={p.alt} fill sizes={i >= PATHS.length - 2 ? "(min-width:640px) 50vw, 100vw" : "(min-width:1024px) 33vw, (min-width:640px) 50vw, 100vw"} className="object-cover transition duration-500 group-hover:scale-[1.04]" />
                   <span className="absolute left-4 top-4 grid size-11 place-items-center rounded-lg bg-white text-red shadow">
                     <PathIcon size={22} />
                   </span>
