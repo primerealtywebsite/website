@@ -1,4 +1,4 @@
-import { sendOpenAiCamLead } from "@/lib/openai-capi";
+import { buildCamLeadEvent } from "@/lib/openai-cam-attribution";
 
 const approvedBranch = "chatgpt-cam-conversion-qa";
 const headers = {
@@ -27,8 +27,8 @@ export async function POST(request: Request) {
     return new Response("Invalid test origin", { status: 403, headers });
   }
   // Synthetic payload only: no prospect, no proposal submission or email.
-  // The actual production transport is exercised under an explicit validation-only flag.
-  const result = await sendOpenAiCamLead({
+  // Diagnostic uses the exact reviewed endpoint and payload with a bounded eight-second timeout.
+  const event = buildCamLeadEvent({
     pageUrl: "https://www.prime1realty.net/property_management?utm_source=chatgpt&utm_medium=paid&utm_campaign=tampabay_cam_test",
     clickReference: "prime1_preview_synthetic_reference",
     consent: true,
@@ -36,12 +36,39 @@ export async function POST(request: Request) {
     eventId: crypto.randomUUID(),
     timestampMs: Date.now(),
   });
+  const pixelId = process.env.OPENAI_CONVERSIONS_PIXEL_ID;
+  const apiKey = process.env.OPENAI_CONVERSIONS_API_KEY;
+  if (!event || !pixelId || !apiKey) {
+    return Response.json({ validationOnly: true, accepted: false, configurationPresent: false, proposalSent: false, emailSent: false }, { headers });
+  }
+  const started = Date.now();
+  let status: number | null = null;
+  let issue: string | null = null;
+  try {
+    const response = await fetch(`https://bzr.openai.com/v1/events?pid=${encodeURIComponent(pixelId)}`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ validate_only: true, events: [event] }),
+      signal: AbortSignal.timeout(8000),
+      cache: "no-store",
+    });
+    status = response.status;
+  } catch (error) {
+    // Report only a narrow category, never an exception message, key, endpoint query or payload.
+    if (error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError")) issue = "timeout";
+    else if (error instanceof Error && error.cause && typeof error.cause === "object" && "code" in error.cause) {
+      const code = error.cause.code;
+      const safeCodes = ["ENOTFOUND", "EAI_AGAIN", "ECONNRESET", "ECONNREFUSED", "ETIMEDOUT", "UND_ERR_CONNECT_TIMEOUT", "UNABLE_TO_VERIFY_LEAF_SIGNATURE", "CERT_HAS_EXPIRED", "SELF_SIGNED_CERT_IN_CHAIN"];
+      issue = typeof code === "string" && safeCodes.includes(code) ? code : "connection failed";
+    } else issue = "connection failed";
+  }
   return Response.json({
-    test: "synthetic CAM lead payload",
-    validationOnly: "validateOnly" in result ? result.validateOnly : true,
-    accepted: "ok" in result && result.ok === true,
-    apiStatus: "status" in result ? result.status : null,
-    skipped: "skipped" in result && result.skipped === true,
+    test: "synthetic CAM lead validation diagnostic",
+    validationOnly: true,
+    accepted: status !== null && status >= 200 && status < 300,
+    apiStatus: status,
+    issue,
+    durationMs: Date.now() - started,
     proposalSent: false,
     emailSent: false,
   }, { headers });
