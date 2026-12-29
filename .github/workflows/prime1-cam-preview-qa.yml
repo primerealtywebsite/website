@@ -1,0 +1,350 @@
+name: Prime 1 CAM isolated preview import
+on:
+  push:
+    branches: [chatgpt-cam-conversion-qa]
+    paths: ['.github/workflows/prime1-cam-preview-qa.yml']
+permissions:
+  contents: read
+jobs:
+  import-reviewed-patch:
+    if: github.ref == 'refs/heads/chatgpt-cam-conversion-qa'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: chatgpt-cam-conversion-qa
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify baseline, test and commit only the approved files to preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/chatgpt-cam-conversion-qa"
+          test "$(git branch --show-current)" = "chatgpt-cam-conversion-qa"
+          sha256sum -c <<'BASELINES'
+          c884b42e450464f05d64ec4e0e41fb3078a576a0dceeb4f5595413050f59a068  src/app/api/proposal/route.ts
+          a93bf02189992db12483968fd61e86976955032a9ed7b76e0b6a58560feccca1  src/app/privacy-policy/page.tsx
+          d53967534067febd0e026ff81d9b4c52f10124fb28ad2e6e39c7faea782e0e69  src/components/management/ProposalForm.tsx
+          BASELINES
+          cat > "$RUNNER_TEMP/prime1-cam-approved.patch" <<'APPROVED_PATCH'
+          diff --git a/src/app/api/proposal/route.ts b/src/app/api/proposal/route.ts
+          --- a/src/app/api/proposal/route.ts
+          +++ b/src/app/api/proposal/route.ts
+          @@ -2,6 +2,7 @@
+           import { z } from "zod";
+           import { people, site } from "@/config/site";
+           import { requestContext, sendCapiEvent } from "@/lib/meta-capi";
+          +import { sendOpenAiCamLead } from "@/lib/openai-capi";
+           import { esc, officeInbox, send, toText } from "@/lib/recruiting/workflow";
+           import { sendEmail } from "@/lib/resend";
+           import { MANAGEMENT_FEE_FIELD } from "@/content/lead-qualification";
+          @@ -37,6 +38,9 @@
+             eventId: z.string().max(80).optional().default(""),
+             pageUrl: z.string().max(500).optional().default(""),
+             utm: z.string().max(3000).optional().default("{}"),
+          +  // Optional measurement only. Invalid measurement data must not block the proposal.
+          +  chatgptMeasurementConsent: z.string().optional().default(""),
+          +  chatgptClickReference: z.string().optional().default(""),
+             company_website: z.string().max(0).optional(),
+           });
+           
+          @@ -151,8 +155,19 @@
+             }).catch(() => null);
+           
+             if (!office) {
+          -    console.error("[proposal] OFFICE EMAIL FAILED", JSON.stringify({ ...d, attachment: attachment?.filename }));
+          +    const existingLead = { ...d, chatgptClickReference: undefined, chatgptMeasurementConsent: undefined };
+          +    console.error("[proposal] OFFICE EMAIL FAILED", JSON.stringify({ ...existingLead, attachment: attachment?.filename }));
+               return NextResponse.json({ ok: false, error: `Sorry, we couldn't send that. Please call ${site.phone.display}.` }, { status: 502 });
+             }
+          +  // Report only after the office notification succeeds. Failures in ad measurement
+          +  // remain independent of the existing email, acknowledgment, sheet and form flow.
+          +  await sendOpenAiCamLead({
+          +    pageUrl: d.pageUrl,
+          +    clickReference: d.chatgptClickReference,
+          +    consent: d.chatgptMeasurementConsent === "yes",
+          +    officeReceived: true,
+          +    eventId: d.eventId,
+          +    timestampMs: Date.now(),
+          +  }).catch(() => null);
+             return NextResponse.json({ ok: true, acknowledged: ack });
+           }
+          diff --git a/src/app/privacy-policy/page.tsx b/src/app/privacy-policy/page.tsx
+          --- a/src/app/privacy-policy/page.tsx
+          +++ b/src/app/privacy-policy/page.tsx
+          @@ -17,7 +17,7 @@
+            */
+           export default function Privacy() {
+             return (
+          -    <LegalPage title="Privacy Policy" path="/privacy-policy" effective="December 2, 2026">
+          +    <LegalPage title="Privacy Policy" path="/privacy-policy" effective={process.env.NEXT_PUBLIC_OPENAI_CAM_MEASUREMENT === "true" ? (process.env.PRIVACY_POLICY_OPENAI_EFFECTIVE_DATE || "December 2, 2026") : "December 2, 2026"}>
+                 <p>This policy explains how {site.name} and {site.pmName}, DBAs of {site.legalName} (&ldquo;we&rdquo; or &ldquo;us&rdquo;), collect, use and share information when you use {site.url.replace("https://", "")}, our home search and related services.</p>
+           
+                 <h2>1. Information we collect</h2>
+          @@ -56,6 +56,9 @@
+                 <ul>
+                   <li><b>Google Analytics</b> and the <b>Google Ads</b> tag (including conversion measurement and enhanced conversions).</li>
+                   <li><b>Meta Pixel</b> (Facebook and Instagram advertising measurement).</li>
+          +        {process.env.NEXT_PUBLIC_OPENAI_CAM_MEASUREMENT === "true" ? (
+          +          <li><b>ChatGPT Ads conversion measurement</b>: If you arrive through a paid ChatGPT advertisement and choose optional measurement on our management proposal form, our server may send OpenAI a successful submission event, an opaque advertising click reference, an event identifier, a timestamp and the public landing-page address. This integration does not send names, contact details, association financial information or uploaded documents. Declining measurement does not affect your request.</li>
+          +        ) : null}
+                   <li><b>Microsoft Clarity</b>, which records how visitors scroll and click (session replays and heatmaps) so we can improve the site. Clarity masks form entries.</li>
+                   {site.linkedin.partnerId ? (
+                     <li><b>LinkedIn Insight Tag</b> (LinkedIn advertising measurement and audiences of site visitors, for example people who viewed our careers pages).</li>
+          diff --git a/src/components/management/ProposalForm.tsx b/src/components/management/ProposalForm.tsx
+          --- a/src/components/management/ProposalForm.tsx
+          +++ b/src/components/management/ProposalForm.tsx
+          @@ -1,6 +1,7 @@
+           "use client";
+           
+          -import { useRef, useState, type ReactNode } from "react";
+          +import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+          +import { getCamClickReference, withoutOpenAiClickReferences } from "@/lib/openai-cam-attribution";
+           import { getAttribution, newEventId, setGoogleUserData, track } from "@/lib/meta";
+           import { cn } from "@/lib/utils";
+           import { IconArrow, IconCheck, IconDoc, IconLock } from "@/components/icons";
+          @@ -15,12 +16,25 @@
+           /** Annual operating budget is separate from the proposed monthly management fee. */
+           export const BUDGETS = ["Under $100,000", "$100,000 to $249,999", "$250,000 to $499,999", "$500,000 to $999,999", "$1,000,000 or more"] as const;
+           
+          +// The server snapshot hides the optional control until the eligible public browser
+          +// landing location can be checked. Never persist the attribution reference in a cookie.
+          +function subscribeCamLanding(onChange: () => void) {
+          +  window.addEventListener("popstate", onChange);
+          +  return () => window.removeEventListener("popstate", onChange);
+          +}
+          +function camMeasurementSnapshot() {
+          +  return process.env.NEXT_PUBLIC_OPENAI_CAM_MEASUREMENT === "true" &&
+          +    Boolean(getCamClickReference(window.location.href));
+          +}
+          +const camMeasurementServerSnapshot = () => false;
+          +
+           /** "Request an Association Management Proposal" (homepage + /property_management). */
+           export function ProposalForm({ variant = "card", id = "start", associationTypes = ASSOCIATION_TYPES }: { variant?: "card" | "plain"; id?: string; associationTypes?: readonly string[] }) {
+             const [state, setState] = useState<"idle" | "sending" | "done">("idle");
+             const [err, setErr] = useState("");
+             const [file, setFile] = useState<File | null>(null);
+             const ref = useRef<HTMLFormElement>(null);
+          +  const chatgptMeasurementAvailable = useSyncExternalStore(subscribeCamLanding, camMeasurementSnapshot, camMeasurementServerSnapshot);
+           
+             if (state === "done") {
+               return (
+          @@ -54,7 +68,16 @@
+                   if (file) fd.set("rfp", file);
+                   const eventId = newEventId();
+                   fd.set("eventId", eventId);
+          -        fd.set("pageUrl", location.href);
+          +        // Do not add the opaque OpenAI click ID to the ordinary lead record.
+          +        const landingHref = window.location.href;
+          +        fd.set("pageUrl", withoutOpenAiClickReferences(landingHref));
+          +        const clickRef = getCamClickReference(landingHref);
+          +        if (chatgptMeasurementAvailable && fd.get("chatgptMeasurementConsent") === "yes" && clickRef) {
+          +          fd.set("chatgptClickReference", clickRef);
+          +        } else {
+          +          fd.delete("chatgptMeasurementConsent");
+          +          fd.delete("chatgptClickReference");
+          +        }
+                   fd.set("utm", JSON.stringify(getAttribution()));
+                   setState("sending");
+                   const r = await fetch("/api/proposal", { method: "POST", body: fd }).catch(() => null);
+          @@ -121,6 +144,12 @@
+                   <F label="Anything else the board wants us to know?" id="p-msg" optional><textarea id="p-msg" name="message" rows={2} className={cn(inputCls, "h-auto py-3")} /></F>
+                   <input tabIndex={-1} aria-hidden autoComplete="off" name="company_website" className="absolute left-[-9999px] h-0 w-0 opacity-0" />
+                 </div>
+          +      {chatgptMeasurementAvailable && (
+          +        <label className="mt-4 flex items-start gap-2 text-sm text-muted">
+          +          <input type="checkbox" name="chatgptMeasurementConsent" value="yes" className="mt-0.5 size-4 shrink-0" />
+          +          <span>Allow optional ChatGPT advertising measurement. We will send only a successful request confirmation and an advertising reference, not your contact details or proposal information. See our <a href="/privacy-policy" className="underline">Privacy Policy</a>.</span>
+          +        </label>
+          +      )}
+                 {err && <p role="alert" className="mt-3 rounded-lg bg-red-soft px-3 py-2 text-sm font-semibold text-red-deep">{err}</p>}
+                 <button disabled={state === "sending"} className="btn btn-red mt-5 w-full text-base disabled:opacity-70">{state === "sending" ? "Sending…" : "Request a proposal"} {state !== "sending" && <IconArrow size={18} />}</button>
+                 <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-muted"><IconLock size={14} className="shrink-0" /> Used only to prepare your proposal, never shared. We reply, usually within one business day.</p>
+          diff --git a/src/lib/openai-cam-attribution.ts b/src/lib/openai-cam-attribution.ts
+          new file mode 100644
+          --- /dev/null
+          +++ b/src/lib/openai-cam-attribution.ts
+          @@ -0,0 +1,63 @@
+          +/** Exact paid ChatGPT CAM landing page. No tracking on private or other pages. */
+          +const CAM_ORIGIN = "https://www.prime1realty.net";
+          +const CAM_PATH = "/property_management";
+          +const CAM_CAMPAIGN = "tampabay_cam_test";
+          +
+          +export function camAdLandingUrl(href: string): URL | null {
+          +  try {
+          +    const u = new URL(href);
+          +    return u.origin === CAM_ORIGIN &&
+          +      (u.pathname === CAM_PATH || u.pathname === `${CAM_PATH}/`) &&
+          +      u.searchParams.get("utm_source") === "chatgpt" &&
+          +      u.searchParams.get("utm_medium") === "paid" &&
+          +      u.searchParams.get("utm_campaign") === CAM_CAMPAIGN
+          +      ? u : null;
+          +  } catch { return null; }
+          +}
+          +
+          +/** Preserve the platform's opaque reference, unmodified. Unexpected formats are skipped. */
+          +export function validCamClickReference(value: string): boolean {
+          +  return value.length >= 8 && value.length <= 1024 && /^[A-Za-z0-9._~+\/=-]+$/.test(value);
+          +}
+          +
+          +export function getCamClickReference(href: string): string | null {
+          +  const ref = camAdLandingUrl(href)?.searchParams.get("oppref") ?? "";
+          +  return validCamClickReference(ref) ? ref : null;
+          +}
+          +
+          +/** Keep OpenAI-specific click IDs out of the ordinary lead notification URL and other server tags. */
+          +export function withoutOpenAiClickReferences(href: string): string {
+          +  const u = camAdLandingUrl(href);
+          +  if (!u) return href;
+          +  u.searchParams.delete("oppref");
+          +  u.searchParams.delete("olref");
+          +  return u.toString();
+          +}
+          +
+          +/** Build ONLY the minimal consented, attributable, confirmed-lead payload. */
+          +export function buildCamLeadEvent(input: {
+          +  pageUrl: string;
+          +  clickReference: string;
+          +  consent: boolean;
+          +  officeReceived: boolean;
+          +  eventId: string;
+          +  timestampMs: number;
+          +}) {
+          +  const landing = camAdLandingUrl(input.pageUrl);
+          +  // The existing client creates UUIDs, with a timestamp/random fallback. Do not
+          +  // forward a client-provided ID of any other shape (which could contain PII).
+          +  const validEventId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(input.eventId)
+          +    || /^\d{13}-[a-z0-9]{1,16}$/.test(input.eventId);
+          +  if (!landing || !input.consent || !input.officeReceived || !validEventId ||
+          +      !validCamClickReference(input.clickReference) || !Number.isSafeInteger(input.timestampMs) || input.timestampMs <= 0) return null;
+          +  return {
+          +    id: `p1-cam-${input.eventId}`,
+          +    type: "lead_created",
+          +    timestamp_ms: input.timestampMs,
+          +    oppref: input.clickReference,
+          +    source_url: `${landing.origin}${landing.pathname}`,
+          +    action_source: "web",
+          +    opt_out: true,
+          +    data: { type: "customer_action" },
+          +  } as const;
+          +}
+          diff --git a/src/lib/openai-capi.ts b/src/lib/openai-capi.ts
+          new file mode 100644
+          --- /dev/null
+          +++ b/src/lib/openai-capi.ts
+          @@ -0,0 +1,32 @@
+          +import "server-only";
+          +import { buildCamLeadEvent } from "@/lib/openai-cam-attribution";
+          +
+          +/** Server-only; no names, contact info, documents, financial details, IP or user agent. */
+          +export async function sendOpenAiCamLead(input: Parameters<typeof buildCamLeadEvent>[0]) {
+          +  if (process.env.OPENAI_CAM_CONVERSIONS_ENABLED !== "true" ||
+          +      process.env.NEXT_PUBLIC_OPENAI_CAM_MEASUREMENT !== "true" ||
+          +      !process.env.PRIVACY_POLICY_OPENAI_EFFECTIVE_DATE) return { skipped: true };
+          +  const pixelId = process.env.OPENAI_CONVERSIONS_PIXEL_ID;
+          +  const apiKey = process.env.OPENAI_CONVERSIONS_API_KEY;
+          +  if (!pixelId || !apiKey) return { skipped: true };
+          +  const event = buildCamLeadEvent(input);
+          +  if (!event) return { skipped: true };
+          +  // Validation-only unless deliberately changed after a successful validation.
+          +  const validateOnly = process.env.OPENAI_CAM_CONVERSIONS_VALIDATE_ONLY !== "false";
+          +  try {
+          +    const response = await fetch(`https://bzr.openai.com/v1/events?pid=${encodeURIComponent(pixelId)}`, {
+          +      method: "POST",
+          +      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+          +      body: JSON.stringify({ validate_only: validateOnly, events: [event] }),
+          +      signal: AbortSignal.timeout(1500),
+          +      cache: "no-store",
+          +    });
+          +    // Do not log payloads, response bodies, click references or credentials.
+          +    if (!response.ok) console.warn("[openai-capi] conversion not accepted", response.status);
+          +    return { ok: response.ok, status: response.status, validateOnly };
+          +  } catch {
+          +    // Measurement cannot cause a successful proposal request to fail.
+          +    console.warn("[openai-capi] measurement unavailable");
+          +    return { ok: false, validateOnly };
+          +  }
+          +}
+          diff --git a/tests/openai-cam-conversion.test.mjs b/tests/openai-cam-conversion.test.mjs
+          new file mode 100644
+          --- /dev/null
+          +++ b/tests/openai-cam-conversion.test.mjs
+          @@ -0,0 +1,63 @@
+          +import assert from 'node:assert/strict';
+          +import { test } from 'node:test';
+          +import { readFileSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+          +import { tmpdir } from 'node:os';
+          +import path from 'node:path';
+          +import { pathToFileURL } from 'node:url';
+          +import { camAdLandingUrl, getCamClickReference, withoutOpenAiClickReferences, buildCamLeadEvent } from '../src/lib/openai-cam-attribution.ts';
+          +
+          +const direct = 'https://www.prime1realty.net/property_management?utm_source=chatgpt&utm_medium=paid&utm_campaign=tampabay_cam_test&oppref=opaque_Test-1234&olref=other_ref#start';
+          +const lead = {pageUrl: withoutOpenAiClickReferences(direct), clickReference: getCamClickReference(direct), consent:true, officeReceived:true, eventId:'6290e5c1-cedc-4af5-8b89-780a17290056',timestampMs:1798527303000};
+          +test('only exact official campaign is eligible; no private, external, or untagged URLs',()=>{
+          +  assert.ok(camAdLandingUrl(direct));
+          +  for(const url of [direct.replace('www.prime1realty.net','example.invalid'), direct.replace('https:','http:'), direct.replace('property_management','virtual-office'),direct.replace('tampabay_cam_test','another_campaign'), direct.replace('utm_source=chatgpt','utm_source=google'),direct.replace('utm_medium=paid','utm_medium=organic'),'not a url']) assert.equal(camAdLandingUrl(url),null);
+          +});
+          +test('retains decoded opaque value and strips only OpenAI-specific references from the CAM lead URL',()=>{
+          +  assert.equal(getCamClickReference(direct),'opaque_Test-1234');
+          +  assert.equal(getCamClickReference(direct.replace('opaque_Test-1234','abc%2B12345678')),'abc+12345678');
+          +  assert.equal(getCamClickReference(direct.replace('opaque_Test-1234','contact%40example.invalid')),null);
+          +  const clean = new URL(lead.pageUrl);
+          +  assert.equal(clean.searchParams.has('oppref'),false); assert.equal(clean.searchParams.has('olref'),false);
+          +  assert.equal(clean.searchParams.get('utm_campaign'),'tampabay_cam_test'); assert.equal(clean.hash,'#start');
+          +  const nonCam = 'https://www.prime1realty.net/join?utm_source=google&gclid=xyz';
+          +  assert.equal(withoutOpenAiClickReferences(nonCam),nonCam);
+          +});
+          +test('valid event contains only exact minimal fields; never raw or hashed contact or proposal details',()=>{
+          +  const event = buildCamLeadEvent({...lead,email:'not-transmitted@example.invalid',name:'not transmitted',budget:9000000,attachment:'private.pdf',ip:'192.0.2.1'});
+          +  assert.deepEqual(event,{ id:'p1-cam-6290e5c1-cedc-4af5-8b89-780a17290056',type:'lead_created',timestamp_ms:1798527303000,oppref:'opaque_Test-1234',source_url:'https://www.prime1realty.net/property_management',action_source:'web',opt_out:true,data:{type:'customer_action'} });
+          +  assert.equal(JSON.stringify(event).includes('example.invalid'),false);
+          +});
+          +test('requires affirmative consent, successful receipt, proper click reference, valid event ID and time',()=>{
+          +  for (const patch of [{consent:false},{officeReceived:false},{clickReference:''},{clickReference:'person@example.invalid'},{clickReference:'x'.repeat(1025)},{eventId:'someone@example.invalid'},{timestampMs:NaN},{pageUrl:'https://www.prime1realty.net/virtual-office'}]) assert.equal(buildCamLeadEvent({...lead,...patch}),null);
+          +  assert.ok(buildCamLeadEvent({...lead,eventId:'1798527303000-v4e8h'}));
+          +});
+          +// Import a test-only copy of the server module with its Next server-only marker
+          +// replaced by a Node-test relative import. Production files remain unchanged.
+          +const here = new URL('../src/lib/openai-capi.ts',import.meta.url);
+          +const temp = mkdtempSync(path.join(tmpdir(),'prime1-cam-test-'));
+          +try {
+          +  const shared=pathToFileURL(path.resolve(new URL('../src/lib/openai-cam-attribution.ts',import.meta.url).pathname)).href;
+          +  const content=readFileSync(here,'utf8').replace('import "server-only";','').replace('"@/lib/openai-cam-attribution"',JSON.stringify(shared));
+          +  const server=path.join(temp,'openai-capi.ts');writeFileSync(server,content);
+          +  const {sendOpenAiCamLead}=await import(pathToFileURL(server).href);
+          +  test('server defaults to off and then validation-only; no real network or credentials',async()=>{
+          +    const keys=['OPENAI_CAM_CONVERSIONS_ENABLED','NEXT_PUBLIC_OPENAI_CAM_MEASUREMENT','PRIVACY_POLICY_OPENAI_EFFECTIVE_DATE','OPENAI_CONVERSIONS_PIXEL_ID','OPENAI_CONVERSIONS_API_KEY','OPENAI_CAM_CONVERSIONS_VALIDATE_ONLY'];
+          +    const old=Object.fromEntries(keys.map(k=>[k,process.env[k]])); const oldFetch=globalThis.fetch;
+          +    const calls=[];
+          +    globalThis.fetch=async (url,options)=>{calls.push({url,options});return new Response('',{status:200})};
+          +    try {
+          +      for(const k of keys)delete process.env[k];
+          +      assert.deepEqual(await sendOpenAiCamLead(lead),{skipped:true});assert.equal(calls.length,0);
+          +      process.env.OPENAI_CAM_CONVERSIONS_ENABLED='true';process.env.NEXT_PUBLIC_OPENAI_CAM_MEASUREMENT='true';process.env.PRIVACY_POLICY_OPENAI_EFFECTIVE_DATE='December 29, 2026';
+          +      assert.deepEqual(await sendOpenAiCamLead(lead),{skipped:true});assert.equal(calls.length,0);
+          +      process.env.OPENAI_CONVERSIONS_PIXEL_ID='test_only';process.env.OPENAI_CONVERSIONS_API_KEY='mock_not_a_secret';
+          +      assert.deepEqual(await sendOpenAiCamLead({...lead,consent:false}),{skipped:true});assert.equal(calls.length,0);
+          +      const result=await sendOpenAiCamLead(lead); assert.equal(result.ok,true);assert.equal(result.validateOnly,true);
+          +      assert.equal(calls[0].url,'https://bzr.openai.com/v1/events?pid=test_only');assert.deepEqual(JSON.parse(calls[0].options.body),{validate_only:true,events:[buildCamLeadEvent(lead)]});
+          +      assert.equal(calls[0].options.headers.Authorization,'Bearer mock_not_a_secret');
+          +      process.env.OPENAI_CAM_CONVERSIONS_VALIDATE_ONLY='false';
+          +      await sendOpenAiCamLead(lead);assert.equal(JSON.parse(calls[1].options.body).validate_only,false);
+          +      globalThis.fetch=async()=>{throw Error('simulated timeout');};assert.equal((await sendOpenAiCamLead(lead)).ok,false);
+          +    } finally {globalThis.fetch=oldFetch;for(const k of keys){if(old[k]===undefined)delete process.env[k];else process.env[k]=old[k];}}
+          +  });
+          +} finally {rmSync(temp,{recursive:true,force:true});}
+          APPROVED_PATCH
+          git apply --check "$RUNNER_TEMP/prime1-cam-approved.patch"
+          git apply "$RUNNER_TEMP/prime1-cam-approved.patch"
+          git diff --check
+          node --test tests/openai-cam-conversion.test.mjs
+          git add -- src/app/api/proposal/route.ts src/app/privacy-policy/page.tsx src/components/management/ProposalForm.tsx src/lib/openai-cam-attribution.ts src/lib/openai-capi.ts tests/openai-cam-conversion.test.mjs
+          test "$(git diff --cached --name-only | sort)" = "$(printf '%s\n' src/app/api/proposal/route.ts src/app/privacy-policy/page.tsx src/components/management/ProposalForm.tsx src/lib/openai-cam-attribution.ts src/lib/openai-capi.ts tests/openai-cam-conversion.test.mjs | sort)"
+          git config user.name "Prime 1 preview automation"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Stage reviewed CAM conversion tracking for isolated preview"
+          git push origin HEAD:refs/heads/chatgpt-cam-conversion-qa
