@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { people, site } from "@/config/site";
 import { requestContext, sendCapiEvent } from "@/lib/meta-capi";
+import { sendOpenAiCamLead } from "@/lib/openai-capi";
 import { esc, officeInbox, send, toText } from "@/lib/recruiting/workflow";
 import { sendEmail } from "@/lib/resend";
 import { MANAGEMENT_FEE_FIELD } from "@/content/lead-qualification";
@@ -37,6 +38,9 @@ const Fields = z.object({
   eventId: z.string().max(80).optional().default(""),
   pageUrl: z.string().max(500).optional().default(""),
   utm: z.string().max(3000).optional().default("{}"),
+  // Optional measurement only. Invalid measurement data must not block the proposal.
+  chatgptMeasurementConsent: z.string().optional().default(""),
+  chatgptClickReference: z.string().optional().default(""),
   company_website: z.string().max(0).optional(),
 });
 
@@ -151,8 +155,19 @@ ${table}<p style="color:#777;font-size:12px;margin-top:18px">Reply to this email
   }).catch(() => null);
 
   if (!office) {
-    console.error("[proposal] OFFICE EMAIL FAILED", JSON.stringify({ ...d, attachment: attachment?.filename }));
+    const existingLead = { ...d, chatgptClickReference: undefined, chatgptMeasurementConsent: undefined };
+    console.error("[proposal] OFFICE EMAIL FAILED", JSON.stringify({ ...existingLead, attachment: attachment?.filename }));
     return NextResponse.json({ ok: false, error: `Sorry, we couldn't send that. Please call ${site.phone.display}.` }, { status: 502 });
   }
+  // Report only after the office notification succeeds. Failures in ad measurement
+  // remain independent of the existing email, acknowledgment, sheet and form flow.
+  await sendOpenAiCamLead({
+    pageUrl: d.pageUrl,
+    clickReference: d.chatgptClickReference,
+    consent: d.chatgptMeasurementConsent === "yes",
+    officeReceived: true,
+    eventId: d.eventId,
+    timestampMs: Date.now(),
+  }).catch(() => null);
   return NextResponse.json({ ok: true, acknowledged: ack });
 }

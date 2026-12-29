@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { getCamClickReference, withoutOpenAiClickReferences } from "@/lib/openai-cam-attribution";
 import { getAttribution, newEventId, setGoogleUserData, track } from "@/lib/meta";
 import { cn } from "@/lib/utils";
 import { IconArrow, IconCheck, IconDoc, IconLock } from "@/components/icons";
@@ -15,12 +16,25 @@ const ARRANGEMENTS = ["Self-managed", "Professionally managed (changing companie
 /** Annual operating budget is separate from the proposed monthly management fee. */
 export const BUDGETS = ["Under $100,000", "$100,000 to $249,999", "$250,000 to $499,999", "$500,000 to $999,999", "$1,000,000 or more"] as const;
 
+// The server snapshot hides the optional control until the eligible public browser
+// landing location can be checked. Never persist the attribution reference in a cookie.
+function subscribeCamLanding(onChange: () => void) {
+  window.addEventListener("popstate", onChange);
+  return () => window.removeEventListener("popstate", onChange);
+}
+function camMeasurementSnapshot() {
+  return process.env.NEXT_PUBLIC_OPENAI_CAM_MEASUREMENT === "true" &&
+    Boolean(getCamClickReference(window.location.href));
+}
+const camMeasurementServerSnapshot = () => false;
+
 /** "Request an Association Management Proposal" (homepage + /property_management). */
 export function ProposalForm({ variant = "card", id = "start", associationTypes = ASSOCIATION_TYPES }: { variant?: "card" | "plain"; id?: string; associationTypes?: readonly string[] }) {
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [err, setErr] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const ref = useRef<HTMLFormElement>(null);
+  const chatgptMeasurementAvailable = useSyncExternalStore(subscribeCamLanding, camMeasurementSnapshot, camMeasurementServerSnapshot);
 
   if (state === "done") {
     return (
@@ -54,7 +68,16 @@ export function ProposalForm({ variant = "card", id = "start", associationTypes 
         if (file) fd.set("rfp", file);
         const eventId = newEventId();
         fd.set("eventId", eventId);
-        fd.set("pageUrl", location.href);
+        // Do not add the opaque OpenAI click ID to the ordinary lead record.
+        const landingHref = window.location.href;
+        fd.set("pageUrl", withoutOpenAiClickReferences(landingHref));
+        const clickRef = getCamClickReference(landingHref);
+        if (chatgptMeasurementAvailable && fd.get("chatgptMeasurementConsent") === "yes" && clickRef) {
+          fd.set("chatgptClickReference", clickRef);
+        } else {
+          fd.delete("chatgptMeasurementConsent");
+          fd.delete("chatgptClickReference");
+        }
         fd.set("utm", JSON.stringify(getAttribution()));
         setState("sending");
         const r = await fetch("/api/proposal", { method: "POST", body: fd }).catch(() => null);
@@ -121,6 +144,12 @@ export function ProposalForm({ variant = "card", id = "start", associationTypes 
         <F label="Anything else the board wants us to know?" id="p-msg" optional><textarea id="p-msg" name="message" rows={2} className={cn(inputCls, "h-auto py-3")} /></F>
         <input tabIndex={-1} aria-hidden autoComplete="off" name="company_website" className="absolute left-[-9999px] h-0 w-0 opacity-0" />
       </div>
+      {chatgptMeasurementAvailable && (
+        <label className="mt-4 flex items-start gap-2 text-sm text-muted">
+          <input type="checkbox" name="chatgptMeasurementConsent" value="yes" className="mt-0.5 size-4 shrink-0" />
+          <span>Allow optional ChatGPT advertising measurement. We will send only a successful request confirmation and an advertising reference, not your contact details or proposal information. See our <a href="/privacy-policy" className="underline">Privacy Policy</a>.</span>
+        </label>
+      )}
       {err && <p role="alert" className="mt-3 rounded-lg bg-red-soft px-3 py-2 text-sm font-semibold text-red-deep">{err}</p>}
       <button disabled={state === "sending"} className="btn btn-red mt-5 w-full text-base disabled:opacity-70">{state === "sending" ? "Sending…" : "Request a proposal"} {state !== "sending" && <IconArrow size={18} />}</button>
       <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-muted"><IconLock size={14} className="shrink-0" /> Used only to prepare your proposal, never shared. We reply, usually within one business day.</p>

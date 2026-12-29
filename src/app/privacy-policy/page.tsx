@@ -17,7 +17,7 @@ export const metadata = pageMeta({
  */
 export default function Privacy() {
   return (
-    <LegalPage title="Privacy Policy" path="/privacy-policy" effective="December 2, 2026">
+    <LegalPage title="Privacy Policy" path="/privacy-policy" effective={process.env.NEXT_PUBLIC_OPENAI_CAM_MEASUREMENT === "true" ? (process.env.PRIVACY_POLICY_OPENAI_EFFECTIVE_DATE || "December 2, 2026") : "December 2, 2026"}>
       <p>This policy explains how {site.name} and {site.pmName}, DBAs of {site.legalName} (&ldquo;we&rdquo; or &ldquo;us&rdquo;), collect, use and share information when you use {site.url.replace("https://", "")}, our home search and related services.</p>
 
       <h2>1. Information we collect</h2>
@@ -56,6 +56,9 @@ export default function Privacy() {
       <ul>
         <li><b>Google Analytics</b> and the <b>Google Ads</b> tag (including conversion measurement and enhanced conversions).</li>
         <li><b>Meta Pixel</b> (Facebook and Instagram advertising measurement).</li>
+        {process.env.NEXT_PUBLIC_OPENAI_CAM_MEASUREMENT === "true" ? (
+          <li><b>ChatGPT Ads conversion measurement</b>: If you arrive through a paid ChatGPT advertisement and choose optional measurement on our management proposal form, our server may send OpenAI a successful submission event, an opaque advertising click reference, an event identifier, a timestamp and the public landing-page address. This integration does not send names, contact details, association financial information or uploaded documents. Declining measurement does not affect your request.</li>
+        ) : null}
         <li><b>Microsoft Clarity</b>, which records how visitors scroll and click (session replays and heatmaps) so we can improve the site. Clarity masks form entries.</li>
         {site.linkedin.partnerId ? (
           <li><b>LinkedIn Insight Tag</b> (LinkedIn advertising measurement and audiences of site visitors, for example people who viewed our careers pages).</li>
