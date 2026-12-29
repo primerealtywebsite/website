@@ -113,7 +113,8 @@ function sendGoogle(event: StandardEvent, params: TrackParams, eventId: string) 
   const L = site.googleAds.labels;
   const pmLabel = pm && kind === "lead" ? L.leadManagement : pm && kind === "call" ? L.callManagement : "";
   // One conversion per action: the PM label when it is set for a PM action, otherwise the general label.
-  const label = pmLabel || (m.label && isCall ? L[m.label] : "");
+  const sellerLead = event === "Lead" && ["sell", "valuation", "commercial"].includes(String(params.lead_type));
+  const label = pmLabel || (m.label && isCall && (event !== "Lead" || sellerLead) ? L[m.label] : "");
   if (label) g("event", "conversion", { send_to: `${site.googleAds.id}/${label}`, transaction_id: eventId });
 }
 

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { idx } from "@/config/site";
 import { pageMeta } from "@/lib/seo";
 
@@ -18,6 +19,7 @@ export default function Page() {
         MIAMI REALTORS® + RWorld Matrix IDX.
       </p>
       <div className="my-6 flex flex-wrap gap-3">
+        <Link href="/property-inquiry" className="btn btn-red">Ask Prime 1 about a property</Link>
         <a href={idx.search} className="btn btn-ghost">Search Stellar MLS</a>
         <a href={matrixSearch} target="_blank" rel="noopener" className="btn btn-ghost">
           Open full-screen MLS search

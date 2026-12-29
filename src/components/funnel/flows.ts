@@ -10,12 +10,13 @@ export type Step =
   | { id: string; kind: "text"; question: string; help?: string; placeholder: string; inputMode?: "text" | "numeric"; autoComplete?: string; optional?: boolean };
 
 /** A question flow. Most map 1:1 to a lead type; commercialPM is its own flow that submits as a management lead. */
-export type FlowKey = LeadType | "commercialPM";
+export type IntakeLeadType = Exclude<LeadType, "buy" | "rent" | "investor" | "contact">;
+export type FlowKey = IntakeLeadType | "commercialPM";
 export type FlowId = FlowKey | "start";
 
 export type Flow = {
   id: FlowId;
-  leadType: LeadType;
+  leadType: IntakeLeadType;
   /** Title shown on the contact step */
   contactTitle: string;
   contactNote: string;
@@ -98,32 +99,6 @@ export const FLOWS: Record<FlowKey, Flow> = {
       { id: "timeline", kind: "choice", question: "Are you thinking about selling?", options: [{ label: "Yes, within 3 months" }, { label: "Yes, within a year" }, { label: "Maybe, depends on the number" }, { label: "No, just curious" }] },
     ],
   },
-  buy: {
-    id: "buy",
-    leadType: "buy",
-    contactTitle: "Who should we send matching homes to?",
-    contactNote: "We'll send homes that fit and set up a quick call if you'd like.",
-    submitLabel: "Start my home search",
-    steps: [
-      { id: "area", kind: "text", question: "Where in Florida are you looking?", help: "City, county or area. Anywhere in Florida.", placeholder: "e.g. Miami or Orlando" },
-      { id: "price", kind: "choice", question: "What price range?", options: [{ label: "Under $350K" }, { label: "$350K–$600K" }, { label: "$600K–$1M" }, { label: "$1M+" }] },
-      { id: "financing", kind: "choice", question: "How are you planning to pay?", options: [{ label: "Pre-approved already" }, { label: "Need a lender" }, { label: "Paying cash" }, { label: "Not sure yet" }] },
-      { id: "timeline", kind: "choice", question: "When do you want to move?", options: timeline },
-    ],
-  },
-  rent: {
-    id: "rent",
-    leadType: "rent",
-    contactTitle: "How can we reach you about rentals?",
-    contactNote: "We'll share available homes that match and how to apply.",
-    submitLabel: "Find my rental",
-    steps: [
-      { id: "area", kind: "text", question: "Where in Florida do you want to live?", help: "City, county or area.", placeholder: "e.g. Naples or St. Pete" },
-      { id: "beds", kind: "choice", question: "How many bedrooms?", options: [{ label: "Studio / 1" }, { label: "2" }, { label: "3" }, { label: "4+" }] },
-      { id: "budget", kind: "choice", question: "Monthly budget?", options: [{ label: "Under $1,800" }, { label: "$1,800–$2,500" }, { label: "$2,500–$3,500" }, { label: "$3,500+" }] },
-      { id: "moveDate", kind: "choice", question: "When do you need to move in?", options: [{ label: "Within 30 days" }, { label: "1–2 months" }, { label: "2+ months" }, { label: "Just looking" }] },
-    ],
-  },
   management: {
     id: "management",
     leadType: "management",
@@ -168,20 +143,6 @@ export const FLOWS: Record<FlowKey, Flow> = {
       { id: "timeline", kind: "choice", question: "What's your timeline?", options: timeline },
     ],
   },
-  investor: {
-    id: "investor",
-    leadType: "investor",
-    contactTitle: "Who should our office contact?",
-    contactNote: "Confidential. Our office reviews your criteria and follows up, usually within one business day.",
-    submitLabel: "Send my investor inquiry",
-    steps: [
-      { id: "goal", kind: "choice", question: "What are you looking to do?", options: [{ label: "Buy an apartment building" }, { label: "Buy commercial property" }, { label: "Grow an existing portfolio" }, { label: "Have a building I own managed" }] },
-      { id: "assetType", kind: "choice", question: "What type of property?", options: [{ label: "Apartment building (5+ units)" }, { label: "Small multifamily (2–4 units)" }, { label: "Retail / shopping center" }, { label: "Office or medical office" }, { label: "Industrial / flex" }, { label: "Open to options" }] },
-      { id: "budget", kind: "choice", question: "What's your approximate purchase budget?", options: [{ label: "Under $1 million" }, { label: "$1–3 million" }, { label: "$3–10 million" }, { label: "Over $10 million" }, { label: "Not sure yet" }] },
-      { id: "location", kind: "text", question: "Which parts of Florida?", help: "Cities, counties or regions. Anywhere in Florida.", placeholder: "e.g. Tampa Bay, Orlando, South Florida" },
-      { id: "timeline", kind: "choice", question: "What's your timeline?", options: timeline },
-    ],
-  },
   careers: {
     id: "careers",
     leadType: "careers",
@@ -192,16 +153,6 @@ export const FLOWS: Record<FlowKey, Flow> = {
       { id: "license", kind: "choice", question: "Are you a licensed Florida agent?", options: [{ label: "Yes, active license" }, { label: "Licensed, currently inactive" }, { label: "In pre-licensing" }] },
       { id: "focus", kind: "choice", question: "What's your focus?", options: [{ label: "Residential" }, { label: "Commercial" }, { label: "Property / association management" }] },
       { id: "volume", kind: "choice", question: "Transactions in the last 12 months?", options: [{ label: "0–5" }, { label: "6–15" }, { label: "16–30" }, { label: "30+" }] },
-    ],
-  },
-  contact: {
-    id: "contact",
-    leadType: "contact",
-    contactTitle: "How can we reach you?",
-    contactNote: "We reply, usually within one business day.",
-    submitLabel: "Send message",
-    steps: [
-      { id: "topic", kind: "choice", question: "What is this about?", options: [{ label: "Selling" }, { label: "Buying or renting" }, { label: "Management" }, { label: "Something else" }] },
     ],
   },
 };

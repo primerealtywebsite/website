@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { people, site } from "@/config/site";
+import { propertyInquirySchema } from "@/lib/property-inquiry";
 import { requestContext, sendCapiEvent } from "@/lib/meta-capi";
 import { ALWAYS_CC, sendEmail } from "@/lib/resend";
 
@@ -18,8 +19,7 @@ const BROKER_REVIEW_ONLY = new Set(["sell", "valuation", "commercial"]);
 const ACK: Record<string, string> = {
   sell: "A licensed Prime 1 professional is preparing your property analysis and will contact you, usually within one business day.",
   valuation: "A licensed Prime 1 professional is preparing your home value range and will contact you, usually within one business day.",
-  buy: "A licensed Prime 1 professional will review your criteria and follow up, usually within one business day.",
-  rent: "We will review your criteria and follow up with available rentals, usually within one business day.",
+
   management: "Our management team will review your association or property details and follow up, usually within one business day.",
   commercial: "Your request was sent to our commercial brokerage team. We will follow up, usually within one business day.",
   investor: "Your investor inquiry was sent to our office. We will review your criteria and follow up, usually within one business day.",
@@ -28,13 +28,15 @@ const ACK: Record<string, string> = {
 };
 
 const LeadSchema = z.object({
-  leadType: z.enum(["sell", "valuation", "buy", "rent", "management", "commercial", "investor", "careers", "contact"]),
+  leadType: z.enum(["sell", "valuation", "buy", "rent", "listing", "management", "commercial", "investor", "careers", "contact"]),
   name: z.string().trim().min(2).max(120),
   phone: z.string().trim().min(7).max(30),
   email: z.union([z.string().trim().email().max(160), z.literal("")]).optional(),
   message: z.string().trim().max(2000).optional(),
   smsConsent: z.boolean().optional(),
   answers: z.record(z.string(), z.string().max(300)).default({}),
+  propertyInquiry: propertyInquirySchema.optional(),
+  propertyInquiryPolicyAcknowledged: z.boolean().optional(),
   eventId: z.string().max(80),
   pageUrl: z.string().max(500).optional(),
   utm: z.record(z.string(), z.string().max(200)).optional(),
@@ -44,8 +46,6 @@ const LeadSchema = z.object({
 const LABELS: Record<string, string> = {
   sell: "Seller consultation / property analysis",
   valuation: "Home valuation request",
-  buy: "Buyer consultation",
-  rent: "Rental search",
   management: "Property / association management proposal",
   commercial: "Commercial real estate",
   investor: "Investor inquiry (multifamily & commercial)",
@@ -81,6 +81,46 @@ export async function POST(req: Request) {
   const lead = parsed.data;
   // Honeypot tripped: pretend success, do nothing.
   if (lead.company_website) return NextResponse.json({ ok: true });
+
+  if (lead.leadType === "buy" || lead.leadType === "rent") {
+    const inquiry = lead.propertyInquiry;
+    if (!inquiry || inquiry.kind !== lead.leadType || !lead.email) {
+      return NextResponse.json({ ok: false, error: "Please complete the property inquiry form." }, { status: 422 });
+    }
+    if (!lead.propertyInquiryPolicyAcknowledged) {
+      return NextResponse.json({ ok: false, error: "Please acknowledge the brokerage policy before sending your inquiry." }, { status: 422 });
+    }
+    const kind = inquiry.kind === "buy" ? "Buyer consultation" : "Leasing consultation";
+    const details = [
+      ["Brokerage policy acknowledged", "Yes"],
+      ["Property address or MLS number", inquiry.property],
+      ["Timing", inquiry.timing],
+      ...(inquiry.kind === "buy"
+        ? [["Financing readiness", inquiry.financing], ["Agreement with another brokerage", inquiry.existingAgreement]]
+        : [["Monthly rent budget", inquiry.monthlyBudget]]),
+      ["Name", lead.name],
+      ["Phone", lead.phone],
+      ["Email", lead.email],
+      ...Object.entries(lead.utm ?? {}),
+    ];
+    const delivered = await sendEmail({
+      from: process.env.LEAD_EMAIL_FROM || "Prime 1 Website <leads@updates.prime1realty.net>",
+      to: [people.antony.email, ALWAYS_CC],
+      reply_to: lead.email,
+      subject: `${kind} for broker review`,
+      text: details.map(([key, value]) => `${key}: ${value}`).join("\n"),
+      html: `<dl>${details.map(([key, value]) => `<dt>${esc(key)}</dt><dd>${esc(value)}</dd>`).join("")}</dl>`,
+    }, { tag: "[property-inquiry]" });
+    return delivered
+      ? NextResponse.json({ ok: true })
+      : NextResponse.json({ ok: false, error: "The inquiry could not be delivered. Please try again." }, { status: 502 });
+  }
+  if (["listing", "contact", "investor"].includes(lead.leadType)) {
+    return NextResponse.json(
+      { ok: false, error: "Please use the property inquiry form or choose a seller consultation or management proposal." },
+      { status: 422 },
+    );
+  }
 
   // Estimated value is informational only; brokerage reviews all seller inquiries individually.
   const [firstName, ...rest] = lead.name.split(/\s+/);
@@ -136,7 +176,7 @@ export async function POST(req: Request) {
     const when = new Date(submittedAt).toLocaleString("en-US", { timeZone: "America/New_York", dateStyle: "medium", timeStyle: "short" }) + " ET";
     const html = `<div style="font-family:Arial,sans-serif;font-size:14px;color:#111;max-width:640px">
 <h2 style="margin:0 0 4px">${esc(LABELS[lead.leadType])}</h2>
-<p style="margin:0 0 6px;color:#555">New website lead, ${when}. Call within 5 minutes for the best chance to connect.</p>
+<p style="margin:0 0 6px;color:#555">New website lead, ${when}. </p>
 <p style="margin:14px 0"><a href="tel:+1${digits}" style="background:#d90a0a;color:#fff;padding:9px 14px;border-radius:6px;text-decoration:none;font-weight:bold">Call ${esc(lead.name.split(" ")[0])} ${esc(lead.phone)}</a>${lead.email ? ` &nbsp; <a href="mailto:${esc(lead.email)}" style="color:#111">Email ${esc(lead.email)}</a>` : ""}</p>
 ${section("Contact", contactRows)}${section("Their answers", answerRows)}${section("Source", sourceRows)}
 <p style="color:#777;font-size:12px;margin-top:18px">Reply to this email to reach ${lead.email ? "the lead directly" : "the office"}.</p></div>`;
@@ -228,7 +268,8 @@ ${section("Contact", contactRows)}${section("Their answers", answerRows)}${secti
 
   // 3) Meta Conversions API (dedups with the browser pixel via eventId)
   const event = lead.leadType === "careers" ? "SubmitApplication" : "Lead";
-  tasks.push(
+  const [delivered] = await Promise.all([Promise.all(deliveries), Promise.allSettled(tasks)]);
+  if (delivered.some(Boolean)) await Promise.allSettled([
     sendCapiEvent({
       event,
       eventId: lead.eventId,
@@ -236,9 +277,7 @@ ${section("Contact", contactRows)}${section("Their answers", answerRows)}${secti
       user: { ...ctx, email: lead.email || undefined, phone: lead.phone, firstName, lastName: rest.join(" ") || undefined },
       customData: { lead_type: lead.leadType, content_category: lead.leadType, service_line: lead.leadType === "valuation" ? "sell" : lead.leadType === "contact" ? "general" : lead.leadType, landing_service: lead.utm?.landing_service },
     }),
-  );
-
-  const [delivered] = await Promise.all([Promise.all(deliveries), Promise.allSettled(tasks)]);
+  ]);
   // No destination configured counts as a failure: never tell a visitor "sent" when the lead went nowhere.
   if (!delivered.some(Boolean)) {
     console.error(delivered.length ? "[lead] ALL DESTINATIONS FAILED. Lead:" : "[lead] NO DESTINATION CONFIGURED (set RESEND_API_KEY / GOOGLE_SHEETS_WEBHOOK_URL). Lead:", JSON.stringify(record));

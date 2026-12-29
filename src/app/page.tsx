@@ -97,7 +97,7 @@ export default function Home() {
             <Photo src="/images/commercial/office-building-lobby-evening.jpg" alt="Commercial office building in Florida" ratio="5/4" />
           </Reveal>
           <div>
-            <Heading eyebrow="Commercial real estate" title="Investment and advisory representation" intro="For investors, developers, property owners and business owners: acquisitions, dispositions, investment sales, commercial leasing, tenant representation and owner's representation." />
+            <Heading eyebrow="Commercial real estate" title="Commercial seller representation" intro="Prime 1 Realty helps commercial property owners price, market and sell their properties." />
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/commercial#start" className="btn btn-red">
                 Discuss a commercial assignment <IconArrow size={18} />

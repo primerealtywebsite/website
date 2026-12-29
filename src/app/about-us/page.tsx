@@ -42,7 +42,7 @@ export default function About() {
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {[
             { t: "Residential", items: ["Buy a home", "Sell a home", "Rent a home", "Mortgage calculator"], href: "/residential" },
-            { t: "Commercial", items: ["Acquisitions & dispositions", "Investment sales", "Leasing & tenant representation", "Owner's representation"], href: "/commercial" },
+            { t: "Commercial", items: ["Commercial seller representation", "Investment property sales", "Owner's representation"], href: "/commercial" },
             { t: "Property management", items: ["Homeowners & condominium associations", "Commercial property owners' associations", "Commercial property management", "Qualifying rental portfolios"], href: "/property_management" },
           ].map((c) => (
             <div key={c.t} className="card p-6">

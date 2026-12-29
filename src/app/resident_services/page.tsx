@@ -36,7 +36,7 @@ export default function ResidentServices() {
       <ViewContent category="resident_services" name="Resident services" />
       <section className="bg-ink py-10 text-white md:py-16">
         <div className="container-x">
-          <Breadcrumbs items={[{ label: "Rent", href: "/rent" }, { label: "Resident services", href: "/resident_services" }]} tone="dark" />
+          <Breadcrumbs items={[{ label: "Resident services", href: "/resident_services" }]} tone="dark" />
           <h1 className="mt-5 text-[2.3rem] leading-tight md:text-5xl">Resident services</h1>
           <p className="mt-4 max-w-2xl text-lg text-white/75">A smooth rental experience: secure online payments, online maintenance requests and move-in and move-out coordination.</p>
           <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

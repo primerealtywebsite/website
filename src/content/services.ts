@@ -1,13 +1,13 @@
 import { LISTING_COVERAGE, RESIDENTIAL_LISTING_COVERAGE, LISTING_REQUIREMENT, MANAGEMENT_REQUIREMENT, TAMPA_COMMERCIAL_CAM_PATH } from "@/content/lead-qualification";
 import { idx, site } from "@/config/site";
-import type { LeadType, StandardEvent } from "@/lib/meta";
-import type { FlowKey } from "@/components/funnel/flows";
+import type { StandardEvent } from "@/lib/meta";
+import type { FlowKey, IntakeLeadType } from "@/components/funnel/flows";
 import type { Faq } from "@/components/sections/Blocks";
 
 export type ServicePageData = {
   path: string;
   category: string;
-  leadType: LeadType;
+  leadType: IntakeLeadType;
   /** Question flow for the hero form when it differs from leadType (e.g. commercialPM). */
   funnelFlow?: FlowKey;
   crumbs: { label: string; href: string }[];
@@ -36,15 +36,14 @@ export type ServicePageData = {
 const LINK = {
   sell: { label: "Sell your home", href: "/sell-your-home", desc: "Pricing, marketing and negotiation" },
   value: { label: "What's my home worth?", href: "/home-valuation", desc: "Free broker value range" },
-  buy: { label: "Buy a home in Florida", href: "/residential", desc: "Buyer representation" },
-  rent: { label: "Find a rental", href: "/rent", desc: "Homes and condos for rent" },
+  buy: { label: "South Florida MLS search", href: "/south-florida-listings", desc: "Public property listings" },
   pm: { label: "HOA & property management", href: "/property_management", desc: "Licensed CAM firm" },
   tampaCommercialCAM: { label: "Tampa Bay commercial association management", href: TAMPA_COMMERCIAL_CAM_PATH, desc: "Commercial condominium and property owners’ associations" },
   cpm: { label: "Commercial property management", href: "/commercial_property_management", desc: "Operations and reporting" },
   owner: { label: "Owner's representation", href: "/owners-representation", desc: "Protect your project" },
   commercial: { label: "Commercial real estate", href: "/commercial", desc: "Commercial sales and property management" },
   acq: { label: "Sell commercial property", href: "/sales_acquisitions", desc: "Commercial seller representation" },
-  lease: { label: "Leasing & tenant representation", href: "/tenant_buyer_representation", desc: "Find space for your business" },
+  lease: { label: "Commercial listings", href: "/commercial_properties", desc: "Prime 1 commercial properties" },
   fin: { label: "Mortgage calculator", href: "/financing", desc: "Estimate a monthly payment" },
   resident: { label: "Resident services", href: "/resident_services", desc: "Rent, maintenance, move-out" },
   tampa: { label: "Florida city guides", href: "/areas", desc: "Neighborhoods and what to know, city by city" },
@@ -174,127 +173,6 @@ export const SERVICES: Record<string, ServicePageData> = {
     ],
     related: [LINK.sell, LINK.fin, LINK.buy],
     cta: { title: "Get your home value range", body: "Broker-prepared, free and with no obligation.", label: "Start my home valuation" },
-  },
-
-  buy: {
-    path: "/residential",
-    category: "buy",
-    leadType: "buy",
-    crumbs: [{ label: "Buy a home", href: "/residential" }],
-    meta: {
-      title: "Florida Homes for Sale & Buyer Agent | Prime 1 Realty",
-      description: "Buying a home in Florida? Search MLS listings and get a buyer agent who checks flood and insurance costs and negotiates price, inspections and closing.",
-    },
-    schema: { name: "Home buyer representation in Florida", serviceType: "Real estate buyer representation" },
-    hero: {
-      eyebrow: "Buy with Prime 1",
-      h1: "Florida homes for sale, with a buyer agent on your side",
-      lede: "Buyer representation for Florida homes and condominiums: property search, review of flood, insurance and association considerations, informed negotiation and transaction oversight through closing.",
-      image: "/images/buy/florida-pool-home-at-dusk.jpg",
-      imageAlt: "Modern Florida home with a swimming pool and patio",
-      bullets: ["MLS listing search", "Flood, insurance and association review", "Buyer representation throughout Florida"],
-      secondary: { label: "Search homes for sale", href: idx.search, custom: "HomeSearchClick", params: { search_type: "buy" } },
-      funnelTitle: "Personalized home search",
-    },
-    answer: {
-      q: "How does buying a home in Florida work?",
-      a: "Get pre-approved so you know your budget, then tour homes that match your area and must-haves. Before you offer, check the flood zone, insurance cost, HOA or CDD fees and the roof's age, since these change your monthly cost in Florida. Your agent writes the offer, negotiates inspection repairs and coordinates closing.",
-    },
-    includes: {
-      title: "What does a buyer agent do for you?",
-      intro: "Professional representation from search through closing.",
-      items: [
-        "Homes that match your budget, area and must-haves",
-        "Flood zone, insurance, HOA and CDD fee review before you offer",
-        "Comparable sales so you know what to offer",
-        "Offer writing, negotiation and contingency strategy",
-        "Inspection, appraisal and repair negotiations",
-        "Closing coordination with your lender and title company",
-      ],
-      image: "/images/buy/modern-kitchen-island.jpg",
-      imageAlt: "Modern kitchen with island seating and pendant lights",
-    },
-    audiences: {
-      title: "Who we help buy",
-      items: [
-        { title: "First-time buyers", body: "A plain-language walk through budget, offers and closing costs." },
-        { title: "Relocating to Florida", body: "Video tours, neighborhood guidance and remote closing options." },
-        { title: "Move-up buyers", body: "Time your purchase with the sale of your current home." },
-        { title: "Investors", body: "Rental comps, HOA rental rules and property management under one roof." },
-      ],
-    },
-    steps: {
-      title: "How buying with Prime 1 works",
-      items: [
-        { title: "Share your criteria", body: "Area, price range, financing and timing. Takes a minute." },
-        { title: "Get matched homes", body: "We send listings that fit and set up tours, in person or by video." },
-        { title: "Offer and negotiate", body: "We price your offer with comparable sales and negotiate terms and repairs." },
-        { title: "Close and move in", body: "We coordinate lender, appraisal, title and final walkthrough." },
-      ],
-    },
-    faqs: [
-      { q: "Do I need to be pre-approved before touring homes?", a: "It is strongly recommended. A pre-approval sets your budget and makes your offer stronger. If you need a lender, we can share options." },
-      { q: "Why do flood zones and insurance matter so much in Florida?", a: "Insurance premiums and flood coverage can change a monthly payment significantly. We help you review flood zone information and roof age before you offer and recommend obtaining insurance quotes early." },
-      { q: "What is a CDD fee?", a: "A Community Development District fee pays for infrastructure in some newer Florida communities. It usually appears on the property tax bill, in addition to any HOA dues." },
-      { q: "Can I see homes from out of state?", a: "Yes. We offer live video tours and can coordinate remote or mail-away closings with the title company." },
-      { q: "Do you show homes listed by other brokerages?", a: "Yes. As a buyer's agent we can show and negotiate on homes listed on the MLS, regardless of the listing brokerage." },
-    ],
-    related: [LINK.fin, LINK.value, LINK.tampa],
-    cta: { title: "Find the right home without the guesswork", body: "Tell us what you want. We'll send homes that fit.", label: "Start my home search" },
-  },
-
-  rent: {
-    path: "/rent",
-    category: "rent",
-    leadType: "rent",
-    crumbs: [{ label: "Rent a home", href: "/rent" }],
-    meta: {
-      title: "Homes & Condos for Rent in Florida | Prime 1 Realty",
-      description: "Residential leasing in Florida: share your area, bedrooms and budget; a Prime 1 agent helps you find and lease a home. Apply online for homes Prime 1 manages.",
-    },
-    schema: { name: "Rental home search in Florida", serviceType: "Residential leasing" },
-    hero: {
-      eyebrow: "Rent with Prime 1",
-      h1: "Find a home or condo to rent in Florida",
-      lede: "Tell us where you want to live, how many bedrooms and your budget. A Prime 1 agent helps you find a rental and negotiate the lease. Homes managed by Prime 1 use our online application and resident portal.",
-      image: "/images/rent/modern-apartment-building.jpg",
-      imageAlt: "Modern apartment building with balconies",
-      bullets: ["Rental search with a licensed agent", "Lease review and negotiation", "Online applications for Prime 1-managed homes"],
-      secondary: { label: "Apply for a Prime 1-managed home", href: site.portals.rentalApplication, custom: "RentalApplicationClick", params: { type: "rental_application" } },
-      funnelTitle: "Rental match",
-    },
-    answer: {
-      q: "How do I rent a home through Prime 1?",
-      a: "Share your area, bedrooms, budget and move-in date. A Prime 1 agent sends matching rentals and schedules viewings. For homes managed by Prime 1, you apply online through our portal; for homes managed by other owners or companies, the agent helps you with that landlord's application.",
-    },
-    includes: {
-      title: "What renting with Prime 1 looks like",
-      intro: "A straightforward process from application to move-in.",
-      items: [
-        "Rentals matched to your area, size and budget",
-        "Viewings and lease review",
-        "For Prime 1-managed homes: online application, rent payments and maintenance requests through the resident portal",
-        "For other homes: help with the landlord's application and lease terms",
-      ],
-      image: "/images/rent/new-tenant-receiving-keys.jpg",
-      imageAlt: "New tenant holding the keys to a rental home",
-    },
-    steps: {
-      title: "How to rent with Prime 1",
-      items: [
-        { title: "Tell us what you need", body: "Area, bedrooms, budget and move-in date." },
-        { title: "Tour and apply", body: "View matching homes, then apply online in minutes." },
-        { title: "Sign and move in", body: "Sign your lease, set up utilities and get your keys." },
-      ],
-    },
-    faqs: [
-      { q: "How do I apply for a rental?", a: "For homes managed by Prime 1, apply online through our portal. For homes managed by other landlords, your Prime 1 agent will explain that landlord's application process." },
-      { q: "What documents do I need?", a: "Typically a government-issued ID, proof of income and contact details for rental history. The resident criteria lists the full requirements." },
-      { q: "Do you allow pets?", a: "Pet policies vary by property. For homes managed by Prime 1, all applicants, including those without pets, complete the pet screening form." },
-      { q: "How do I pay rent once I move in?", a: "If Prime 1 manages your home, rent is paid online through the resident portal, where you can also submit maintenance requests. Otherwise, your landlord or its manager sets the payment method." },
-    ],
-    related: [LINK.resident, LINK.buy, LINK.pm],
-    cta: { title: "Find your next rental", body: "Tell us what you need and we'll match you with available homes.", label: "Find my rental" },
   },
 
   management: {
@@ -510,7 +388,7 @@ export const SERVICES: Record<string, ServicePageData> = {
     },
     answer: {
       q: "What is owner's representation?",
-      a: "An owner's representative acts only for the owner on a defined assignment, coordinating the professionals involved and reporting to ownership on cost, schedule and risk. It differs from investment sales brokerage, which markets a property or finds one to buy. Design, engineering and construction remain the responsibility of the licensed architects, engineers and contractors the owner engages.",
+      a: "An owner's representative acts only for the owner on a defined assignment, coordinating the professionals involved and reporting to ownership on cost, schedule and risk. It differs from investment sales brokerage, which markets property for owners. Design, engineering and construction remain the responsibility of the licensed architects, engineers and contractors the owner engages.",
     },
     includes: {
       title: "What owner's representation covers",
@@ -616,25 +494,25 @@ export const SERVICES: Record<string, ServicePageData> = {
     ],
     meta: {
       title: "Florida Commercial Properties for Sale & Lease | Prime 1",
-      description: "Office, retail, industrial, multifamily and land for sale or lease in Florida. Browse listings or share your criteria for off-market options.",
+      description: "Browse the commercial properties listed by Prime 1 Realty for sale or lease in Florida.",
     },
-    schema: { name: "Commercial property search", serviceType: "Commercial property sales and leasing" },
+    schema: { name: "Prime 1 commercial listings", serviceType: "Commercial property sales and leasing" },
     hero: {
       eyebrow: "Commercial inventory",
       h1: "Commercial properties for sale and lease in Florida",
-      lede: "Browse properties represented by Prime 1 Realty, or share your criteria and our commercial team will research the market for options that fit, including properties that are not widely marketed.",
+      lede: "Browse properties listed by Prime 1 Realty. For a question or a showing, contact the advisor on the individual listing.",
       image: "/images/commercial/office-building-lobby-evening.jpg",
       imageAlt: "Curved glass office building",
       bullets: ["Office, retail, industrial, multifamily, land", "Sale and lease", "Listings published through Buildout"],
-      funnelTitle: "Property criteria",
+      funnelTitle: "List your commercial property",
     },
     answer: {
-      q: "How do I find commercial property in Florida?",
-      a: "Start with your criteria: property type, size, location, budget or rent, and timing. Public listings show part of the market. A commercial broker adds comparable deals, owner outreach and lease or purchase negotiation, which matters most when the right space is not listed.",
+      q: "How do I inquire about a Prime 1 commercial listing?",
+      a: "Open the property to see its details and the advisor representing the owner.",
     },
     includes: {
       title: "Property types we represent",
-      intro: "For buyers, sellers, landlords and tenants.",
+      intro: "Commercial property types listed by Prime 1 Realty.",
       items: ["Office and medical office", "Retail and restaurant", "Industrial, warehouse and flex", "Multifamily (5+ units) and mixed-use", "Hospitality", "Land and redevelopment sites"],
       image: "/images/commercial/white-commercial-building.jpg",
       imageAlt: "Modern office buildings around a landscaped courtyard",
@@ -642,18 +520,16 @@ export const SERVICES: Record<string, ServicePageData> = {
     steps: {
       title: "How it works",
       items: [
-        { title: "Share your criteria", body: "Type, size, location and budget." },
-        { title: "Review matches", body: "Listed and off-market options with comparable data." },
-        { title: "Tour and negotiate", body: "We negotiate price or lease terms on your behalf." },
+        { title: "Open a listing", body: "Review the property details, photos and documents." },
+        { title: "Reach the listing advisor", body: "Use the property’s contact details for questions and showings." },
+        { title: "Submit an offer", body: "The listing advisor presents offers to the owner." },
       ],
     },
     faqs: [
       { q: "What listings appear on this page?", a: "Commercial properties represented by Prime 1 Realty, published through our Buildout platform. They are not a complete inventory of Florida commercial property." },
-      { q: "Are all available commercial properties listed online?", a: "No. Some owners sell or lease quietly. Sharing your criteria lets us look beyond public listings." },
-      { q: "Do you represent tenants as well as buyers?", a: "Yes. See leasing and tenant representation for businesses looking for space." },
     ],
     related: [LINK.commercial, LINK.acq, LINK.lease],
-    cta: { title: "Tell us what you're looking for", body: "We'll send matching properties, listed and off-market.", label: "Share my criteria" },
+    cta: { title: "List your commercial property", body: "Request a consultation about pricing, marketing and bringing your property to market.", label: "Request a seller consultation" },
   },
 
   acquisitions: {
@@ -721,132 +597,4 @@ export const SERVICES: Record<string, ServicePageData> = {
     cta: { title: "Discuss selling your property", body: "Confidential, data-driven and focused on your objectives.", label: "Talk to a commercial broker" },
   },
 
-  tenantRep: {
-    path: "/tenant_buyer_representation",
-    category: "tenant_representation",
-    leadType: "commercial",
-    crumbs: [
-      { label: "Commercial", href: "/commercial" },
-      { label: "Leasing & tenant representation", href: "/tenant_buyer_representation" },
-    ],
-    meta: {
-      title: "Florida Commercial Leasing & Tenant Representation | Prime 1",
-      description: "Find office, retail or industrial space in Florida. Tenant representation covers requirements, searches, tours, occupancy costs and lease negotiation.",
-    },
-    schema: { name: "Commercial leasing and tenant representation", serviceType: "Tenant representation" },
-    hero: {
-      eyebrow: "Leasing & tenant representation",
-      h1: "Find space that supports your business",
-      lede: "Whether you are opening, expanding or relocating, we define what you need, search the market, schedule tours and negotiate lease or purchase terms that fit your budget.",
-      image: "/images/commercial/glass-office-interior.jpg",
-      imageAlt: "Bright glass-walled office space available for lease",
-      bullets: ["Requirements & location planning", "Occupancy cost comparison", "Lease and renewal negotiation"],
-      funnelTitle: "Space search",
-    },
-    answer: {
-      q: "What does a tenant representative do?",
-      a: "A tenant representative works for the business, not the landlord. They define your space requirements, find options, compare the full occupancy cost of each (rent, operating expenses, build-out), and negotiate lease terms, concessions and renewal options in your favor.",
-    },
-    includes: {
-      title: "Services include",
-      intro: "From the first requirement list to move-in.",
-      items: [
-        "Requirements and location planning",
-        "Property searches, listed and off-market",
-        "Tour scheduling and comparisons",
-        "Review of total occupancy costs",
-        "Lease and purchase negotiations",
-        "Relocation and renewal planning",
-        "Milestone coordination through move-in",
-      ],
-      image: "/images/commercial/white-commercial-building.jpg",
-      imageAlt: "Modern office buildings around a landscaped courtyard",
-    },
-    steps: {
-      title: "How it works",
-      items: [
-        { title: "Define needs", body: "Size, location, budget, timing and must-haves." },
-        { title: "Search and tour", body: "Shortlist, tour and compare true costs." },
-        { title: "Negotiate and move", body: "Lease terms, concessions and move-in milestones." },
-      ],
-    },
-    faqs: [
-      { q: "When should I start looking for new space?", a: "For most businesses, 9–12 months before your current lease ends, and earlier for larger spaces or build-outs." },
-      { q: "Can you help me renew my current lease?", a: "Yes. Knowing your alternatives gives you leverage when negotiating a renewal." },
-    ],
-    related: [LINK.commercial, LINK.acq, LINK.cpm],
-    cta: { title: "Find the right space for your business", body: "Tell us what you need. We'll handle the search and negotiation.", label: "Find my space" },
-  },
-  /**
-   * Investor services (6 Dec 2026, the user's request). Written as BROKERAGE + MANAGEMENT for investors who buy and own
-   * property themselves. Prime 1 is not a fund: never add pooled investment, "safe money", projected returns or
-   * guaranteed income here without securities counsel and Antony's written approval. Inquiries go to admin@ (Antony) with Jennifer copied.
-   */
-  investor: {
-    path: "/investor",
-    category: "commercial",
-    leadType: "investor",
-    crumbs: [{ label: "Commercial real estate", href: "/commercial" }, { label: "Investors", href: "/investor" }],
-    meta: {
-      title: "Florida Multifamily & Commercial Investment Property | Prime 1",
-      description: "Buy income-producing apartment buildings and commercial property in Florida. Prime 1 handles the search, purchase, leasing and management after closing.",
-    },
-    schema: { name: "Real estate investor services in Florida", serviceType: "Investment property brokerage and property management" },
-    hero: {
-      eyebrow: "Prime 1 for investors",
-      h1: "Own income-producing Florida real estate while Prime 1 handles the work",
-      lede: "For investors who want apartment buildings and commercial property without running them day to day. Prime 1 Realty finds and negotiates the purchase, and after closing we arrange leasing and management with regular reporting to you.",
-      image: "/images/commercial/white-commercial-building.jpg",
-      imageAlt: "White multi-story commercial building",
-      bullets: ["Apartment buildings & commercial property", "Search, purchase, leasing & management", "You own the property, we handle the work"],
-      secondary: { label: "Browse commercial listings", href: "/commercial_properties" },
-      funnelTitle: "Investor inquiry",
-    },
-    answer: {
-      q: "How does Prime 1 help real estate investors in Florida?",
-      a: "Prime 1 Realty represents investors buying apartment buildings and commercial property such as retail centers, office, medical and industrial buildings throughout Florida. We search for properties that match your criteria, review the rent roll, leases and operating statements with you, negotiate the purchase and coordinate closing. After closing, Prime 1 Property Management can manage commercial property, collect rent and CAM charges from business tenants and send you regular owner reports. For apartment buildings, we review management with you property by property. You own the property in your own name or entity.",
-    },
-    includes: {
-      title: "From the first search to the owner report",
-      intro: "One team for buying, leasing and running the property, so the plan you bought on is the plan that gets carried out.",
-      items: [
-        "Property search for apartment buildings, retail, office, medical, industrial/flex and mixed-use property",
-        "Rent roll, lease and operating statement review before you make an offer",
-        "Offer negotiation, due diligence and closing coordination",
-        "Leasing to residents and business tenants",
-        "Management after closing: rent and CAM collection, vendors, maintenance and owner reporting",
-        "Sale of the property when you decide to sell",
-      ],
-      image: "/images/commercial/office-building-lobby-evening.jpg",
-      imageAlt: "Office building lobby in the evening",
-    },
-    audiences: {
-      title: "Who we work with",
-      items: [
-        { title: "Investors moving up to larger property", body: "Owners of rental homes or small multifamily ready for an apartment building or a commercial building." },
-        { title: "Hands-off and out-of-state owners", body: "Investors who live outside Florida, or outside the U.S., and want a local team to buy, lease and look after the property." },
-        { title: "Owners of buildings with business tenants", body: "Retail, office, medical and industrial buildings where leases, CAM charges and tenant relations need steady attention." },
-        { title: "Owners growing a portfolio", body: "Investors adding buildings who want acquisitions and management on one consistent plan." },
-      ],
-    },
-    steps: {
-      title: "How it works",
-      items: [
-        { title: "Tell us your criteria", body: "Property type, Florida markets, budget and how involved you want to be." },
-        { title: "Review properties and numbers", body: "We bring options and go through the rent roll, leases, expenses and condition with you." },
-        { title: "Buy with your advisers", body: "We negotiate and coordinate closing. Your attorney, lender, CPA and title company handle their parts." },
-        { title: "Hand over the day-to-day", body: "Leasing, rent collection, vendors and maintenance, with regular reports to you." },
-      ],
-    },
-    faqs: [
-      { q: "Does Prime 1 take or pool investors' money?", a: "No. Prime 1 Realty is a licensed real estate brokerage, not an investment fund. You buy and own the property in your own name or entity, and purchase funds go through a title company or closing attorney. Prime 1 does not offer securities or pool investor funds." },
-      { q: "Is the income from an apartment or commercial building guaranteed?", a: "No. Rents, vacancies, operating costs, insurance, interest rates and property values change, and real estate can lose value. We show you the numbers and the risks we see; you make each decision with your own financial, legal and tax advisers." },
-      { q: "What size of investment do you work with?", a: "Tell us your budget and goals. Each inquiry is reviewed individually." },
-      { q: "Can Prime 1 manage the property after I buy it?", a: "Prime 1 Property Management manages commercial property, including retail, office, medical, industrial and mixed-use buildings. For apartment buildings, tell us about the property and we will review management with you." },
-      { q: "Can I invest if I live outside Florida?", a: "Yes. The property needs to be in Florida; owners can live anywhere." },
-      { q: "What happens after I send an inquiry?", a: "Our office reviews your criteria and follows up, usually within one business day. Your information is kept confidential." },
-    ],
-    related: [LINK.acq, LINK.cpm, LINK.commercial],
-    cta: { title: "Tell us what you want to own", body: "Share your criteria and budget. Inquiries go to our office and are kept confidential.", label: "Start my investor inquiry" },
-  },
 };
