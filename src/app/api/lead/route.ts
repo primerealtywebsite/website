@@ -36,6 +36,7 @@ const LeadSchema = z.object({
   smsConsent: z.boolean().optional(),
   answers: z.record(z.string(), z.string().max(300)).default({}),
   propertyInquiry: propertyInquirySchema.optional(),
+  propertyInquiryPolicyAcknowledged: z.boolean().optional(),
   eventId: z.string().max(80),
   pageUrl: z.string().max(500).optional(),
   utm: z.record(z.string(), z.string().max(200)).optional(),
@@ -86,8 +87,12 @@ export async function POST(req: Request) {
     if (!inquiry || inquiry.kind !== lead.leadType || !lead.email) {
       return NextResponse.json({ ok: false, error: "Please complete the property inquiry form." }, { status: 422 });
     }
+    if (!lead.propertyInquiryPolicyAcknowledged) {
+      return NextResponse.json({ ok: false, error: "Please acknowledge the brokerage policy before sending your inquiry." }, { status: 422 });
+    }
     const kind = inquiry.kind === "buy" ? "Buyer consultation" : "Leasing consultation";
     const details = [
+      ["Brokerage policy acknowledged", "Yes"],
       ["Property address or MLS number", inquiry.property],
       ["Timing", inquiry.timing],
       ...(inquiry.kind === "buy"
@@ -100,12 +105,12 @@ export async function POST(req: Request) {
     ];
     const delivered = await sendEmail({
       from: process.env.LEAD_EMAIL_FROM || "Prime 1 Website <leads@updates.prime1realty.net>",
-      to: [people.antony.email],
+      to: [people.antony.email, ALWAYS_CC],
       reply_to: lead.email,
       subject: `${kind} for broker review`,
       text: details.map(([key, value]) => `${key}: ${value}`).join("\n"),
       html: `<dl>${details.map(([key, value]) => `<dt>${esc(key)}</dt><dd>${esc(value)}</dd>`).join("")}</dl>`,
-    }, { privateDelivery: true, tag: "[property-inquiry]" });
+    }, { tag: "[property-inquiry]" });
     return delivered
       ? NextResponse.json({ ok: true })
       : NextResponse.json({ ok: false, error: "The inquiry could not be delivered. Please try again." }, { status: 502 });

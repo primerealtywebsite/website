@@ -19,6 +19,11 @@ export function PropertyInquiryForm() {
     if (state !== "idle") return;
     setError("");
     const fields = new FormData(event.currentTarget);
+    const policyAcknowledged = fields.get("policyAcknowledged") === "on";
+    if (!policyAcknowledged) {
+      setError("Please acknowledge the brokerage policy before sending your inquiry.");
+      return;
+    }
     const inquiry = propertyInquirySchema.safeParse({ ...Object.fromEntries(fields), kind });
     if (!inquiry.success) {
       setError("Please complete the property and consultation details.");
@@ -32,6 +37,7 @@ export function PropertyInquiryForm() {
         body: JSON.stringify({
           leadType: kind,
           propertyInquiry: inquiry.data,
+          propertyInquiryPolicyAcknowledged: policyAcknowledged,
           name: fields.get("name"),
           phone: fields.get("phone"),
           email: fields.get("email"),
@@ -58,6 +64,16 @@ export function PropertyInquiryForm() {
 
   return (
     <form className="card mt-6 grid gap-5 p-6 md:p-8" onSubmit={submit}>
+      <div className="rounded-lg border border-line bg-paper p-4 text-sm text-muted">
+        <h2 className="text-lg font-semibold text-ink">Before you submit</h2>
+        <p className="mt-2">NAR and MLS rules require a written agreement before an in-person or live virtual home tour when an MLS participant is working with a residential buyer.</p>
+        <p className="mt-2">If Prime 1 accepts your inquiry, we require an exclusive written buyer brokerage agreement for buyers or a written leasing services agreement for tenants before we search, arrange showings, or negotiate on your behalf. We explain applicable leasing verification during the initial consultation.</p>
+        <p className="mt-2">Submitting this form requests a review. It does not create a brokerage relationship or book a showing.</p>
+      </div>
+      <label className="flex items-start gap-2 text-sm">
+        <input className="mt-1" type="checkbox" name="policyAcknowledged" required />
+        <span>I have read and understand these requirements.</span>
+      </label>
       <label className="font-semibold">
         What would you like to do?
         <select className={field} value={kind} onChange={(event) => setKind(event.target.value === "rent" ? "rent" : "buy")}>
@@ -90,7 +106,6 @@ export function PropertyInquiryForm() {
                 {existingAgreementOptions.map((option) => <option key={option}>{option}</option>)}
               </select>
             </label>
-            <p className="text-sm text-muted">If we agree to work with you as a buyer, Prime 1 requires an exclusive written buyer brokerage agreement before buyer-side tours. Services and compensation are discussed before signing.</p>
           </>
         ) : (
           <>
@@ -98,7 +113,6 @@ export function PropertyInquiryForm() {
               Monthly rent budget
               <input className={field} name="monthlyBudget" required maxLength={80} />
             </label>
-            <p className="text-sm text-muted">We start with a leasing consultation. If the inquiry moves forward, we’ll explain the applicable criteria and secure verification process.</p>
           </>
         )}
       </div>

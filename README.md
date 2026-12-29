@@ -140,6 +140,6 @@ Thank-you URLs (`/thank-you/sell`, `/thank-you/careers`, etc.) also work as URL-
 
 ### MLS purchase and leasing inquiries
 
-Stellar listing pages link to the property inquiry form with the property reference prefilled. The South Florida Matrix search offers a link to the same form, where visitors can enter the address or MLS number. The purchase and leasing paths send the submission exclusively to the Broker of Record. They do not fire a lead conversion or copy an advisor. Broker review, verification, agreements and assignment happen after intake.
+Stellar listing pages link to the property inquiry form with the property reference prefilled. The South Florida Matrix search offers a link to the same form, where visitors can enter the address or MLS number. The purchase and leasing paths send the submission to the Broker of Record and the Admin mailbox after the prospect acknowledges the brokerage policy. They do not fire a lead conversion or copy an advisor. Broker review, verification, agreements and assignment happen after intake.
 
-In preview or local testing, verify that a completed buyer or tenant inquiry goes only to the broker. Verify that incomplete property inquiries are rejected, and that seller and management forms still use their existing routing. Use an isolated email outbox for test submissions.
+In preview or local testing, verify that a completed buyer or tenant inquiry goes only to the broker and Admin. Verify that incomplete property inquiries and missing acknowledgments are rejected, and that seller and management forms still use their existing routing. Use an isolated email outbox for test submissions.
