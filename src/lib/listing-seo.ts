@@ -1,5 +1,4 @@
 import "server-only";
-import { listingInquiryPath, primeListingContact } from "@/lib/prime-listing-contacts";
 import { site } from "@/config/site";
 
 /**
@@ -118,7 +117,7 @@ const money = (n: number) => `$${n.toLocaleString("en-US")}`;
 
 export function optimizeListingHtml(html: string, pageUrl: string): string {
   const L = parseListing(html);
-  if (!L) return bridgeListingForms(html, null);
+  if (!L) return bridgeListingForms(html);
   const addr = titleCase(L.address);
   const isRental = /lease|rent/i.test(L.type) || (L.price !== null && L.price < 15000);
   const isLand = /land|lot|acreage/i.test(L.type);
@@ -214,47 +213,21 @@ export function optimizeListingHtml(html: string, pageUrl: string): string {
     .replace(/hudreds/g, "hundreds");
   const head = `<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}">${image ? `<meta name="twitter:image" content="${esc(image)}">` : ""}<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, "\\u003c")}</script>`;
   out = out.replace(/<\/head>/i, `${head}</head>`);
-  const id = new URL(pageUrl).pathname.match(listingInquiryPath)?.[1];
-  const contact = id && !isRental ? primeListingContact(id) : null;
-  return bridgeListingForms(out, contact && id ? id : null);
+  const property = [L.mls ? `MLS ${L.mls}` : "", addr].filter(Boolean).join(" · ");
+  return bridgeListingForms(out, property, isRental);
 }
 
-/** Route the IDX contact form only for a verified Prime 1 listing. */
-export function bridgeListingForms(html: string, id: string | null) {
-  // The legacy tour flow is a general buyer intake. Keep only the property inquiry form.
-  const selectors = '#enquiryForm, .form-schedule';
-  const hidden = id ? '.form-schedule' : selectors;
-  const css = `<style>${hidden}{display:none!important}</style>`;
-  const script = `<script>(function(){
-var id=${JSON.stringify(id)};
-document.addEventListener('submit',function(e){
-  var form=e.target;
-  if(!form||!form.matches||!form.matches(${JSON.stringify(selectors)}))return;
-  e.preventDefault();
-  e.stopImmediatePropagation();
-  if(!id||form.id!=='enquiryForm')return;
-  var fields=new FormData(form);
-  var box=document.getElementById('enqAlert');
-  function say(text,ok){
-    if(box){box.className='enq-alert '+(ok?'enq-ok':'enq-fail');box.textContent=text;box.style.display='block'}
-    else{alert(text)}
-  }
-  var button=form.querySelector('button[type=submit],button:not([type])');
-  if(button)button.disabled=true;
-  fetch('/api/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-    leadType:'listing',listingId:id,name:String(fields.get('name')||''),phone:String(fields.get('phone')||''),
-    email:String(fields.get('email')||''),message:String(fields.get('message')||''),
-    smsConsent:!!(form.querySelector('[name="consent"]')||{}).checked,eventId:crypto.randomUUID()
-  })}).then(async function(response){
-    var result=await response.json();
-    if(!response.ok)throw new Error(result.error);
-    say('Your inquiry was sent to the listing advisor.',true);
-    form.reset();
-  }).catch(function(error){say(error.message||'Could not send your inquiry.',false)})
-  .finally(function(){if(button)button.disabled=false});
-},true)})();</script>`;
-  let out = html.replace(/By providing your phone number, you agree to receive SMS messages[\s\S]*?Terms and Conditions<\/a><\/span>\./g,
-    'Prime 1 Realty may call or email you about this property. Our office line is calls only. <a href="/privacy-policy">Privacy Policy</a>.');
-  out = out.replace(/(<label for="lead_service")/, '<style>[for="lead_service"],[name="lead_service"]{display:none!important}</style>$1');
-  return out.replace(/<\/head>/i, `${css}</head>`).replace(/<\/body>/i, `${script}</body>`);
+/** Replace legacy forms with the brokerage’s property-specific review entry point. */
+export function bridgeListingForms(html: string, property = "", rental = false) {
+  const query = new URLSearchParams();
+  if (property) query.set("property", property.slice(0, 300));
+  if (rental) query.set("intent", "rent");
+  const href = esc(`/property-inquiry${query.size ? `?${query}` : ""}`);
+  const css = "<style>#enquiryForm,.form-schedule{display:none!important}</style>";
+  const link = `<p style="margin:1rem 0"><a class="btn btn-primary" href="${href}">Ask Prime 1 about this property</a></p>`;
+  const heading = /<\/h1>/i;
+  const withLink = heading.test(html)
+    ? html.replace(heading, (close) => close + link)
+    : html.replace(/<body[^>]*>/i, (open) => open + link);
+  return withLink.replace(/<\/head>/i, `${css}</head>`);
 }

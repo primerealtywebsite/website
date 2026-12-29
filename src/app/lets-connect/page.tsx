@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Funnel } from "@/components/funnel/Funnel";
 import { TrackedLink } from "@/components/analytics/Tracked";
 import { Breadcrumbs } from "@/components/sections/Breadcrumbs";
@@ -25,7 +26,7 @@ export default function Contact() {
           <div>
             <Breadcrumbs items={[{ label: "Contact", href: "/lets-connect" }]} tone="dark" />
             <h1 className="mt-5 text-[2.3rem] leading-tight md:text-5xl">Let&apos;s connect</h1>
-            <p className="mt-4 max-w-lg text-lg text-white/75">Request a listing consultation or a management proposal below. For a question about a property listed by Prime 1, use the contact option on that listing.</p>
+            <p className="mt-4 max-w-lg text-lg text-white/75">Request a listing consultation or a management proposal below. Buyers and prospective tenants can <Link href="/property-inquiry" className="underline">ask about a property</Link> for broker review.</p>
             <ul className="mt-8 grid gap-3">
               {items.map((it) => (
                 <li key={it.label}>

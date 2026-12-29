@@ -21,7 +21,7 @@ async function proxy(req: Request, { params }: { params: Promise<{ path?: string
   const target = `/${path.map(encodeURIComponent).join("/")}${inUrl.search}`;
 
   if (req.method === "POST" && path[0]?.toLowerCase() === "enquiry") {
-    return new Response("Use the inquiry form on a verified Prime 1 listing.", { status: 422 });
+    return new Response("Use the property inquiry form for broker review.", { status: 422 });
   }
 
   const headers: Record<string, string> = {};
@@ -88,7 +88,7 @@ async function proxy(req: Request, { params }: { params: Promise<{ path?: string
       payload = optimizeListingHtml(res.body.toString("utf8"), `${site.url}/${path.join("/")}`);
     } catch (e) {
       console.error("[idx] listing seo error", e);
-      payload = bridgeListingForms(res.body.toString("utf8"), null);
+      payload = bridgeListingForms(res.body.toString("utf8"));
     }
   }
   // Search pages (main, paginated, filtered): a unique title/description/canonical instead of the template's

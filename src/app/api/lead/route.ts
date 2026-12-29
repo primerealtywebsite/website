@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { people, site } from "@/config/site";
-import { primeListingContact } from "@/lib/prime-listing-contacts";
+import { propertyInquirySchema } from "@/lib/property-inquiry";
 import { requestContext, sendCapiEvent } from "@/lib/meta-capi";
 import { ALWAYS_CC, sendEmail } from "@/lib/resend";
 
@@ -35,7 +35,7 @@ const LeadSchema = z.object({
   message: z.string().trim().max(2000).optional(),
   smsConsent: z.boolean().optional(),
   answers: z.record(z.string(), z.string().max(300)).default({}),
-  listingId: z.string().regex(/^[a-f0-9]{32}$/i).optional(),
+  propertyInquiry: propertyInquirySchema.optional(),
   eventId: z.string().max(80),
   pageUrl: z.string().max(500).optional(),
   utm: z.record(z.string(), z.string().max(200)).optional(),
@@ -45,7 +45,6 @@ const LeadSchema = z.object({
 const LABELS: Record<string, string> = {
   sell: "Seller consultation / property analysis",
   valuation: "Home valuation request",
-  listing: "Prime 1 listing inquiry",
   management: "Property / association management proposal",
   commercial: "Commercial real estate",
   investor: "Investor inquiry (multifamily & commercial)",
@@ -82,30 +81,41 @@ export async function POST(req: Request) {
   // Honeypot tripped: pretend success, do nothing.
   if (lead.company_website) return NextResponse.json({ ok: true });
 
-  if (["buy", "rent", "contact", "investor"].includes(lead.leadType)) {
-    return NextResponse.json(
-      { ok: false, error: "For questions about a Prime 1 listing, use the contact option on that property. For listing consultations and management proposals, use Get Started." },
-      { status: 422 },
-    );
-  }
-  if (lead.leadType === "listing") {
-    const listing = lead.listingId ? primeListingContact(lead.listingId) : null;
-    if (!listing) {
-      return NextResponse.json({ ok: false, error: "Online inquiries are available for verified Prime 1 listings." }, { status: 422 });
+  if (lead.leadType === "buy" || lead.leadType === "rent") {
+    const inquiry = lead.propertyInquiry;
+    if (!inquiry || inquiry.kind !== lead.leadType || !lead.email) {
+      return NextResponse.json({ ok: false, error: "Please complete the property inquiry form." }, { status: 422 });
     }
+    const kind = inquiry.kind === "buy" ? "Buyer consultation" : "Leasing consultation";
+    const details = [
+      ["Property address or MLS number", inquiry.property],
+      ["Timing", inquiry.timing],
+      ...(inquiry.kind === "buy"
+        ? [["Financing readiness", inquiry.financing], ["Agreement with another brokerage", inquiry.existingAgreement]]
+        : [["Monthly rent budget", inquiry.monthlyBudget]]),
+      ["Name", lead.name],
+      ["Phone", lead.phone],
+      ["Email", lead.email],
+      ...Object.entries(lead.utm ?? {}),
+    ];
     const delivered = await sendEmail({
       from: process.env.LEAD_EMAIL_FROM || "Prime 1 Website <leads@updates.prime1realty.net>",
-      to: [listing.advisor],
-      ...(lead.email ? { reply_to: lead.email } : {}),
-      subject: `Property inquiry for MLS ${listing.mls}`,
-      text: `MLS: ${listing.mls}\nListing: ${site.url}/property/${lead.listingId}\nName: ${lead.name}\nPhone: ${lead.phone}\nEmail: ${lead.email ?? ""}\nOK to call: ${lead.smsConsent ? "Yes" : "No"}\n\n${lead.message || "Please send me information about this property."}`,
-      html: `<p>Inquiry about <a href="${site.url}/property/${lead.listingId}">MLS ${esc(listing.mls)}</a></p><p>Name: ${esc(lead.name)}<br>Phone: ${esc(lead.phone)}<br>Email: ${esc(lead.email ?? "")}<br>OK to call: ${lead.smsConsent ? "Yes" : "No"}</p><p>${esc(lead.message || "Please send me information about this property.")}</p>`,
-    }, { officeNotice: true, adminOnly: true, tag: "[listing-inquiry]" });
+      to: [people.antony.email],
+      reply_to: lead.email,
+      subject: `${kind} for broker review`,
+      text: details.map(([key, value]) => `${key}: ${value}`).join("\n"),
+      html: `<dl>${details.map(([key, value]) => `<dt>${esc(key)}</dt><dd>${esc(value)}</dd>`).join("")}</dl>`,
+    }, { privateDelivery: true, tag: "[property-inquiry]" });
     return delivered
       ? NextResponse.json({ ok: true })
       : NextResponse.json({ ok: false, error: "The inquiry could not be delivered. Please try again." }, { status: 502 });
   }
-
+  if (["listing", "contact", "investor"].includes(lead.leadType)) {
+    return NextResponse.json(
+      { ok: false, error: "Please use the property inquiry form or choose a seller consultation or management proposal." },
+      { status: 422 },
+    );
+  }
 
   // Estimated value is informational only; brokerage reviews all seller inquiries individually.
   const [firstName, ...rest] = lead.name.split(/\s+/);

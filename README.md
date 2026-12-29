@@ -138,20 +138,8 @@ Thank-you URLs (`/thank-you/sell`, `/thank-you/careers`, etc.) also work as URL-
 - `src/lib/schema.ts` holds the JSON-LD (RealEstateAgent, Service, FAQPage, Person, BlogPosting, Breadcrumb).
 - `public/images/**` holds the photos, all JPG. Credits are in `IMAGE-CREDITS.md`.
 
-### Property inquiries through Stellar IDX
+### MLS purchase and leasing inquiries
 
-Set the server-only `PRIME_LISTING_CONTACTS` environment variable to a JSON object
-keyed by the lowercase property ID from `/property/<id>`. Each value contains
-`mls` (the MLS number) and `advisor` (the listing advisor's Prime 1 email).
-Verify each listing is active and represented by Prime 1 before adding it.
-Update the entry when the listing advisor changes and remove it when the
-listing leaves Prime 1's inventory. An unset or invalid map disables the IDX
-inquiry form. South Florida Matrix and Buildout retain their listing providers'
-property displays and contact controls.
+Stellar listing pages link to the property inquiry form with the property reference prefilled. The South Florida Matrix search offers a link to the same form, where visitors can enter the address or MLS number. The purchase and leasing paths send the submission exclusively to the Broker of Record. They do not fire a lead conversion or copy an advisor. Broker review, verification, agreements and assignment happen after intake.
 
-In preview, use an isolated `EMAIL_OUTBOX` and a fictional listing record.
-Verify that the accepted inquiry goes to the configured advisor with the office
-copied, does not reach the general staff queue, and does not send a lead
-conversion. Verify that an unconfigured property and old buyer, renter and
-general form submissions return HTTP 422 without creating notices. Verify that
-the seller and management forms still deliver to their configured recipients.
+In preview or local testing, verify that a completed buyer or tenant inquiry goes only to the broker. Verify that incomplete property inquiries are rejected, and that seller and management forms still use their existing routing. Use an isolated email outbox for test submissions.
