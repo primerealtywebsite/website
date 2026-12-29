@@ -95,7 +95,7 @@ const TAMPA_BAY: Area[] = [
     metaTitle: "Riverview FL Homes for Sale & HOA Management | Prime 1",
     description: "Riverview, FL real estate: newer master-planned communities, HOA and CDD fees, and what to know before you buy or sell a home in Riverview.",
     h1: "Riverview, FL homes, communities and HOA management",
-    lede: "Riverview has grown quickly with newer master-planned communities south of Brandon. We help buyers compare communities and help boards run them well.",
+    lede: "Riverview has grown quickly with newer master-planned communities south of Brandon. Prime 1 works with local sellers and association boards.",
     image: "/images/areas/tampa-bay-aerial-homes-with-pools.jpg",
     imageAlt: "Aerial view of suburban Tampa Bay homes with pools",
     answer:
@@ -125,7 +125,7 @@ const TAMPA_BAY: Area[] = [
     metaTitle: "Clearwater FL Real Estate & Condo Management | Prime 1",
     description: "Clearwater, FL real estate and condo association management. Beach condos, Countryside homes, flood zones and insurance: what to know before you buy or sell.",
     h1: "Clearwater, FL real estate and condo expertise",
-    lede: "From Clearwater Beach condos to inland neighborhoods like Countryside, we help buyers, sellers and associations across Clearwater and Pinellas County.",
+    lede: "From Clearwater Beach condos to inland neighborhoods like Countryside, we help sellers and associations across Clearwater and Pinellas County.",
     image: "/images/areas/clearwater-beach-waterfront.jpg",
     imageAlt: "Aerial view of Clearwater Beach, its pier and waterfront hotels",
     answer:
@@ -155,7 +155,7 @@ const TAMPA_BAY: Area[] = [
     metaTitle: "St. Petersburg FL Real Estate: Buy & Sell | Prime 1 Realty",
     description: "St. Petersburg, FL real estate: downtown condos, historic neighborhoods and waterfront homes. Guidance on flood zones, insurance and HOAs from Prime 1 Realty.",
     h1: "St. Petersburg, FL real estate, from downtown condos to historic homes",
-    lede: "St. Pete combines a walkable downtown waterfront with historic neighborhoods and bayfront homes. We help buyers and sellers navigate each part of the market.",
+    lede: "St. Pete combines a walkable downtown waterfront with historic neighborhoods and bayfront homes. We help sellers position their properties in the local market.",
     image: "/images/blog/tampa-bay-fishing-pier-aerial.jpg",
     imageAlt: "Aerial view of a pier stretching into Tampa Bay",
     answer:

@@ -1,6 +1,6 @@
 import { confirmsRemoval } from "@/lib/listing-sitemap";
 import { oldAppFetch, OLD_HOST as ORIGIN_HOST } from "@/lib/old-app";
-import { optimizeListingHtml } from "@/lib/listing-seo";
+import { bridgeListingForms, optimizeListingHtml } from "@/lib/listing-seo";
 import { site } from "@/config/site";
 import { applyChrome, getChrome } from "@/lib/site-chrome";
 import { applyIdxSeo, idxPageSeo } from "@/lib/idx-seo";
@@ -19,6 +19,10 @@ async function proxy(req: Request, { params }: { params: Promise<{ path?: string
   const { path = [] } = await params;
   const inUrl = new URL(req.url);
   const target = `/${path.map(encodeURIComponent).join("/")}${inUrl.search}`;
+
+  if (req.method === "POST" && path[0]?.toLowerCase() === "enquiry") {
+    return new Response("Use the inquiry form on a verified Prime 1 listing.", { status: 422 });
+  }
 
   const headers: Record<string, string> = {};
   req.headers.forEach((v, k) => {
@@ -60,7 +64,7 @@ async function proxy(req: Request, { params }: { params: Promise<{ path?: string
   // Listings that left the MLS (sold, expired, withdrawn): 410 Gone so search engines drop them quickly, with a
   // noindex page that sends the visitor back to the home search instead of a bare "Not Found".
   if (isGet && isListing && (res.status === 404 || res.status === 410)) {
-    const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Listing no longer available | Prime 1 Realty</title><style>body{font-family:system-ui,sans-serif;max-width:560px;margin:12vh auto;padding:0 24px;color:#111;line-height:1.5}a.b{display:inline-block;margin:8px 8px 0 0;padding:12px 18px;border-radius:8px;background:#d90a0a;color:#fff;text-decoration:none;font-weight:700}a.g{background:#111}</style></head><body><h1>This listing is no longer available</h1><p>The home may have sold or been taken off the market. Search current Florida listings or tell us what you are looking for, and a licensed Prime 1 agent will send matching homes.</p><a class="b" href="/home-search">Search homes for sale</a><a class="b g" href="/get-started">Get matched with homes</a><p style="margin-top:24px">Or call <a href="${site.phone.href}">${site.phone.display}</a>.</p></body></html>`;
+    const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Listing no longer available | Prime 1 Realty</title><style>body{font-family:system-ui,sans-serif;max-width:560px;margin:12vh auto;padding:0 24px;color:#111;line-height:1.5}a.b{display:inline-block;margin:8px 8px 0 0;padding:12px 18px;border-radius:8px;background:#d90a0a;color:#fff;text-decoration:none;font-weight:700}a.g{background:#111}</style></head><body><h1>This listing is no longer available</h1><p>The home may have sold or been taken off the market. Search current Florida listings.</p><a class="b" href="/home-search">Search homes for sale</a><p style="margin-top:24px">Or call <a href="${site.phone.href}">${site.phone.display}</a>.</p></body></html>`;
     return new Response(req.method === "HEAD" ? null : html, { status: 410, headers: { "content-type": "text/html; charset=utf-8", "x-robots-tag": "noindex", "cache-control": "public, s-maxage=3600" } });
   }
 
@@ -84,6 +88,7 @@ async function proxy(req: Request, { params }: { params: Promise<{ path?: string
       payload = optimizeListingHtml(res.body.toString("utf8"), `${site.url}/${path.join("/")}`);
     } catch (e) {
       console.error("[idx] listing seo error", e);
+      payload = bridgeListingForms(res.body.toString("utf8"), null);
     }
   }
   // Search pages (main, paginated, filtered): a unique title/description/canonical instead of the template's
@@ -159,7 +164,7 @@ async function proxy(req: Request, { params }: { params: Promise<{ path?: string
 
 /** Temporary outage of the old MLS app (usually its data API's request limit): 503 + Retry-After; do not send noindex for temporary outages. */
 function unavailable(req: Request, what: "listing" | "search") {
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${what === "listing" ? "Listing" : "Home search"} temporarily unavailable | Prime 1 Realty</title><style>body{font-family:system-ui,sans-serif;max-width:560px;margin:12vh auto;padding:0 24px;color:#111;line-height:1.5}a.b{display:inline-block;margin:8px 8px 0 0;padding:12px 18px;border-radius:8px;background:#d90a0a;color:#fff;text-decoration:none;font-weight:700}a.g{background:#111}</style></head><body><h1>${what === "listing" ? "This listing" : "Home search"} is loading slowly right now</h1><p>The MLS feed is busy. Please try again in a few minutes, or call and a licensed Prime 1 professional will send you the details.</p><a class="b" href="${site.phone.href}">Call ${site.phone.display}</a><a class="b g" href="/get-started">Get matched with homes</a></body></html>`;
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${what === "listing" ? "Listing" : "Home search"} temporarily unavailable | Prime 1 Realty</title><style>body{font-family:system-ui,sans-serif;max-width:560px;margin:12vh auto;padding:0 24px;color:#111;line-height:1.5}a.b{display:inline-block;margin:8px 8px 0 0;padding:12px 18px;border-radius:8px;background:#d90a0a;color:#fff;text-decoration:none;font-weight:700}a.g{background:#111}</style></head><body><h1>${what === "listing" ? "This listing" : "Home search"} is loading slowly right now</h1><p>The MLS feed is busy. Please try again in a few minutes, or call and a licensed Prime 1 professional will send you the details.</p><a class="b" href="${site.phone.href}">Call ${site.phone.display}</a></body></html>`;
   return new Response(req.method === "HEAD" ? null : html, { status: 503, headers: { "content-type": "text/html; charset=utf-8", "retry-after": "3600", "cache-control": "no-store" } });
 }
 

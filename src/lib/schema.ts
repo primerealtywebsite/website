@@ -70,7 +70,6 @@ export function organizationSchema() {
         "Commercial property management",
         "Commercial leasing",
         "Investment property sales",
-        "Tenant representation",
         "Owner's representation",
       ],
       memberOf: { "@type": "Organization", name: "National Association of REALTORS®" },

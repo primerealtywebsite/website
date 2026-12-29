@@ -63,7 +63,7 @@ export function Footer() {
         </div>
 
         <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-8">
-          {NAV.slice(0, 4).map((g) => (
+          {NAV.map((g) => (
             <div key={g.label}>
               <p className="mb-3 text-xs font-bold uppercase tracking-[.14em] text-white">{g.label}</p>
               <ul className="space-y-2 text-sm">
@@ -77,26 +77,6 @@ export function Footer() {
               </ul>
             </div>
           ))}
-          <div>
-            <p className="mb-3 text-xs font-bold uppercase tracking-[.14em] text-white">Commercial</p>
-            <ul className="space-y-2 text-sm">
-              {NAV[4].items.map((it) => (
-                <li key={it.label}>
-                  <TrackedLink href={it.href} event={it.event} custom={it.custom} params={it.params} className="hover:text-white">{it.label}</TrackedLink>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <p className="mb-3 text-xs font-bold uppercase tracking-[.14em] text-white">Company</p>
-            <ul className="space-y-2 text-sm">
-              {NAV[5].items.map((it) => (
-                <li key={it.label}>
-                  <TrackedLink href={it.href} event={it.event} custom={it.custom} params={it.params} className="hover:text-white">{it.label}</TrackedLink>
-                </li>
-              ))}
-            </ul>
-          </div>
           <div className="col-span-2">
             <p className="mb-3 text-xs font-bold uppercase tracking-[.14em] text-white">Serving all of Florida · Local guides</p>
             <ul className="flex flex-wrap gap-x-4 gap-y-2 text-sm">

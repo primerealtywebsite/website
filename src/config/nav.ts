@@ -24,15 +24,6 @@ export const NAV: NavGroup[] = [
     ],
   },
   {
-    label: "Rent",
-    href: "/rent",
-    items: [
-      { label: "Find a rental", href: "/rent", desc: "Homes and condos for rent" },
-      { label: "Resident services", href: "/resident_services", desc: "Residents of Prime 1-managed homes" },
-      { label: "Rental application", href: site.portals.rentalApplication, desc: "Prime 1-managed homes only", custom: "RentalApplicationClick", params: { type: "rental_application" } },
-    ],
-  },
-  {
     label: "Management",
     href: "/property_management",
     items: [
@@ -52,7 +43,6 @@ export const NAV: NavGroup[] = [
       { label: "South Florida MLS search", href: "/south-florida-listings", desc: "Commercial and land listings" },
       { label: "Sell commercial property", href: "/sales_acquisitions", desc: "Commercial seller representation" },
       { label: "Owner's representation", href: "/owners-representation", desc: "Advisory for property owners" },
-      { label: "Investors", href: "/investor", desc: "Apartment & commercial investment property" },
     ],
   },
   {
@@ -83,16 +73,13 @@ export const PAGE_CTA: { prefix: string; label: string; href: string; leadType: 
   { prefix: "/home-valuation", label: "Get my home value", href: "#start", leadType: "valuation" },
   { prefix: "/residential", label: "Browse listings", href: idx.search, leadType: "buy" },
   { prefix: "/financing", label: "Browse listings", href: idx.search, leadType: "buy" },
-  { prefix: "/rent", label: "Find my rental", href: "#start", leadType: "rent" },
   { prefix: "/resident_services", label: "Resident login", href: site.portals.resident, leadType: "rent" },
   { prefix: TAMPA_COMMERCIAL_CAM_PATH, label: "Request a proposal", href: "#start", leadType: "management" },
   { prefix: "/property_management", label: "Request a proposal", href: "#start", leadType: "management" },
   { prefix: "/commercial_property_management", label: "Get a proposal", href: "#start", leadType: "management" },
   { prefix: "/owners-representation", label: "Discuss my project", href: "#start", leadType: "commercial" },
   { prefix: "/commercial", label: "Talk to a broker", href: "#start", leadType: "commercial" },
-  { prefix: "/investor", label: "Start my inquiry", href: "#start", leadType: "investor" },
   { prefix: "/sales_acquisitions", label: "Request a seller consultation", href: "#start", leadType: "commercial" },
-  { prefix: "/tenant_buyer_representation", label: "Find my space", href: "#start", leadType: "commercial" },
   { prefix: "/join", label: "Apply", href: "#apply", leadType: "careers" },
   { prefix: "/get-started", label: site.bookingConfigured ? "Book a call" : "Get started", href: site.bookingConfigured ? site.bookingUrl : "#start", leadType: "contact" },
   { prefix: "/thank-you", label: site.bookingConfigured ? "Book a call" : "Call us now", href: site.bookingConfigured ? site.bookingUrl : site.phone.href, leadType: "contact" },

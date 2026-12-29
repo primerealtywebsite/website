@@ -70,7 +70,6 @@ export const ES: LocalizedHome = {
   services: [
     { title: "Vender una vivienda", body: "Análisis de la propiedad preparado por un corredor, con ventas comparables y un rango de precio.", href: "/sell-your-home" },
     { title: "Comprar una vivienda", body: "Representación del comprador, búsqueda en el MLS y ayuda con inundaciones, seguros y negociación.", href: "/residential" },
-    { title: "Alquilar", body: "Casas y condominios en alquiler en Florida.", href: "/rent" },
     { title: "Bienes raíces comerciales", body: "Adquisiciones, ventas, inversiones, arrendamiento comercial y representación de inquilinos y propietarios.", href: "/commercial" },
     { title: "Administración de HOA y condominios", body: "Asociaciones de propietarios, de condominios y de propietarios comerciales, con una empresa CAM con licencia.", href: "/property_management" },
     { title: "Administración de propiedades comerciales", body: "Relación con inquilinos, cobro de rentas, proveedores, mantenimiento y presupuestos.", href: "/commercial_property_management" },
@@ -116,7 +115,6 @@ export const DE: LocalizedHome = {
   services: [
     { title: "Immobilie verkaufen", body: "Eine vom Makler erstellte Objektanalyse mit Vergleichsverkäufen und einer Preisspanne.", href: "/sell-your-home" },
     { title: "Immobilie kaufen", body: "Vertretung von Käufern, Suche im MLS und Hilfe bei Hochwasser, Versicherung und Verhandlung.", href: "/residential" },
-    { title: "Mieten", body: "Häuser und Wohnungen zur Miete in Florida.", href: "/rent" },
     { title: "Gewerbeimmobilien", body: "Ankauf, Verkauf, Investmentobjekte, gewerbliche Vermietung sowie Mieter- und Eigentümervertretung.", href: "/commercial" },
     { title: "Verwaltung von HOAs und Condominiums", body: "Eigentümergemeinschaften, Condominium-Verbände und gewerbliche Eigentümergemeinschaften, durch ein lizenziertes CAM-Unternehmen.", href: "/property_management" },
     { title: "Verwaltung von Gewerbeimmobilien", body: "Mieterbetreuung, Mieteinzug, Dienstleister, Instandhaltung und Budgets.", href: "/commercial_property_management" },

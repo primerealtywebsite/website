@@ -25,7 +25,7 @@ export default function Contact() {
           <div>
             <Breadcrumbs items={[{ label: "Contact", href: "/lets-connect" }]} tone="dark" />
             <h1 className="mt-5 text-[2.3rem] leading-tight md:text-5xl">Let&apos;s connect</h1>
-            <p className="mt-4 max-w-lg text-lg text-white/75">Call, email or send a message below. We serve clients throughout Florida and reply to online inquiries, usually within one business day.</p>
+            <p className="mt-4 max-w-lg text-lg text-white/75">Request a listing consultation or a management proposal below. For a question about a property listed by Prime 1, use the contact option on that listing.</p>
             <ul className="mt-8 grid gap-3">
               {items.map((it) => (
                 <li key={it.label}>
@@ -49,7 +49,7 @@ export default function Contact() {
               </li>
             </ul>
           </div>
-          <Funnel flow="contact" title="Send us a message" />
+          <Funnel title="Get started" />
         </div>
       </section>
       <Section tone="paper" id="book">

@@ -223,7 +223,7 @@ export const POSTS: Post[] = [
       },
       { h2: "Protect yourself", p: ["Get renters insurance that covers your belongings and liability. Ask the landlord or manager how maintenance requests are handled and how to reach someone after hours."] },
     ],
-    cta: { label: "Find a rental", href: "/rent" },
+    cta: { label: "Resident services", href: "/resident_services" },
   },
   {
     slug: "the-homeownership-difference-essential-resources-for-advocates",
